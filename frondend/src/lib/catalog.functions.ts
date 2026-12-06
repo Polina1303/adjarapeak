@@ -87,7 +87,6 @@ const FEATURED_COMPLEMENT_CATEGORY_SLUGS = new Set([
 const SHOP_GROUP_IMAGE_OVERRIDES: Record<string, string> = {
   climbing: "climbing-harness.webp",
   cyclingRoller: "b1f2b627383337af48f04d809f5c9453.webp",
-  martial: "b4a5-68313d694eb1a61.avif",
 };
 const RENTAL_GROUP_IMAGE_OVERRIDES: Record<string, string> = {
   sportsRental: "kross-r6-rent.jpg",
