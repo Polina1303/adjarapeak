@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 42">
+  <defs>
+    <linearGradient id="cap" x1="0" y1="0" x2=".95" y2=".6">
+      <stop stop-color="#ff554a"/>
+      <stop offset=".55" stop-color="#ed2330"/>
+      <stop offset="1" stop-color="#bd1026"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1=".2" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#dce5ef"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#cap)" d="M6 22C8 8 15 1 27 1c13 0 20 11 25 32L17 28l3-15c-4 1-7 5-10 10Z"/>
+  <path fill="#a50d24" d="M10 22c2-6 7-11 15-13-4 4-5 9-7 14l2-10c-4 2-6 6-10 9Z"/>
+  <path fill="#ff7060" d="M28 5c8 0 15 9 16 16-5-8-9-12-16-16Z"/>
+  <g fill="url(#fur)" stroke="#b9c6d4" stroke-width="1.4">
+    <path d="M17 24c12-2 26 1 36 6 4 2 1 12-3 11-11-5-22-7-34-6-4 0-4-10 1-11Z"/>
+    <circle cx="8" cy="23" r="7"/>
+  </g>
+</svg>

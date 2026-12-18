@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import logo from "@/assets/logo.png";
+import winterHat from "@/assets/winter-hat.svg";
 import { useState, useRef, useEffect } from "react";
 import { ShoppingBag, Menu, X, ChevronDown, Search } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -84,6 +85,19 @@ const headerText: Record<
   },
 };
 
+function HeaderLogo() {
+  return (
+    <span className="relative block pt-3 print:pt-0">
+      <img src={logo} alt="Adjara Peak" className="size-8 lg:size-9" />
+      <img
+        src={winterHat}
+        alt=""
+        className="pointer-events-none absolute top-0 right-0 w-[84%] print:hidden"
+      />
+    </span>
+  );
+}
+
 export function Header({
   transparent = false,
   hideOnScroll = true,
@@ -146,7 +160,7 @@ export function Header({
       {/* Mobile top bar: logo + search + burger */}
       <div className="lg:hidden section-padding flex items-center gap-3 h-16">
         <Link to="/" aria-label={t.homeAria} className="shrink-0">
-          <img src={logo} alt="Adjara Peak" className="h-8 w-auto" />
+          <HeaderLogo />
         </Link>
         <button
           type="button"
@@ -173,7 +187,7 @@ export function Header({
       <div className="hidden lg:flex section-padding items-center justify-between h-18">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 shrink-0">
-          <img src={logo} alt="Adjara Peak" className="h-9 w-auto" />
+          <HeaderLogo />
           <span className="hidden xl:inline font-display text-xl font-bold tracking-tight text-foreground">
             Adjara<span className="text-ember">Peak</span>
           </span>

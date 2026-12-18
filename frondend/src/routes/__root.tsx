@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { Snowfall } from "@/components/Snowfall";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { LanguageProvider } from "@/lib/i18n";
 import { ADJARA_PEAK_SOCIAL_IMAGE_META } from "@/lib/social-meta";
@@ -111,6 +112,7 @@ function RootComponent() {
       <ScrollToTop />
       {!isAdmin && (
         <>
+          {pathname !== "/checkout" && <Snowfall />}
           <MobileBottomNav />
           <div aria-hidden className="lg:hidden h-16" />
         </>

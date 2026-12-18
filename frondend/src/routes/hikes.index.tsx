@@ -35,6 +35,7 @@ import { WINTER_TRIP_TEXT } from "@/lib/winter-trip-text";
 import { WinterTrips } from "@/components/WinterTrips";
 
 const denisGallery = [denisGuide1, denisGuide2, denisGuide3, denisGuide4];
+const showLesyaGuide = false;
 const lesyaGallery = [lesyaGuide1, lesyaGuide2, lesyaGuide3];
 
 export const Route = createFileRoute("/hikes/")({
@@ -416,7 +417,13 @@ function HikesIndex({ rawHikes }: { rawHikes: Awaited<ReturnType<typeof listHike
         </section>
 
         <section className="section-padding pb-24" aria-label={text.guideSectionLabel}>
-          <div className="max-w-7xl mx-auto grid gap-5 md:grid-cols-2 md:items-start">
+          <div
+            className={
+              showLesyaGuide
+                ? "max-w-7xl mx-auto grid gap-5 md:grid-cols-2 md:items-start"
+                : "max-w-2xl mx-auto"
+            }
+          >
             <GuideProfile
               eyebrow={text.guideEyebrow}
               title={text.guideTitle}
@@ -432,21 +439,23 @@ function HikesIndex({ rawHikes }: { rawHikes: Awaited<ReturnType<typeof listHike
               photoAlt={text.guidePhotoAlt}
               gallery={denisGallery}
             />
-            <GuideProfile
-              eyebrow={text.guideEyebrow}
-              title={text.lesyaGuideTitle}
-              paragraphs={text.lesyaGuideParagraphs}
-              highlights={text.lesyaGuideHighlights}
-              name={text.lesyaGuideName}
-              role={text.lesyaGuideRole}
-              galleryTitle={text.lesyaGuideGalleryTitle}
-              galleryLabel={text.lesyaGuideGalleryLabel}
-              previousPhoto={text.lesyaGuidePreviousPhoto}
-              nextPhoto={text.lesyaGuideNextPhoto}
-              detailsLabel={text.guideDetailsLabel}
-              photoAlt={text.lesyaGuidePhotoAlt}
-              gallery={lesyaGallery}
-            />
+            {showLesyaGuide && (
+              <GuideProfile
+                eyebrow={text.guideEyebrow}
+                title={text.lesyaGuideTitle}
+                paragraphs={text.lesyaGuideParagraphs}
+                highlights={text.lesyaGuideHighlights}
+                name={text.lesyaGuideName}
+                role={text.lesyaGuideRole}
+                galleryTitle={text.lesyaGuideGalleryTitle}
+                galleryLabel={text.lesyaGuideGalleryLabel}
+                previousPhoto={text.lesyaGuidePreviousPhoto}
+                nextPhoto={text.lesyaGuideNextPhoto}
+                detailsLabel={text.guideDetailsLabel}
+                photoAlt={text.lesyaGuidePhotoAlt}
+                gallery={lesyaGallery}
+              />
+            )}
           </div>
         </section>
       </div>

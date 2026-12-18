@@ -183,6 +183,27 @@ html { scroll-behavior: smooth; }
     outline-offset: 2px;
   }
 
+  .snowfall > span {
+    position: absolute;
+    top: -6px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 3px rgb(85 136 178 / 30%);
+    animation: snow-fall linear infinite, snow-drift ease-in-out infinite alternate;
+  }
+
+  @media (width < 64rem) {
+    .snowfall > span:nth-child(n + 21) {
+      display: none;
+    }
+  }
+
+  @media (width < 40rem) {
+    .snowfall > span:nth-child(n + 11) {
+      display: none;
+    }
+  }
+
   .home-offers-track {
     display: grid;
     min-width: 0;
@@ -483,6 +504,21 @@ html::-webkit-scrollbar-thumb:hover {
     width: 0;
     height: 0;
     display: none;
+  }
+}
+
+@keyframes snow-fall {
+  to {
+    transform: translateY(calc(100vh + 12px));
+  }
+}
+
+@keyframes snow-drift {
+  from {
+    translate: -12px 0;
+  }
+  to {
+    translate: 12px 0;
   }
 }
 

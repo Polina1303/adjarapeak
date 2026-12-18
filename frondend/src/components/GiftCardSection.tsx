@@ -1,23 +1,29 @@
 import { formatPrice } from "@/lib/price";
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Gift } from "lucide-react";
+import { Gift, Snowflake } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { addToCart } from "@/lib/cart";
 import { useLanguage } from "@/lib/i18n";
 import { getSiteText } from "@/lib/site-translations";
-import giftCard from "@/assets/gift-card.png";
+import giftCardSmall from "@/assets/gift-card-new-year-800.webp";
+import giftCardLarge from "@/assets/gift-card-new-year-1500.webp";
 import giftCardCart from "@/assets/gift-card-cart.png";
-import giftCardMobile from "@/assets/gift-card-mobile.png";
+import giftCardSides from "@/assets/gift-card.png";
 
-const PRESETS = [50, 100, 200, 500];
+const AMOUNTS = [50, 100, 200, 500, "custom"] as const;
 const MIN_AMOUNT = 20;
 const MAX_AMOUNT = 5000;
 
 export function GiftCardSection() {
-  const [selected, setSelected] = useState<number | "custom">(100);
+  const [selected, setSelected] = useState<(typeof AMOUNTS)[number]>(100);
   const [custom, setCustom] = useState("");
   const { lang } = useLanguage();
   const text = getSiteText(lang).home.giftCard;
@@ -46,70 +52,62 @@ export function GiftCardSection() {
   };
 
   return (
-    <section id="gift-card" className="section-padding section-alt-bg scroll-mt-24 py-8 md:py-10">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid lg:grid-cols-2 gap-0 lg:gap-10 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="lg:order-1"
+    <section
+      id="gift-card"
+      aria-labelledby="gift-card-title"
+      data-no-translate
+      className="mx-auto max-w-[1400px] scroll-mt-24 px-4 md:px-6 lg:px-8"
+    >
+      <div className="grid overflow-hidden rounded-xl bg-[#fdf6f2] md:grid-cols-[45%_55%]">
+        <img
+          src={giftCardSmall}
+          srcSet={`${giftCardSmall} 800w, ${giftCardLarge} 1500w`}
+          sizes="(min-width: 1400px) 735px, (min-width: 768px) 55vw, calc(100vw - 32px)"
+          width={1500}
+          height={750}
+          alt={text.imageAlt}
+          loading="lazy"
+          decoding="async"
+          className="w-full self-center mask-b-from-86% md:col-start-2 md:row-start-1 md:h-full md:max-h-[32vw] md:mask-t-from-96% md:mask-l-from-91% md:object-cover xl:mask-t-from-100% xl:mask-b-from-100% xl:mask-l-from-87%"
+        />
+        <div className="min-w-0 self-center px-5 pt-1 pb-6 md:col-start-1 md:row-start-1 md:py-6 md:pr-0 md:pl-7 lg:py-8 lg:pl-10 xl:pl-14">
+          <p className="flex items-center gap-2 text-xs font-bold tracking-widest text-[#ac1424] sm:text-sm">
+            <Snowflake className="size-4" aria-hidden />
+            {text.occasion}
+          </p>
+          <h2
+            id="gift-card-title"
+            className="mt-2 font-display text-2xl leading-tight font-bold sm:text-3xl md:text-[3.5vw] xl:text-[2.625rem]"
           >
-            <h2 className="font-display text-3xl md:text-4xl font-bold mb-4 text-foreground">
-              {text.title.split("\n").map((line, index) => (
-                <span key={line}>
-                  {index > 0 && <br />}
-                  {line}
-                </span>
-              ))}
-            </h2>
-            <div className="space-y-2 text-muted-foreground text-sm font-body mb-6">
-              {text.lines.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-            </div>
+            {text.title}
+          </h2>
+          <p className="mt-1 font-sans text-sm text-balance text-foreground/80 lg:text-base">
+            {text.description}
+          </p>
 
-            <div className="mb-4">
-              <div className="text-xs font-body uppercase tracking-wider text-muted-foreground mb-2">
-                {text.chooseAmount}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {PRESETS.map((amount) => {
-                  const active = selected === amount;
-                  return (
-                    <button
-                      key={amount}
-                      type="button"
-                      onClick={() => setSelected(amount)}
-                      className={`px-4 py-2 rounded-lg font-body text-sm font-semibold border transition-colors ${
-                        active
-                          ? "bg-background text-ember border-ember"
-                          : "bg-background text-foreground border-border hover:border-ember"
-                      }`}
-                    >
-                      {formatPrice(amount)}
-                    </button>
-                  );
-                })}
+          <fieldset className="mt-5 min-w-0">
+            <legend className="mb-2 text-xs font-bold tracking-wide">
+              {text.chooseAmount}
+            </legend>
+            <div className="flex flex-wrap gap-1.5 md:gap-1 lg:gap-2">
+              {AMOUNTS.map((amount) => (
                 <button
+                  key={amount}
                   type="button"
-                  onClick={() => setSelected("custom")}
-                  className={`px-4 py-2 rounded-lg font-body text-sm font-semibold border transition-colors ${
-                    selected === "custom"
-                      ? "bg-background text-ember border-ember"
-                      : "bg-background text-foreground border-border hover:border-ember"
-                  }`}
+                  aria-pressed={selected === amount}
+                  onClick={() => setSelected(amount)}
+                  className="min-h-10 grow rounded-lg border border-foreground/15 bg-white px-1.5 text-xs font-bold whitespace-nowrap transition-colors hover:border-[#ac1424] aria-pressed:border-[#ac1424] aria-pressed:bg-[#fff1f1] aria-pressed:text-[#ac1424] sm:grow-0 sm:px-3 md:px-1 lg:px-2 lg:text-sm xl:px-4"
                 >
-                  {text.customAmount}
+                  {amount === "custom" ? text.customAmount : formatPrice(amount)}
                 </button>
-              </div>
+              ))}
             </div>
+          </fieldset>
 
+          <div className="mt-4 flex flex-col gap-3 sm:items-start lg:flex-row lg:items-end">
             {selected === "custom" && (
-              <div className="mb-6 max-w-xs">
-                <label className="block text-xs font-body uppercase tracking-wider text-muted-foreground mb-2">
-                  {text.enterAmount}
-                </label>
+              <label className="w-full min-w-0 max-w-xs text-xs font-bold tracking-wide lg:max-w-48">
+                {text.enterAmount}
                 <Input
                   type="number"
                   inputMode="numeric"
@@ -119,48 +117,43 @@ export function GiftCardSection() {
                   placeholder={text.amountPlaceholder(MIN_AMOUNT, MAX_AMOUNT)}
                   value={custom}
                   onChange={(e) => setCustom(e.target.value)}
-                  className="text-muted-foreground"
+                  className="mt-1 h-12 bg-white font-sans font-normal"
                 />
-              </div>
+              </label>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button
-                size="lg"
-                onClick={handleAdd}
-                disabled={!isValid}
-                className="gap-2 bg-ember text-ember-foreground hover:bg-ember/90 w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
+            <Button
+              size="lg"
+              onClick={handleAdd}
+              disabled={!isValid}
+              className="w-full shrink-0 bg-[#ac1424] font-bold text-white hover:bg-[#8e101e] sm:w-auto"
+            >
+              <Gift aria-hidden />
+              {isValid ? text.addToCartAmount(resolvedAmount) : text.addToCart}
+            </Button>
+          </div>
+          <p className="mt-3 font-sans text-xs text-foreground/70 sm:text-sm">
+            {text.validity}{" "}
+            <Dialog>
+              <DialogTrigger className="font-medium underline underline-offset-2 hover:text-[#ac1424]">
+                {text.terms}
+              </DialogTrigger>
+              <DialogContent
+                data-no-translate
+                aria-describedby={undefined}
+                closeLabel={text.close}
+                className="max-h-[90dvh] max-w-2xl overflow-y-auto rounded-xl p-4 sm:p-6"
               >
-                <Gift className="h-4 w-4" />
-                {isValid ? text.addToCartAmount(resolvedAmount) : text.addToCart}
-              </Button>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.15 }}
-            className="lg:order-2"
-          >
-            <img
-              src={giftCardMobile}
-              width={1164}
-              height={1412}
-              alt={text.imageAlt}
-              loading="lazy"
-              className="rounded-2xl w-full h-auto object-contain lg:hidden"
-            />
-            <img
-              src={giftCard}
-              width={1721}
-              height={546}
-              alt={text.imageAlt}
-              loading="lazy"
-              className="rounded-2xl w-full h-80 object-contain hidden lg:block"
-            />
-          </motion.div>
+                <DialogTitle className="pr-6">{text.terms}</DialogTitle>
+                {/* The original artwork has the terms on the right-hand side. */}
+                <img
+                  src={giftCardSides}
+                  alt={text.terms}
+                  className="aspect-[853/546] w-full object-cover object-right"
+                />
+              </DialogContent>
+            </Dialog>
+          </p>
         </div>
       </div>
     </section>

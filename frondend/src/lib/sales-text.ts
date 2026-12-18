@@ -2,10 +2,13 @@ import type { Lang } from "./i18n";
 const ru = {
   title: "Adjara Peak: спорт, туризм и горы в Батуми",
   subtitle:
-    "Магазин спортивного и туристического снаряжения, прокат, сервис, походы и скалолазание",
+    "Лыжи, сноуборды, одежда и защита. Подберём снаряжение в магазине в Батуми.",
   shop: "Перейти в магазин",
   rental: "Прокат",
-  winterTitle: "Горнолыжный сезон в Adjara Peak: экипировка, прокат, сервис",
+  winterTitle: "Горнолыжный сезон",
+  winterSubtitle:
+    "Прокат лыж и сноубордов, подбор экипировки и сервис в Батуми.",
+  winterShop: "Выбрать экипировку",
   skiShop: "Горнолыжная экипировка",
   skiRent: "Лыжи и сноуборд напрокат",
   service: "Сервис",
@@ -16,9 +19,9 @@ const ru = {
   ecosystemNames: ["Магазин", "Прокат", "Сервис", "Выезды", "Скалолазание"],
   ecosystemDescriptions: [
     "Спорт, туризм, одежда и обувь",
-    "От велосипеда до лыж",
-    "Ремонт и настройка",
-    "Маршруты с гидами",
+    "Лыжи и сноуборды",
+    "Заточка кантов и парафин",
+    "Годердзи и Гудаури",
     "Тренировки в Гонио-Квариати",
   ],
   skiTitle: "Всё для горнолыжного сезона",
@@ -41,17 +44,20 @@ const ru = {
   metaTitle:
     "Adjara Peak: спортивный и туристический магазин, прокат, сервис в Батуми",
   metaDescription:
-    "Спортивное и туристическое снаряжение, горнолыжная экипировка, фитнес, прокат, велосервис, походы и скалолазание в Батуми и Аджарии",
+    "Горнолыжная экипировка, прокат и сервис лыж и сноубордов в Батуми. Расписание выездов в Годердзи и Гудаури.",
 };
 export const SALES_TEXT: Record<Lang, typeof ru> = {
   RU: ru,
   EN: {
     title: "Adjara Peak: sport, outdoors and mountains in Batumi",
     subtitle:
-      "Sports and outdoor equipment shop, rentals, service, hikes and rock climbing",
+      "Skis, snowboards, clothing and protection. Find the right gear at our Batumi shop.",
     shop: "Explore the shop",
     rental: "Rentals",
-    winterTitle: "Ski season at Adjara Peak: equipment, rentals and service",
+    winterTitle: "Ski season",
+    winterSubtitle:
+      "Rent skis or a snowboard, shop for gear and get your equipment serviced in Batumi.",
+    winterShop: "Shop ski gear",
     skiShop: "Ski equipment",
     skiRent: "Rent skis and snowboards",
     service: "Service",
@@ -62,9 +68,9 @@ export const SALES_TEXT: Record<Lang, typeof ru> = {
     ecosystemNames: ["Shop", "Rentals", "Service", "Ski trips", "Rock climbing"],
     ecosystemDescriptions: [
       "Sport, outdoors, clothing and footwear",
-      "From bicycles to skis",
-      "Repairs and adjustments",
-      "Routes with guides",
+      "Skis and snowboards",
+      "Edge tuning and waxing",
+      "Goderdzi and Gudauri",
       "Training in Gonio–Kvariati",
     ],
     skiTitle: "Everything for the ski season",
@@ -88,16 +94,18 @@ export const SALES_TEXT: Record<Lang, typeof ru> = {
     metaTitle:
       "Adjara Peak: sports and outdoor shop, rentals and service in Batumi",
     metaDescription:
-      "Sports and outdoor equipment, ski gear, fitness, rentals, bicycle service, guided hikes and rock climbing in Batumi and Adjara",
+      "Ski gear, ski and snowboard rental and servicing in Batumi. Scheduled ski trips to Goderdzi and Gudauri.",
   },
   GE: {
     title: "Adjara Peak: სპორტი, ტურიზმი და მთები ბათუმში",
     subtitle:
-      "სპორტული და ტურისტული აღჭურვილობის მაღაზია, ქირაობა, სერვისი, ლაშქრობები და კლდეზე ცოცვა",
+      "თხილამურები, სნოუბორდები, ტანსაცმელი და დამცავი აღჭურვილობა ჩვენს მაღაზიაში ბათუმში.",
     shop: "მაღაზიაში გადასვლა",
     rental: "ქირაობა",
-    winterTitle:
-      "სათხილამურო სეზონი Adjara Peak-ში: აღჭურვილობა, ქირაობა, სერვისი",
+    winterTitle: "სათხილამურო სეზონი",
+    winterSubtitle:
+      "თხილამურებისა და სნოუბორდის ქირაობა, აღჭურვილობის შერჩევა და სერვისი ბათუმში.",
+    winterShop: "შეარჩიეთ აღჭურვილობა",
     skiShop: "სათხილამურო აღჭურვილობა",
     skiRent: "თხილამურებისა და სნოუბორდის ქირაობა",
     service: "სერვისი",
@@ -114,9 +122,9 @@ export const SALES_TEXT: Record<Lang, typeof ru> = {
     ],
     ecosystemDescriptions: [
       "სპორტი, ტურიზმი, ტანსაცმელი და ფეხსაცმელი",
-      "ველოსიპედებიდან თხილამურებამდე",
-      "შეკეთება და რეგულირება",
-      "მარშრუტები გიდებთან ერთად",
+      "თხილამურები და სნოუბორდები",
+      "კანტების ალესვა და პარაფინი",
+      "გოდერძი და გუდაური",
       "ვარჯიშები გონიო-კვარიათში",
     ],
     skiTitle: "ყველაფერი სათხილამურო სეზონისთვის",
@@ -139,6 +147,6 @@ export const SALES_TEXT: Record<Lang, typeof ru> = {
     metaTitle:
       "Adjara Peak: სპორტული და ტურისტული მაღაზია, ქირაობა და სერვისი ბათუმში",
     metaDescription:
-      "სპორტული და ტურისტული აღჭურვილობა, სათხილამურო ეკიპირება, ფიტნესი, ქირაობა, ველოსერვისი, ლაშქრობები და კლდეზე ცოცვა ბათუმსა და აჭარაში",
+      "სათხილამურო აღჭურვილობა, თხილამურებისა და სნოუბორდების ქირაობა და სერვისი ბათუმში. გასვლები გოდერძიზე და გუდაურში.",
   },
 };

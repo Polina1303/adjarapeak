@@ -108,13 +108,12 @@ export const SITE_TEXT = {
         imageAlt: "Скалолазание в Гонио-Квариати",
       },
       giftCard: {
-        title: "Подарите\nприключение",
-        lines: [
-          "Идеальный подарок для каждого исследователя.",
-          "Действует 6 месяцев с момента покупки.",
-          "Можно использовать для снаряжения, одежды и проката.",
-          "Доступна на любую сумму — выберите формат под путешествие.",
-        ],
+        occasion: "К Новому году",
+        title: "Подарочная карта",
+        description: "На снаряжение, одежду и прокат в Adjara Peak.",
+        validity: "Действует 6 месяцев со дня покупки.",
+        terms: "Условия",
+        close: "Закрыть",
         chooseAmount: "Выберите номинал",
         customAmount: "Своя сумма",
         enterAmount: "Введите сумму (₾)",
@@ -124,7 +123,7 @@ export const SITE_TEXT = {
         invalidAmount: (min: number, max: number) => `Введите сумму от ${formatPrice(min)} до ${formatPrice(max)}`,
         cartTitle: (amount: number) => `Подарочная карта на ${formatPrice(amount)}`,
         added: (amount: number) => `Подарочная карта на ${formatPrice(amount)} добавлена в корзину`,
-        imageAlt: "Подарочная карта Adjara Peak",
+        imageAlt: "Подарочная карта Adjara Peak с красным бантом на снегу",
       },
       interesting: {
         eyebrow: "Интересное",
@@ -293,9 +292,9 @@ export const SITE_TEXT = {
       ],
     },
     service: {
-      heroTitle: "Готовим лыжи и сноуборды к лучшему сезону",
+      heroTitle: "Сервис лыж и сноубордов в Батуми",
       heroText:
-        "Заточка кантов, парафин, ремонт скользящей поверхности и установка креплений — в нашей мастерской в Батуми. Возвращаем доскам и лыжам заводское ощущение.",
+        "Заточим канты, подберём парафин под температуру снега, отремонтируем скользящую поверхность и настроим крепления.",
       summerHeroTitle: "Ремонт велосипедов для города и гор",
       summerHeroText:
         "Чистка и регулировка трансмиссии, прокачка тормозов, замена камер и покрышек, установка аксессуаров — обслуживаем шоссейные, горные и городские велосипеды в Батуми.",
@@ -327,7 +326,7 @@ export const SITE_TEXT = {
       book: "Записаться",
       bookingTitle: "Запись в сервис",
       bookingDescription:
-        "Оставьте контакты и кратко опишите, что нужно отремонтировать. Мы свяжемся с вами для уточнения деталей.",
+        "Оставьте контакты и укажите, какое снаряжение вы хотите привезти. Мы свяжемся с вами и уточним детали.",
       bookingServiceLabel: "Направление сервиса",
       bookingWinterService: "Сервис лыж и сноубордов",
       bookingSummerService:
@@ -401,6 +400,8 @@ export const SITE_TEXT = {
       bookingPhonePlaceholder: "+995 …",
       bookingTelegramLabel: "Telegram",
       bookingTelegramPlaceholder: "@username — необязательно",
+      winterCommentLabel: "Что нужно сделать?",
+      winterCommentPlaceholder: "Например, заточить канты и нанести парафин на сноуборд",
       bookingCommentLabel: "Что нужно отремонтировать?",
       bookingCommentPlaceholder:
         "Например: настроить тормоза, заменить колёса или устранить прокол SUP-доски",
@@ -411,7 +412,7 @@ export const SITE_TEXT = {
       bookingPhoneError: "Укажите номер телефона",
       bookingSendError: "Не удалось отправить заявку",
       bookingCloseLabel: "Закрыть форму записи",
-      sectionTitle: "Сервисное обслуживание",
+      sectionTitle: "Услуги и цены",
       sectionText:
         "Цены актуальны для лыж и сноубордов. Нестандартные работы — по согласованию с мастером.",
       winterSeason: "Зимний сезон",
@@ -439,7 +440,17 @@ export const SITE_TEXT = {
         "После ремонта в течение суток самостоятельно контролируем давление и проверяем герметичность. Все работы проводим в сухом помещении.",
       supServiceWarranty: "Гарантия на ремонт",
       galleryTitle: "До и после в одном кадре",
-      galleryAlt: (n: number) => `Сервис лыж и сноубордов ${n}`,
+      galleryAlt: {
+        mint: "Мятно-оранжевый сноуборд до и после обслуживания",
+        blue: "Синий сноуборд до и после обслуживания",
+        pink: "Розовый сноуборд K2 до и после обслуживания",
+        green: "Сноуборд GNU до и после обслуживания",
+        head: "Сноуборд HEAD до и после обслуживания",
+        orange: "Оранжевый сноуборд до и после обслуживания",
+        striped: "Сноуборд с полосатым рисунком до и после обслуживания",
+      },
+      galleryClose: "Закрыть галерею",
+      pricesAndBooking: "Цены и запись",
       ctaTitle: "Привезите снаряжение — заберёте как новое",
       ctaText:
         "Принимаем лыжи и сноуборды каждый день. Стандартная комплексная подготовка — за один рабочий день.",
@@ -450,7 +461,7 @@ export const SITE_TEXT = {
       addressLabel: "Адрес",
       address: "Батуми, ул. Генерала Аслана Абашидзе, 19",
       hoursLabel: "Часы работы",
-      hours: "11:00 — 20:00",
+      hours: "Каждый день с 11:00 до 20:00",
       phoneLabel: "Телефон",
       services: [
         {
@@ -526,12 +537,12 @@ export const SITE_TEXT = {
       ],
       features: [
         {
-          title: "Профессиональный станок",
-          desc: "Точная геометрия кромки и ровная база после каждой прокатки.",
+          title: "Заточка кантов",
+          desc: "Вручную заточим канты лыж и сноубордов.",
         },
         {
-          title: "Парафины под склон",
-          desc: "Подбираем состав под температуру и снег от +3 до −20.",
+          title: "Парафин",
+          desc: "Подберём состав под снег и температуру от +3 до −20 °C.",
         },
         {
           title: "Ремонт Ptex",
@@ -717,15 +728,14 @@ export const SITE_TEXT = {
         imageAlt: "Climbing in Gonio-Kvariati",
       },
       giftCard: {
-        title: "Give an\nadventure",
-        lines: [
-          "A perfect gift for every explorer.",
-          "Valid for 6 months from purchase.",
-          "Can be used for gear, clothing and rental.",
-          "Available for any amount — choose the format for the trip.",
-        ],
+        occasion: "For the New Year",
+        title: "Gift card",
+        description: "For gear, clothing and rentals at Adjara Peak.",
+        validity: "Valid for 6 months from the date of purchase.",
+        terms: "Terms",
+        close: "Close",
         chooseAmount: "Choose amount",
-        customAmount: "Custom amount",
+        customAmount: "Custom",
         enterAmount: "Enter amount (₾)",
         amountPlaceholder: (min: number, max: number) => `${min} to ${max}`,
         addToCart: "Add to cart",
@@ -733,7 +743,7 @@ export const SITE_TEXT = {
         invalidAmount: (min: number, max: number) => `Enter an amount from ${formatPrice(min)} to ${formatPrice(max)}`,
         cartTitle: (amount: number) => `Gift card for ${formatPrice(amount)}`,
         added: (amount: number) => `Gift card for ${formatPrice(amount)} added to cart`,
-        imageAlt: "Adjara Peak gift card",
+        imageAlt: "Adjara Peak gift card with a red bow on the snow",
       },
       interesting: {
         eyebrow: "Explore",
@@ -902,9 +912,9 @@ export const SITE_TEXT = {
       ],
     },
     service: {
-      heroTitle: "We tune skis and snowboards for your best season",
+      heroTitle: "Ski and snowboard service in Batumi",
       heroText:
-        "Edge sharpening, waxing, base repair and binding setup in our Batumi workshop. We bring boards and skis back to a factory-fresh feel.",
+        "We sharpen edges, choose wax for the snow temperature, repair bases and adjust bindings.",
       summerHeroTitle: "Bike repairs for city rides and mountain trails",
       summerHeroText:
         "Drivetrain cleaning and tuning, brake bleeding, tube and tire replacement, accessory installation — we service road, mountain and city bikes in Batumi.",
@@ -935,7 +945,7 @@ export const SITE_TEXT = {
       book: "Book service",
       bookingTitle: "Book a service",
       bookingDescription:
-        "Leave your contact details and briefly describe what needs repairing. We will contact you to confirm the details.",
+        "Tell us what gear you plan to bring and leave your contact details. We will get in touch to confirm the work.",
       bookingServiceLabel: "Service category",
       bookingWinterService: "Ski and snowboard service",
       bookingSummerService:
@@ -1009,6 +1019,8 @@ export const SITE_TEXT = {
       bookingPhonePlaceholder: "+995 …",
       bookingTelegramLabel: "Telegram",
       bookingTelegramPlaceholder: "@username — optional",
+      winterCommentLabel: "What work do you need?",
+      winterCommentPlaceholder: "For example, sharpen the edges and wax my snowboard",
       bookingCommentLabel: "What needs repairing?",
       bookingCommentPlaceholder:
         "For example: tune the brakes, replace wheels or repair a SUP board puncture",
@@ -1019,7 +1031,7 @@ export const SITE_TEXT = {
       bookingPhoneError: "Enter your phone number",
       bookingSendError: "Could not send the request",
       bookingCloseLabel: "Close booking form",
-      sectionTitle: "Service Center",
+      sectionTitle: "Services and prices",
       sectionText:
         "Prices apply to skis and snowboards. Custom jobs are agreed with the technician.",
       winterSeason: "Winter season",
@@ -1047,7 +1059,17 @@ export const SITE_TEXT = {
         "After the repair, we monitor the pressure and test for leaks for 24 hours. All work is carried out in a dry indoor space.",
       supServiceWarranty: "Repair warranty",
       galleryTitle: "Before and after in one frame",
-      galleryAlt: (n: number) => `Ski and snowboard service ${n}`,
+      galleryAlt: {
+        mint: "Mint and orange snowboard before and after servicing",
+        blue: "Blue snowboard before and after servicing",
+        pink: "Pink K2 snowboard before and after servicing",
+        green: "GNU snowboard before and after servicing",
+        head: "HEAD snowboard before and after servicing",
+        orange: "Orange snowboard before and after servicing",
+        striped: "Striped snowboard before and after servicing",
+      },
+      galleryClose: "Close gallery",
+      pricesAndBooking: "Prices and booking",
       ctaTitle: "Bring your gear in — pick it up like new",
       ctaText:
         "We accept skis and snowboards every day. Standard full preparation takes one business day.",
@@ -1058,7 +1080,7 @@ export const SITE_TEXT = {
       addressLabel: "Address",
       address: "19 General Aslan Abashidze St, Batumi",
       hoursLabel: "Opening hours",
-      hours: "11:00 — 20:00",
+      hours: "Open daily from 11:00 to 20:00",
       phoneLabel: "Phone",
       services: [
         {
@@ -1134,12 +1156,12 @@ export const SITE_TEXT = {
       ],
       features: [
         {
-          title: "Professional machine",
-          desc: "Precise edge geometry and an even base after every pass.",
+          title: "Edge sharpening",
+          desc: "We sharpen ski and snowboard edges by hand.",
         },
         {
-          title: "Slope-specific waxes",
-          desc: "We choose wax for temperature and snow from +3 to −20.",
+          title: "Waxing",
+          desc: "We match wax to snow conditions and temperatures from +3 to −20 °C.",
         },
         {
           title: "Ptex repair",
@@ -1325,13 +1347,12 @@ export const SITE_TEXT = {
         imageAlt: "კლდეზე ცოცვა გონიო-კვარიათში",
       },
       giftCard: {
-        title: "აჩუქეთ\nთავგადასავალი",
-        lines: [
-          "იდეალური საჩუქარი ყველა მკვლევრისთვის.",
-          "მოქმედებს შეძენიდან 6 თვის განმავლობაში.",
-          "შეიძლება გამოყენება აღჭურვილობაზე, ტანსაცმელსა და ქირაობაზე.",
-          "ხელმისაწვდომია ნებისმიერი თანხით — აირჩიეთ ფორმატი მოგზაურობისთვის.",
-        ],
+        occasion: "საახალწლოდ",
+        title: "სასაჩუქრე ბარათი",
+        description: "Adjara Peak-ში აღჭურვილობისა და ტანსაცმლის შესაძენად ან ინვენტარის დასაქირავებლად.",
+        validity: "მოქმედებს შეძენიდან 6 თვის განმავლობაში.",
+        terms: "პირობები",
+        close: "დახურვა",
         chooseAmount: "აირჩიეთ ნომინალი",
         customAmount: "სხვა თანხა",
         enterAmount: "შეიყვანეთ თანხა (₾)",
@@ -1341,7 +1362,7 @@ export const SITE_TEXT = {
         invalidAmount: (min: number, max: number) => `შეიყვანეთ თანხა ${formatPrice(min)}-დან ${formatPrice(max)}-მდე`,
         cartTitle: (amount: number) => `სასაჩუქრე ბარათი ${formatPrice(amount)}`,
         added: (amount: number) => `სასაჩუქრე ბარათი ${formatPrice(amount)} დაემატა კალათაში`,
-        imageAlt: "Adjara Peak-ის სასაჩუქრე ბარათი",
+        imageAlt: "Adjara Peak-ის სასაჩუქრე ბარათი წითელი ბაფთით თოვლზე",
       },
       interesting: {
         eyebrow: "საინტერესო",
@@ -1510,9 +1531,9 @@ export const SITE_TEXT = {
       ],
     },
     service: {
-      heroTitle: "ვამზადებთ თხილამურებსა და სნოუბორდებს საუკეთესო სეზონისთვის",
+      heroTitle: "თხილამურებისა და სნოუბორდების სერვისი ბათუმში",
       heroText:
-        "კანტების ალესვა, პარაფინი, სასრიალო ზედაპირის შეკეთება და სამაგრების დაყენება ჩვენს სახელოსნოში ბათუმში. დაფებსა და თხილამურებს ქარხნულ შეგრძნებას ვუბრუნებთ.",
+        "ავლესავთ კანტებს, თოვლის ტემპერატურის მიხედვით შევარჩევთ პარაფინს, შევაკეთებთ სასრიალო ზედაპირს და დავარეგულირებთ სამაგრებს.",
       summerHeroTitle: "ველოსიპედის შეკეთება ქალაქისა და მთისთვის",
       summerHeroText:
         "ტრანსმისიის წმენდა და რეგულირება, მუხრუჭების დაჰაერება, კამერებისა და საბურავების შეცვლა, აქსესუარების დაყენება — ბათუმში ვემსახურებით შოსე, მთის და ქალაქის ველოსიპედებს.",
@@ -1544,7 +1565,7 @@ export const SITE_TEXT = {
       book: "ჩაწერა",
       bookingTitle: "სერვისზე ჩაწერა",
       bookingDescription:
-        "დატოვეთ საკონტაქტო ინფორმაცია და მოკლედ აღწერეთ, რა არის შესაკეთებელი. დეტალების დასაზუსტებლად დაგიკავშირდებით.",
+        "დატოვეთ საკონტაქტო ინფორმაცია და მიუთითეთ, რა აღჭურვილობის მოტანას გეგმავთ. დეტალების დასაზუსტებლად დაგიკავშირდებით.",
       bookingServiceLabel: "სერვისის მიმართულება",
       bookingWinterService: "თხილამურებისა და სნოუბორდების სერვისი",
       bookingSummerService:
@@ -1618,6 +1639,8 @@ export const SITE_TEXT = {
       bookingPhonePlaceholder: "+995 …",
       bookingTelegramLabel: "Telegram",
       bookingTelegramPlaceholder: "@username — სურვილისამებრ",
+      winterCommentLabel: "რა სამუშაოა საჭირო?",
+      winterCommentPlaceholder: "მაგალითად, სნოუბორდის კანტების ალესვა და პარაფინის წასმა",
       bookingCommentLabel: "რა არის შესაკეთებელი?",
       bookingCommentPlaceholder:
         "მაგალითად: მუხრუჭების რეგულირება, ბორბლების შეცვლა ან SUP დაფის პუნქციის შეკეთება",
@@ -1628,7 +1651,7 @@ export const SITE_TEXT = {
       bookingPhoneError: "მიუთითეთ ტელეფონის ნომერი",
       bookingSendError: "განაცხადის გაგზავნა ვერ მოხერხდა",
       bookingCloseLabel: "ჩაწერის ფორმის დახურვა",
-      sectionTitle: "სერვისული მომსახურება",
+      sectionTitle: "სერვისი და ფასები",
       sectionText:
         "ფასები მოქმედებს თხილამურებისა და სნოუბორდებისთვის. არასტანდარტული სამუშაოები შეთანხმებით.",
       winterSeason: "ზამთრის სეზონი",
@@ -1656,7 +1679,17 @@ export const SITE_TEXT = {
         "შეკეთების შემდეგ 24 საათის განმავლობაში თავად ვაკონტროლებთ წნევას და ჰერმეტულობას. ყველა სამუშაო მშრალ სივრცეში სრულდება.",
       supServiceWarranty: "გარანტია შეკეთებაზე",
       galleryTitle: "მანამდე და შემდეგ ერთ კადრში",
-      galleryAlt: (n: number) => `თხილამურებისა და სნოუბორდების სერვისი ${n}`,
+      galleryAlt: {
+        mint: "მომწვანო და ნარინჯისფერი სნოუბორდი სერვისამდე და სერვისის შემდეგ",
+        blue: "ლურჯი სნოუბორდი სერვისამდე და სერვისის შემდეგ",
+        pink: "ვარდისფერი K2 სნოუბორდი სერვისამდე და სერვისის შემდეგ",
+        green: "GNU სნოუბორდი სერვისამდე და სერვისის შემდეგ",
+        head: "HEAD სნოუბორდი სერვისამდე და სერვისის შემდეგ",
+        orange: "ნარინჯისფერი სნოუბორდი სერვისამდე და სერვისის შემდეგ",
+        striped: "ზოლიანი სნოუბორდი სერვისამდე და სერვისის შემდეგ",
+      },
+      galleryClose: "გალერეის დახურვა",
+      pricesAndBooking: "ფასები და ჩაწერა",
       ctaTitle: "მოიტანეთ აღჭურვილობა — წაიღებთ როგორც ახალს",
       ctaText:
         "თხილამურებსა და სნოუბორდებს ყოველდღე ვიღებთ. სტანდარტული სრული მომზადება ერთ სამუშაო დღეში სრულდება.",
@@ -1667,7 +1700,7 @@ export const SITE_TEXT = {
       addressLabel: "მისამართი",
       address: "ბათუმი, გენერალ ასლან აბაშიძის ქ. 19",
       hoursLabel: "სამუშაო საათები",
-      hours: "11:00 — 20:00",
+      hours: "ყოველდღე 11:00‑დან 20:00‑მდე",
       phoneLabel: "ტელეფონი",
       services: [
         {
@@ -1743,12 +1776,12 @@ export const SITE_TEXT = {
       ],
       features: [
         {
-          title: "პროფესიონალური დანადგარი",
-          desc: "კანტის ზუსტი გეომეტრია და თანაბარი ბაზა ყოველი გატარების შემდეგ.",
+          title: "კანტების ალესვა",
+          desc: "თხილამურებისა და სნოუბორდის კანტებს ხელით ვლესავთ.",
         },
         {
-          title: "პარაფინები ფერდობისთვის",
-          desc: "შემადგენლობას ვარჩევთ ტემპერატურისა და თოვლის მიხედვით +3-დან −20-მდე.",
+          title: "პარაფინი",
+          desc: "პარაფინს ვარჩევთ თოვლისა და ტემპერატურის მიხედვით +3-დან −20 °C-მდე.",
         },
         {
           title: "Ptex შეკეთება",

@@ -1,15 +1,18 @@
 import { SALES_TEXT } from "@/lib/sales-text";
 import { useLanguage } from "@/lib/i18n";
 import { socialMetadata } from "@/lib/seo-content";
-import { getResponsiveImageProps } from "@/lib/responsive-image";
+import { firstHeroImage } from "@/lib/home-hero";
 import { LocalizedSeo } from "@/components/LocalizedSeo";
 import { HomeProductSelection } from "@/components/HomeProductSelection";
 import { sortHomeGroups } from "@/lib/home-selection";
-import { EcosystemStrip } from "@/components/EcosystemStrip";
+// import { EcosystemStrip } from "@/components/EcosystemStrip";
 import { Await, createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { Header } from "@/components/Header";
 import { HeroCarousel } from "@/components/HeroCarousel";
+import { WinterHighlights } from "@/components/WinterHighlights";
+import { SKI_SEASON } from "@/lib/winter-trips";
+import { GiftCardSection } from "@/components/GiftCardSection";
 import { HomeOffers } from "@/components/HomeOffers";
 import { FeaturedBrands } from "@/components/FeaturedBrands";
 import { Footer } from "@/components/Footer";
@@ -33,19 +36,19 @@ const RentalSection = lazy(() =>
 const NewArrivals = lazy(() =>
   import("@/components/NewArrivals").then((m) => ({ default: m.NewArrivals })),
 );
-const BikeServicePromo = lazy(() =>
-  import("@/components/BikeServicePromo").then((m) => ({
-    default: m.BikeServicePromo,
+const WinterServicePromo = lazy(() =>
+  import("@/components/WinterServicePromo").then((m) => ({
+    default: m.WinterServicePromo,
   })),
 );
+// const BikeServicePromo = lazy(() =>
+//   import("@/components/BikeServicePromo").then((m) => ({
+//     default: m.BikeServicePromo,
+//   })),
+// );
 const ClimbingPromo = lazy(() =>
   import("@/components/ClimbingPromo").then((m) => ({
     default: m.ClimbingPromo,
-  })),
-);
-const GiftCardSection = lazy(() =>
-  import("@/components/GiftCardSection").then((m) => ({
-    default: m.GiftCardSection,
   })),
 );
 const StoreSection = lazy(() =>
@@ -100,17 +103,9 @@ export const Route = createFileRoute("/")({
       {
         rel: "preload",
         as: "image",
-        href: getResponsiveImageProps(
-          "hero/hero-camping.jpg",
-          "(min-width: 1400px) 1336px, calc(100vw - 32px)",
-          1280,
-        ).src,
-        imageSrcSet: getResponsiveImageProps(
-          "hero/hero-camping.jpg",
-          "(min-width: 1400px) 1336px, calc(100vw - 32px)",
-          1280,
-        ).srcSet,
-        imageSizes: "(min-width: 1400px) 1336px, calc(100vw - 32px)",
+        href: firstHeroImage.src,
+        imageSrcSet: firstHeroImage.srcSet,
+        imageSizes: firstHeroImage.sizes,
       },
     ],
   }),
@@ -127,8 +122,9 @@ function Index() {
       <Header />
       <div className="pt-16 lg:pt-18">
         <HeroCarousel />
-        <EcosystemStrip />
-        <HomeOffers />
+        {SKI_SEASON && <WinterHighlights />}
+        <GiftCardSection />
+        {/* <EcosystemStrip /> */}
         <Suspense fallback={<div className="min-h-screen" aria-hidden />}>
           <Await promise={content}>
             {({ groups, rentalGroups, selections }) => (
@@ -140,10 +136,11 @@ function Index() {
                   kind="fitness"
                 />
                 <RentalSection groups={rentalGroups} />
+                <HomeOffers />
                 <NewArrivals />
-                <BikeServicePromo />
+                {SKI_SEASON && <WinterServicePromo />}
+                {/* <BikeServicePromo /> */}
                 <ClimbingPromo />
-                <GiftCardSection />
                 <StoreSection />
                 <FeaturedBrands />
               </>

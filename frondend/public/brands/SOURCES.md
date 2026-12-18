@@ -10,4 +10,6 @@ Brand assets used to link to products in the Adjara Peak catalog.
 - Micro: https://www.micro-mobility.com/themes/frontend/public/own/img/logo-micromobility.svg (official Micro Mobility site).
 - JOINFIT: https://www.joinfit-pro.com/wp-content/uploads/2020/05/logo.png (official JOINFIT site).
 
+- TERRO — logo supplied by Adjara Peak, optimized for the homepage.
+
 Brand names and marks belong to their respective owners.

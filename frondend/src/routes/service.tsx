@@ -87,6 +87,7 @@ import rollerSkatingIcon from "@/assets/roller-skating.svg";
 import { LoadingImage } from "@/components/LoadingIndicator";
 import { useLanguage } from "@/lib/i18n";
 import { getSiteText, SITE_TEXT } from "@/lib/site-translations";
+import { featuredSnowboards } from "@/lib/winter-service";
 import {
   translateServicePrice,
   type ServiceFallback,
@@ -102,24 +103,22 @@ import {
 import { getOrderApiUrl } from "@/lib/order-api";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { canonicalLink } from "@/lib/seo";
+import { absoluteSiteUrl, canonicalLink } from "@/lib/seo";
+import { socialMetadata } from "@/lib/seo-content";
+import { LocalizedSeo } from "@/components/LocalizedSeo";
+import { getResponsiveImageProps } from "@/lib/responsive-image";
 
 export const Route = createFileRoute("/service")({
   head: () => ({
     meta: [
-      { title: "Сервисный центр — Adjara Peak" },
-      {
-        name: "description",
-        content:
-          "Велосервис, обучение езде на велосипеде, ремонт лыж и сноубордов в Батуми. Профессиональный сервис Adjara Peak.",
-      },
-      { property: "og:title", content: "Сервисный центр — Adjara Peak" },
-      {
-        property: "og:description",
-        content:
-          "Ремонт велосипедов, обучение езде, профессиональный сервис лыж и сноубордов в Батуми.",
-      },
-      { property: "og:image", content: bannerBike },
+      ...socialMetadata(`${SITE_TEXT.RU.service.heroTitle} — Adjara Peak`, SITE_TEXT.RU.service.heroText),
+      { property: "og:image", content: absoluteSiteUrl("/img/snow.webp") },
+      { property: "og:image:type", content: "image/webp" },
+      { property: "og:image:width", content: "1575" },
+      { property: "og:image:height", content: "2100" },
+      { property: "og:image:alt", content: SITE_TEXT.RU.service.heroTitle },
+      { name: "twitter:image", content: absoluteSiteUrl("/img/snow.webp") },
+      { name: "twitter:image:alt", content: SITE_TEXT.RU.service.heroTitle },
     ],
     links: [canonicalLink("/service")],
   }),
@@ -142,7 +141,13 @@ const outdoorServiceText = {
 
 const winterFeatureIcons = [Wrench, Snowflake, Droplets, ShieldCheck];
 const summerFeatureIcons = [Bike, Cog, CircleDot, ShieldCheck];
-const gallery = [s0, s1, s2, s3];
+const winterGallery = [
+  ...featuredSnowboards,
+  { src: s0, board: "green" },
+  { src: s1, board: "head" },
+  { src: s2, board: "orange" },
+  { src: s3, board: "striped" },
+] as const;
 const mechanicGallery = [
   nikitaBikeService1,
   nikitaBikeService2,
@@ -252,6 +257,7 @@ function ServicePage() {
   const [season, setSeason] = useState<"winter" | "summer">("winter");
   const mechanicCarousel = useServiceCarousel(season === "summer");
   const portfolioCarousel = useServiceCarousel(season === "summer");
+  const photoTrigger = useRef<HTMLButtonElement>(null);
   const [portfolioOpenIndex, setPortfolioOpenIndex] = useState<number | null>(
     null
   );
@@ -341,6 +347,7 @@ function ServicePage() {
         ? text.bookingWinterService
         : text.bookingSummerService;
 
+  const winterBooking = season === "winter" && selectedOutdoorService === null;
   function openBooking(kind: "service" | "bikeLessons") {
     setSelectedOutdoorService(null);
     setBookingKind(kind);
@@ -420,14 +427,25 @@ function ServicePage() {
   }
 
   const activePortfolioIndex = portfolioOpenIndex ?? 0;
+  const isWinter = season === "winter";
+  const photoCount = isWinter ? winterGallery.length : mechanicPortfolio.length;
+  const activePhoto = isWinter
+    ? winterGallery[activePortfolioIndex].src
+    : mechanicPortfolio[activePortfolioIndex];
+  const activePhotoAlt = isWinter
+    ? text.galleryAlt[winterGallery[activePortfolioIndex].board]
+    : text.mechanicPortfolioAlt(activePortfolioIndex + 1);
+  function openPhoto(trigger: HTMLButtonElement, index: number) {
+    photoTrigger.current = trigger;
+    setPortfolioOpenIndex(index);
+  }
   const showPortfolioPhoto = (index: number) => {
-    setPortfolioOpenIndex(
-      (index + mechanicPortfolio.length) % mechanicPortfolio.length
-    );
+    setPortfolioOpenIndex((index + photoCount) % photoCount);
   };
 
   return (
     <div className="min-h-screen bg-background">
+      <LocalizedSeo title={`${heroTitle} — Adjara Peak`} description={heroText} />
       <Header />
 
       <Dialog open={bookingOpen} onOpenChange={setBookingOpen}>
@@ -511,7 +529,7 @@ function ServicePage() {
               <Label htmlFor="service-booking-comment">
                 {bookingKind === "bikeLessons"
                   ? text.bikeLessons.commentLabel
-                  : text.bookingCommentLabel}
+                  : winterBooking ? text.winterCommentLabel : text.bookingCommentLabel}
               </Label>
               <Textarea
                 id="service-booking-comment"
@@ -525,7 +543,8 @@ function ServicePage() {
                 placeholder={
                   bookingKind === "bikeLessons"
                     ? text.bikeLessons.commentPlaceholder
-                    : text.bookingCommentPlaceholder
+                    : selectedOutdoorService !== null ? undefined
+                    : winterBooking ? text.winterCommentPlaceholder : text.bookingCommentPlaceholder
                 }
                 className="min-h-24 resize-none"
               />
@@ -551,8 +570,12 @@ function ServicePage() {
         onOpenChange={(open) => !open && setPortfolioOpenIndex(null)}
       >
         <DialogContent
-          closeLabel={text.mechanicPortfolioClose}
+          closeLabel={isWinter ? text.galleryClose : text.mechanicPortfolioClose}
           overlayClassName="bg-black/90"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            photoTrigger.current?.focus({ preventScroll: true });
+          }}
           onKeyDown={(event) => {
             if (event.key === "ArrowLeft") {
               event.preventDefault();
@@ -563,27 +586,25 @@ function ServicePage() {
               showPortfolioPhoto(activePortfolioIndex + 1);
             }
           }}
-          className="w-[calc(100%-1.5rem)] max-w-6xl overflow-hidden rounded-3xl border-white/10 bg-[#111] p-2 text-white shadow-2xl sm:p-3"
+          className="w-[calc(100%-1.5rem)] max-w-6xl overflow-hidden rounded-3xl border-white/10 bg-[#111] p-2 text-white shadow-2xl sm:p-3 [&>button]:rounded-full [&>button]:bg-black/65 [&>button]:p-3 [&>button]:opacity-100"
         >
           <DialogHeader className="sr-only">
-            <DialogTitle>{text.mechanicPortfolioTitle}</DialogTitle>
-            <DialogDescription>
-              {text.mechanicPortfolioAlt(activePortfolioIndex + 1)}
-            </DialogDescription>
+            <DialogTitle>{isWinter ? text.galleryTitle : text.mechanicPortfolioTitle}</DialogTitle>
+            <DialogDescription aria-live="polite">{activePhotoAlt}</DialogDescription>
           </DialogHeader>
           <div className="relative flex max-h-[84dvh] min-h-[50dvh] items-center justify-center overflow-hidden rounded-[1.25rem] bg-black">
             <LoadingImage
-              src={mechanicPortfolio[activePortfolioIndex]}
-              alt={text.mechanicPortfolioAlt(activePortfolioIndex + 1)}
-              width={1600}
-              height={1200}
+              src={activePhoto}
+              alt={activePhotoAlt}
+              width={isWinter ? 960 : 1600}
+              height={isWinter ? 1280 : 1200}
               decoding="async"
               className="max-h-[84dvh] w-full object-contain"
             />
             <button
               type="button"
               onClick={() => showPortfolioPhoto(activePortfolioIndex - 1)}
-              aria-label={text.mechanicPortfolioPrevious}
+              aria-label={isWinter ? text.mechanicPreviousPhoto : text.mechanicPortfolioPrevious}
               className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur transition-colors hover:border-ember hover:text-ember sm:left-5"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -591,66 +612,62 @@ function ServicePage() {
             <button
               type="button"
               onClick={() => showPortfolioPhoto(activePortfolioIndex + 1)}
-              aria-label={text.mechanicPortfolioNext}
+              aria-label={isWinter ? text.mechanicNextPhoto : text.mechanicPortfolioNext}
               className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur transition-colors hover:border-ember hover:text-ember sm:right-5"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
             <div className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-black/65 px-3 py-1.5 font-body text-xs tabular-nums text-white/80 backdrop-blur sm:bottom-5">
               {String(activePortfolioIndex + 1).padStart(2, "0")} /{" "}
-              {String(mechanicPortfolio.length).padStart(2, "0")}
+              {String(photoCount).padStart(2, "0")}
             </div>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* HERO */}
-      <section className="relative pt-32 pb-20 overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-[0.85]"
-          style={{ backgroundImage: `url(${bannerBike})` }}
-          aria-hidden
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/35 to-background/90"
-          aria-hidden
-        />
-        <div className="relative section-padding">
-          <div className="max-w-6xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="max-w-3xl"
-            >
-              <h1 className="font-display text-4xl md:text-7xl font-bold text-foreground leading-[1.05] md:leading-[0.95] mb-6">
-                {heroTitle}
-              </h1>
-              <p className="text-muted-foreground font-body text-base md:text-lg leading-relaxed max-w-2xl mb-8">
-                {heroText}
-              </p>
-              <div className="flex flex-wrap gap-3 w-full">
-                <a
-                  href="#prices"
-                  className="flex-1 inline-flex justify-center items-center gap-2 bg-ember text-ember-foreground hover:bg-ember/90 transition-colors px-6 py-3 rounded-full font-display text-xs uppercase tracking-wider"
-                >
-                  {text.priceList}
-                </a>
-                <button
-                  type="button"
-                  onClick={() => openBooking("service")}
-                  className="flex-1 inline-flex justify-center items-center gap-2 border border-border hover:border-ember hover:text-ember transition-colors px-6 py-3 rounded-full font-display text-xs uppercase tracking-wider text-foreground"
-                >
-                  {text.book}
-                </button>
-              </div>
-            </motion.div>
+      <section className="mx-auto max-w-[1400px] px-4 pt-20 md:px-6 lg:px-8 lg:pt-24" data-no-translate>
+        <div className="relative isolate flex min-h-[440px] items-end overflow-hidden rounded-2xl bg-[#102437] px-5 pt-40 pb-6 text-white md:min-h-[410px] md:items-center md:p-10 lg:p-14">
+          {season === "winter" ? (
+            <img
+              {...getResponsiveImageProps("snow.webp", "(min-width: 768px) 54vw, 100vw", 960)}
+              alt=""
+              fetchPriority="high"
+              className="absolute top-0 right-0 -z-20 h-72 w-full object-cover object-[center_31%] md:h-full md:w-[54%] md:object-[center_42%]"
+            />
+          ) : (
+            <img src={bannerBike} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
+          )}
+          <div className="absolute inset-0 -z-10 bg-linear-to-b from-transparent from-[5rem] via-[#102437]/80 via-[11rem] to-[#102437] to-[18rem] md:bg-linear-to-r md:from-[#102437] md:from-46% md:via-[#102437]/65 md:via-52% md:to-transparent md:to-70%" />
+          <div className="w-full md:w-[54%]">
+            <p className="mb-3 flex items-center gap-2 text-xs font-bold tracking-widest">
+              {season === "winter" ? <Snowflake className="size-5 text-ember" aria-hidden /> : <Bike className="size-5 text-ember" aria-hidden />}
+              {season === "winter" ? text.winterSeason : text.summerSeason}
+            </p>
+            <h1 className="text-balance text-[clamp(1.65rem,8vw,2rem)] font-bold leading-[1.08] sm:text-4xl lg:text-5xl xl:text-6xl">{heroTitle}</h1>
+            <p className="mt-4 max-w-lg font-sans text-sm leading-relaxed text-white/90 md:text-base">{heroText}</p>
+            <p className="mt-4 flex items-center gap-2 font-sans text-sm font-bold text-balance md:text-base">
+              <Clock className="size-5 shrink-0 text-ember" aria-hidden />
+              {text.hours}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => openBooking("service")}
+                className="min-h-12 rounded-full bg-ember px-3 py-3 text-xs sm:px-5 sm:text-sm font-bold text-slate-950 transition-colors hover:bg-orange-300"
+              >
+                {text.book}
+              </button>
+              <a href="#prices" className="inline-flex min-h-12 items-center rounded-full border border-white/70 px-3 py-3 text-xs sm:px-5 sm:text-sm font-bold transition-colors hover:bg-white/15">
+                {text.priceList}
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
       {/* FEATURES */}
-      <section className="section-padding py-12 md:py-16">
-        <div className="max-w-6xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="section-padding py-7 md:py-10">
+        <div className="max-w-6xl mx-auto grid min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           {features.map((f, i) => (
             <motion.div
               key={f.title}
@@ -658,13 +675,13 @@ function ServicePage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.05 }}
-              className="p-6 rounded-2xl border border-border bg-card hover:border-ember/60 transition-colors"
+              className="p-4 md:p-5 rounded-2xl border border-border bg-card hover:border-ember/60 transition-colors"
             >
-              <f.icon className="h-6 w-6 text-ember mb-4" />
-              <h3 className="font-display text-sm uppercase tracking-wider text-foreground mb-2">
+              <f.icon className="h-6 w-6 text-ember mb-3" />
+              <h3 className="font-display text-sm font-bold text-foreground mb-2 [overflow-wrap:anywhere]">
                 {f.title}
               </h3>
-              <p className="font-body text-xs text-muted-foreground leading-relaxed">
+              <p className="font-sans text-sm text-muted-foreground leading-relaxed [overflow-wrap:anywhere]">
                 {f.desc}
               </p>
             </motion.div>
@@ -673,16 +690,16 @@ function ServicePage() {
       </section>
 
       {/* PRICES */}
-      <section id="prices" className="section-padding pb-12 md:pb-16">
+      <section id="prices" className="section-padding scroll-mt-24 pb-12 md:pb-16">
         <div className="max-w-6xl mx-auto">
-          <div className="mb-10">
-            <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground">
+          <div className="mb-5">
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground">
               {text.sectionTitle}
             </h2>
           </div>
 
           <div className="mb-6">
-            <div className="inline-flex p-1 rounded-full border border-border bg-card">
+            <div className="inline-flex rounded-full border border-border bg-card p-1">
               {(
                 [
                   { key: "winter", label: text.winterSeason },
@@ -692,8 +709,9 @@ function ServicePage() {
                 <button
                   key={t.key}
                   type="button"
+                  aria-pressed={season === t.key}
                   onClick={() => setSeason(t.key)}
-                  className={`px-5 py-2 rounded-full font-display text-xs uppercase tracking-wider transition-colors ${
+                  className={`px-3 sm:px-5 py-2.5 rounded-full font-display text-xs uppercase tracking-wider transition-colors ${
                     season === t.key
                       ? "bg-ember text-ember-foreground"
                       : "text-muted-foreground hover:text-foreground"
@@ -703,7 +721,7 @@ function ServicePage() {
                 </button>
               ))}
             </div>
-            <p className={`mt-4 font-body text-sm text-muted-foreground ${season === "winter" ? "max-w-3xl" : "max-w-sm"}`}>
+            <p className={`mt-4 font-sans leading-relaxed text-sm text-muted-foreground ${season === "winter" ? "max-w-3xl" : "max-w-sm"}`}>
               {sectionText}
             </p>
           </div>
@@ -779,6 +797,15 @@ function ServicePage() {
             </Accordion>
           </div>
 
+          {season === "winter" && (
+            <button
+              type="button"
+              onClick={() => openBooking("service")}
+              className="mt-5 min-h-12 rounded-full bg-ember px-6 py-3 text-sm font-bold text-slate-950 hover:bg-orange-300"
+            >
+              {text.book}
+            </button>
+          )}
           <div aria-labelledby="outdoor-service-title" className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
             <h2 id="outdoor-service-title" className="border-b border-border bg-muted/40 px-5 py-3 font-display text-xs uppercase tracking-wider text-muted-foreground sm:px-6">
               {outdoorText.title}
@@ -1261,7 +1288,7 @@ function ServicePage() {
                       key={src}
                       type="button"
                       aria-label={text.mechanicPortfolioOpen(index + 1)}
-                      onClick={() => setPortfolioOpenIndex(index)}
+                      onClick={(event) => openPhoto(event.currentTarget, index)}
                       className="group relative aspect-[7/5] w-[88%] shrink-0 snap-start overflow-hidden rounded-2xl bg-muted text-left sm:w-[68%] lg:w-[48%]"
                     >
                       <LoadingImage
@@ -1310,28 +1337,33 @@ function ServicePage() {
 
       {/* GALLERY */}
       {season === "winter" && (
-        <section className="section-padding pb-12 md:pb-16">
+        <section id="gallery" aria-labelledby="gallery-title" data-no-translate className="section-padding scroll-mt-24 pb-12 md:pb-16">
           <div className="max-w-6xl mx-auto">
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-8">
+            <h2 id="gallery-title" className="font-display text-3xl md:text-4xl font-bold text-foreground mb-8">
               {text.galleryTitle}
             </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {gallery.map((src, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.05 }}
-                  className="aspect-[4/5] rounded-2xl overflow-hidden bg-muted"
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-12">
+              {winterGallery.map(({ src, board }, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={(event) => openPhoto(event.currentTarget, i)}
+                  className={`group relative aspect-[3/4] cursor-zoom-in overflow-hidden rounded-2xl bg-muted focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 max-sm:first:col-span-2 ${
+                    i < featuredSnowboards.length ? "sm:col-span-4" : "sm:col-span-3"
+                  }`}
                 >
                   <img
                     src={src}
-                    alt={text.galleryAlt(i + 1)}
-                    className="w-full h-full object-cover"
+                    alt={text.galleryAlt[board]}
+                    className="size-full object-contain"
                     loading="lazy"
+                    decoding="async"
                   />
-                </motion.div>
+                  <span className="absolute right-2 bottom-2 rounded-full bg-black/55 p-2 text-white transition-colors group-hover:bg-black/80 sm:right-3 sm:bottom-3">
+                    <Maximize2 className="size-4" aria-hidden />
+                  </span>
+                </button>
               ))}
             </div>
           </div>
