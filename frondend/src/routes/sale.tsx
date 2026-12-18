@@ -1,6 +1,7 @@
+import { movedCatalogUrl } from "@/lib/catalog-seo";
 import { productCategoryLabel } from "@/lib/product-category";
 import { formatPrice } from "@/lib/price";
-import { createFileRoute, Link, Outlet, useChildMatches, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useChildMatches, useNavigate } from "@tanstack/react-router";
 import { LoaderCircle, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { catalogImageProps } from "@/lib/catalog-image";
@@ -21,9 +22,13 @@ import { getSiteText } from "@/lib/site-translations";
 import { canonicalLink } from "@/lib/seo";
 
 export const Route = createFileRoute("/sale")({
+  beforeLoad: ({ location }) => {
+    const href = movedCatalogUrl(location.pathname, location.searchStr);
+    if (href) throw redirect({ href, statusCode: 301, replace: true });
+  },
   staleTime: 5 * 60 * 1000,
   loader: async () => await listShopGroups(),
-  head: () => ({
+  head: ({ matches, match }) => matches.at(-1)?.routeId === match.routeId ? ({
     meta: [
       { title: "Спортивные товары в Батуми — магазин Adjara Peak" },
       { name: "description", content: "Спортивный магазин Adjara Peak в Батуми: товары для туризма и кемпинга, велоспорта, фитнеса, плавания, единоборств и зимних видов спорта." },
@@ -31,7 +36,7 @@ export const Route = createFileRoute("/sale")({
       { property: "og:description", content: "Купить спортивные товары и туристическое снаряжение в магазине Adjara Peak в Батуми." },
     ],
     links: [canonicalLink("/sale")],
-  }),
+  }) : {},
   component: ShopIndex,
 });
 
@@ -52,7 +57,7 @@ function ShopIndex() {
       }))}
       buildHref={(slug) =>
         slug === "tourismCamping"
-          ? { to: "/tourismCamping/" }
+          ? { to: "/tourismCamping" }
           : { to: "/sale/$group", params: { group: slug } }
       }
       emptyText="Категории пока недоступны."

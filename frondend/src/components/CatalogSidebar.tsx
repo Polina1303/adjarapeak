@@ -58,7 +58,7 @@ export function CatalogSidebar({
           <li className="border-b border-border/40">
             {kind === "shop" && groupSlug === "tourismCamping" ? (
               <Link
-                to="/tourismCamping/"
+                to="/tourismCamping"
                 onClick={onNavigate}
                 className={`flex min-h-11 items-center px-3 py-3 text-sm font-body uppercase tracking-wider transition-colors touch-manipulation ${
                   !activeCategorySlug

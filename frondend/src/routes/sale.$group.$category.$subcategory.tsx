@@ -1,3 +1,5 @@
+import { socialMetadata } from "@/lib/seo-content";
+import { catalogPath } from "@/lib/catalog-seo";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -20,16 +22,14 @@ export const Route = createFileRoute("/sale/$group/$category/$subcategory")({
     return data;
   },
   head: ({ loaderData }) => {
-    if (!loaderData) return { meta: [{ title: "Shop — Adjara Peak" }] };
+    if (!loaderData) return { meta: [{ title: "Магазин — Adjara Peak" }] };
     const sub = loaderData.activeSubcategory?.title ?? "";
     const cat = loaderData.activeCategory?.title ?? "";
-    const title = `${sub} — ${cat} — Adjara Peak`;
-    const canonicalPath = `/sale/${encodeURIComponent(loaderData.group.slug)}/${encodeURIComponent(loaderData.activeCategory?.slug ?? "")}/${encodeURIComponent(loaderData.activeSubcategory?.slug ?? "")}`;
+    const title = `${sub} — ${cat} в Батуми | Adjara Peak`;
+    const canonicalPath = catalogPath("sale", loaderData);
     return {
       meta: [
-        { title },
-        { name: "description", content: `Shop ${sub.toLowerCase()} in ${cat.toLowerCase()}.` },
-        { property: "og:title", content: title },
+        ...socialMetadata(title, `${sub} из раздела «${cat}» в магазине Adjara Peak в Батуми. Смотрите цены, характеристики и наличие товаров.`),
         { property: "og:image", content: resolveImage(loaderData.activeCategory?.image ?? loaderData.group.image) },
       ],
       links: [canonicalLink(canonicalPath)],
@@ -39,8 +39,8 @@ export const Route = createFileRoute("/sale/$group/$category/$subcategory")({
     <div className="min-h-screen">
       <Header />
       <div className="pt-32 section-padding text-center">
-        <h1 className="font-display text-4xl font-bold mb-4">Subcategory not found</h1>
-        <Link to="/sale" className="underline">Back to shop</Link>
+        <h1 className="font-display text-4xl font-bold mb-4">Подкатегория не найдена</h1>
+        <Link to="/sale" className="underline">Вернуться в магазин</Link>
       </div>
       <Footer />
     </div>

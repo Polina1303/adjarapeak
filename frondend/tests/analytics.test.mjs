@@ -29,3 +29,20 @@ test("analytics is SSR safe and appends to an existing dataLayer", () => {
     delete globalThis.window;
   }
 });
+
+test("only an accepted order emits a lead signal, with no customer or revenue fields", async () => {
+  const { trackOrderResponse } = await import("../src/lib/analytics.ts");
+  globalThis.window = { dataLayer: [] };
+  try {
+    trackOrderResponse(false, { msg: "ok" });
+    trackOrderResponse(true, null);
+    trackOrderResponse(true, { msg: "error" });
+    assert.deepEqual(window.dataLayer, []);
+    trackOrderResponse(true, { msg: "ok", phone: "private", value: 123 });
+    assert.deepEqual(window.dataLayer, [{ event: "order_enquiry_success", page_path: "/checkout" }]);
+    window.dataLayer.push = () => { throw new Error("blocked"); };
+    assert.doesNotThrow(() => trackOrderResponse(true, { msg: "ok" }));
+  } finally {
+    delete globalThis.window;
+  }
+});

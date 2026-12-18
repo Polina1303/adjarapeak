@@ -6,6 +6,7 @@ export type AnalyticsEvent =
   | "click_category_tile"
   | "click_ski_banner"
   | "click_fitness_banner"
+  | "order_enquiry_success"
   | "add_to_cart";
 export function trackEvent(
   event: AnalyticsEvent,
@@ -33,4 +34,16 @@ export function contactEvents(
       ? ["click_telegram", "click_telegram_climbing"]
       : ["click_telegram"];
   return [];
+}
+
+// The order endpoint acknowledges an accepted email request, not a payment.
+// Do not pass form values, customer details, or a monetary value to GTM.
+export function trackOrderResponse(ok: boolean, payload: unknown) {
+  if (!ok || !payload || typeof payload !== "object" ||
+      !("msg" in payload) || payload.msg !== "ok") return;
+  try {
+    trackEvent("order_enquiry_success", { page_path: "/checkout" });
+  } catch {
+    // A blocked analytics script must not cause an order retry.
+  }
 }

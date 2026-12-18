@@ -4,7 +4,7 @@ import { WeekendPickup } from "@/components/WeekendPickup";
 import { useLanguage } from "@/lib/i18n";
 import { getSiteText } from "@/lib/site-translations";
 
-export function StoreSection() {
+export function StoreSection({ heading: Heading = "h2" }: { heading?: "h1" | "h2" }) {
   const { lang } = useLanguage();
   const text = getSiteText(lang).contact;
   return (
@@ -17,7 +17,7 @@ export function StoreSection() {
             viewport={{ once: true }}
             className="space-y-6 font-body text-sm"
           >
-            <h2 className="font-display text-3xl md:text-4xl font-bold mb-2">{text.title}</h2>
+            <Heading className="font-display text-3xl md:text-4xl font-bold mb-2">{text.title}</Heading>
             <div className="flex gap-3">
               <MapPin className="h-5 w-5 text-ember shrink-0 mt-0.5" />
               <div>

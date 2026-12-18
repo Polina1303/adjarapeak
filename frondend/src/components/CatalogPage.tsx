@@ -1,3 +1,5 @@
+import { catalogPath, skiRentalSeo } from "@/lib/catalog-seo";
+import { LocalizedSeo } from "@/components/LocalizedSeo";
 import { CategorySeoContent } from "@/components/CategorySeoContent";
 import { getCategorySeo } from "@/lib/category-seo";
 import { breadcrumbSchema, jsonLd } from "@/lib/seo-content";
@@ -151,6 +153,8 @@ export function CatalogPage(props: ShopProps | RentalProps) {
   const offerText = KIDS_ROLLER_OFFER_TEXT[lang];
   const routeSearch = useSearch({ strict: false });
   const isShop = props.kind === "shop";
+  const isSnowboardCategory = isShop && props.group.slug === "alpinesking" &&
+    props.activeCategory?.slug === "snowboardsky";
   const isRollerCategory = props.kind === "shop" &&
     props.group.slug === KIDS_ROLLER_CATALOG_PARAMS.group &&
     props.activeCategory?.slug === KIDS_ROLLER_CATALOG_PARAMS.category &&
@@ -276,8 +280,11 @@ export function CatalogPage(props: ShopProps | RentalProps) {
       arr.sort((a, b) => getDisplayPrice(b.price, b.sale_price) - getDisplayPrice(a.price, a.sale_price));
     else if (sort === "newest")
       arr.sort(compareProductsNewestFirst);
+    else if (isSnowboardCategory && !isWholeCatalogSearchActive)
+      // Keep the configured order within each availability group.
+      arr.sort((a, b) => Number(b.in_stock && b.price > 0) - Number(a.in_stock && a.price > 0));
     return arr;
-  }, [globalSearchProducts, isShop, isWholeCatalogSearchActive, kidsOfferActive, onlyAvailable, props, sort]);
+  }, [isSnowboardCategory, globalSearchProducts, isShop, isWholeCatalogSearchActive, kidsOfferActive, onlyAvailable, props, sort]);
 
   const filteredItems = useMemo(() => {
     if (isShop) return [] as RentalItem[];
@@ -320,6 +327,7 @@ export function CatalogPage(props: ShopProps | RentalProps) {
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const visibleItems = filteredItems.slice(0, visibleCount);
   const hasMore = count > visibleCount;
+  const skiSeo = !isShop && props.group.slug === "skiRental" && !props.activeCategory ? skiRentalSeo[lang] : null;
   const groupSeo = isShop && !props.activeCategory ? getCategorySeo(props.group.slug,lang) : null;
   const groupTitle = catalogTranslations.group(props.kind, props.group.slug, props.group.title);
   const translateCategoryTitle = (category: ShopCategory | RentalCategory) =>
@@ -392,8 +400,24 @@ export function CatalogPage(props: ShopProps | RentalProps) {
     ? props.subsByCat[props.activeCategory.id] ?? []
     : [];
 
-  const groupPath = `${isShop?"/sale":"/rent"}/${props.group.slug}`;
-  const breadcrumbs=[{name:pageText.home,url:absoluteSiteUrl("/")},{name:isShop?pageText.shop:pageText.rental,url:absoluteSiteUrl(isShop?"/sale":"/rent")},{name:groupTitle,url:absoluteSiteUrl(isShop&&props.group.slug==="tourismCamping"?"/tourismCamping/":groupPath)},...(props.activeCategory?[{name:activeCategoryTitle??props.activeCategory.title,url:absoluteSiteUrl(`${groupPath}/${props.activeCategory.slug}`)}]:[]),...(props.activeSubcategory?[{name:activeSubcategoryTitle??props.activeSubcategory.title,url:absoluteSiteUrl(`${groupPath}/${props.activeCategory!.slug}/${props.activeSubcategory.slug}`)}]:[])];
+  const kind = isShop ? "sale" : "rent";
+  const breadcrumbs = [
+    { name: pageText.home, url: absoluteSiteUrl("/") },
+    { name: isShop ? pageText.shop : pageText.rental, url: absoluteSiteUrl(`/${kind}`) },
+    { name: groupTitle, url: absoluteSiteUrl(catalogPath(kind, { group: props.group })) },
+  ];
+  if (props.activeCategory) {
+    breadcrumbs.push({
+      name: activeCategoryTitle ?? props.activeCategory.title,
+      url: absoluteSiteUrl(catalogPath(kind, { group: props.group, activeCategory: props.activeCategory })),
+    });
+  }
+  if (props.activeSubcategory) {
+    breadcrumbs.push({
+      name: activeSubcategoryTitle ?? props.activeSubcategory.title,
+      url: absoluteSiteUrl(catalogPath(kind, props)),
+    });
+  }
   return (
     <div className="min-h-screen bg-background">
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(breadcrumbSchema(breadcrumbs))}} />
@@ -430,7 +454,7 @@ export function CatalogPage(props: ShopProps | RentalProps) {
             {props.activeCategory ? (
               isShop ? (
                 <Link
-                  to={props.group.slug === "tourismCamping" ? "/tourismCamping/" : "/sale/$group"}
+                  to={props.group.slug === "tourismCamping" ? "/tourismCamping" : "/sale/$group"}
                   params={props.group.slug === "tourismCamping" ? undefined : { group: props.group.slug }}
                   className="hover:text-foreground transition-colors"
                 >
@@ -532,7 +556,7 @@ export function CatalogPage(props: ShopProps | RentalProps) {
                   return isShop && tab.groupSlug === "tourismCamping" ? (
                     <Link
                       key={tab.key}
-                      to="/tourismCamping/"
+                      to="/tourismCamping"
                       className="shrink-0"
                     >
                       {inner}
@@ -587,8 +611,16 @@ export function CatalogPage(props: ShopProps | RentalProps) {
             <div className="flex-1 min-w-0 flex flex-col gap-6">
               <div>
               <h1 className="font-display text-2xl md:text-3xl font-bold text-foreground uppercase tracking-wide">
-                {groupSeo?.h1 ?? activeSubcategoryTitle ?? activeCategoryTitle ?? groupTitle}
+                {skiSeo?.h1 ?? groupSeo?.h1 ?? activeSubcategoryTitle ?? activeCategoryTitle ?? groupTitle}
               </h1>
+              {skiSeo && (
+                <>
+                  <LocalizedSeo title={`${skiSeo.h1} — Adjara Peak`} description={skiSeo.description} />
+                  <p data-no-translate className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+                    {skiSeo.description}
+                  </p>
+                </>
+              )}
               <p className="mt-2 text-xs font-body text-muted-foreground">
                 {isWholeCatalogSearchActive && globalSearchLoading ? (
                   <>{catalogUi.searchingQuery(debouncedGlobalSearch)}</>
@@ -661,7 +693,7 @@ export function CatalogPage(props: ShopProps | RentalProps) {
                             : "border-border bg-background text-foreground"
                         }`}
                       >
-                        {translateSubcategoryTitle(props.activeCategory, subcategory)}
+                        {translateSubcategoryTitle(props.activeCategory!, subcategory)}
                       </Link>
                     ))}
                   </div>

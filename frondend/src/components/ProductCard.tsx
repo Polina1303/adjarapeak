@@ -75,7 +75,7 @@ export function ProductCard({ product: p, bordered = false, categoryLabel, analy
         )}
         <div className="flex items-baseline gap-2 flex-wrap">
           <span className="font-display font-bold text-foreground text-lg">
-            {formatPrice(displayPrice)}
+            {displayPrice > 0 ? formatPrice(displayPrice) : null}
           </span>
           {salePrice && (
             <span className="font-body text-sm text-muted-foreground line-through">

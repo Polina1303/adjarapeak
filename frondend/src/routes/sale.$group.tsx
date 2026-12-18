@@ -1,3 +1,4 @@
+import { catalogPath } from "@/lib/catalog-seo";
 import { getCategorySeo } from "@/lib/category-seo";
 import { socialMetadata } from "@/lib/seo-content";
 import { createFileRoute, Link, notFound, Outlet, useChildMatches } from "@tanstack/react-router";
@@ -15,11 +16,12 @@ export const Route = createFileRoute("/sale/$group")({
     if (!data) throw notFound();
     return data;
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, matches, match }) => {
+    if (matches.at(-1)?.routeId !== match.routeId) return {};
     if (!loaderData) return { meta: [{ title: "Магазин — Adjara Peak" }] };
     const seo=getCategorySeo(loaderData.group.slug,"RU");
     const title=seo?.title??`${loaderData.group.title} — Adjara Peak`;
-    const canonicalPath = `/sale/${encodeURIComponent(loaderData.group.slug)}`;
+    const canonicalPath = catalogPath("sale", loaderData);
     return {
       meta: [
         ...socialMetadata(title,seo?.description??`${loaderData.group.title} в магазине Adjara Peak.`),

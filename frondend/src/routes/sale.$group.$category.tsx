@@ -1,3 +1,5 @@
+import { socialMetadata } from "@/lib/seo-content";
+import { catalogPath } from "@/lib/catalog-seo";
 import { createFileRoute, Link, notFound, Outlet, useChildMatches } from "@tanstack/react-router";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -17,16 +19,20 @@ export const Route = createFileRoute("/sale/$group/$category")({
     if (!data) throw notFound();
     return data;
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, matches, match }) => {
+    if (matches.at(-1)?.routeId !== match.routeId) return {};
     if (!loaderData) return { meta: [{ title: "Магазин — Adjara Peak" }] };
     const cat = loaderData.activeCategory?.title ?? "";
-    const title = `${cat} — ${loaderData.group.title} — Adjara Peak`;
-    const canonicalPath = `/sale/${encodeURIComponent(loaderData.group.slug)}/${encodeURIComponent(loaderData.activeCategory?.slug ?? "")}`;
+    const snowboards = loaderData.group.slug === "alpinesking" &&
+      loaderData.activeCategory?.slug === "snowboardsky";
+    const title = snowboards ? "Купить сноуборд в Батуми — Adjara Peak" : `${cat} — купить в Батуми | Adjara Peak`;
+    const description = snowboards
+      ? "Сноуборды TERRO в Батуми для карвинга, фристайла и катания по трассам. Сравните цены, ростовки и наличие в магазине Adjara Peak."
+      : `${cat} в магазине Adjara Peak в Батуми. Сравните цены и наличие, выберите товар для самовывоза или доставки.`;
+    const canonicalPath = catalogPath("sale", loaderData);
     return {
       meta: [
-        { title },
-        { name: "description", content: `${cat} в магазине Adjara Peak.` },
-        { property: "og:title", content: title },
+        ...socialMetadata(title, description),
         { property: "og:image", content: resolveImage(loaderData.activeCategory?.image ?? loaderData.group.image) },
       ],
       links: [canonicalLink(canonicalPath)],

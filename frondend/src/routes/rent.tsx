@@ -25,16 +25,16 @@ const RENT_INDEX_TEXT: Record<Lang, { title: string; empty: string }> = {
 export const Route = createFileRoute("/rent")({
   staleTime: 5 * 60 * 1000,
   loader: async () => await listRentalGroups(),
-  head: () => ({
+  head: ({ matches, match }) => matches.at(-1)?.routeId === match.routeId ? ({
     meta: [
-      { title: "Прокат снаряжения — Adjara Peak" },
-      { name: "description", content: "Арендуйте премиальное outdoor-снаряжение в Батуми." },
-      { property: "og:title", content: "Прокат снаряжения — Adjara Peak" },
-      { property: "og:description", content: "Арендуйте премиальное outdoor-снаряжение в Батуми." },
+      { title: "Прокат спортивного и туристического снаряжения в Батуми — Adjara Peak" },
+      { name: "description", content: "Лыжи, сноуборды, велосипеды, палатки и другое снаряжение напрокат в Батуми. Цены за сутки, условия аренды и адрес пункта выдачи Adjara Peak." },
+      { property: "og:title", content: "Прокат спортивного и туристического снаряжения в Батуми — Adjara Peak" },
+      { property: "og:description", content: "Лыжи, сноуборды, велосипеды, палатки и другое снаряжение напрокат в Батуми. Цены за сутки, условия аренды и адрес пункта выдачи Adjara Peak." },
       ...ADJARA_PEAK_SOCIAL_IMAGE_META,
     ],
     links: [canonicalLink("/rent")],
-  }),
+  }) : {},
   component: RentalsIndex,
 });
 

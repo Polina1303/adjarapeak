@@ -1,3 +1,4 @@
+import { canonicalLink } from "@/lib/seo";
 import { formatPrice } from "@/lib/price";
 import { getHikeBookingUrl, getHikePrice } from "@/lib/hike-display";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
@@ -45,6 +46,7 @@ export const Route = createFileRoute("/hikes/$slug")({
     return hike;
   },
   head: ({ loaderData }) => ({
+    links: loaderData ? [canonicalLink(`/hikes/${encodeURIComponent(loaderData.slug)}`)] : [],
     meta: loaderData
       ? [
           { title: `${loaderData.title} — Походы Adjara Peak` },

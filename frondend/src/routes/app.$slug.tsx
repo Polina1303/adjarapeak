@@ -1,5 +1,5 @@
 import { LocalizedSeo } from "@/components/LocalizedSeo";
-import { productMetadata } from "@/lib/seo-content";
+import { productMetadata, socialMetadata } from "@/lib/seo-content";
 import { ProductAvailability } from "@/components/ProductAvailability";
 import { DeliveryTermsDisclosure } from "@/components/DeliveryTermsDisclosure";
 import { SALES_TEXT } from "@/lib/sales-text";
@@ -105,10 +105,12 @@ export const Route = createFileRoute("/app/$slug")({
           { name: "description", content: desc },
           { property: "og:title", content: title },
           { property: "og:description", content: desc },
-          { property: "og:image", content: img },
+          { name: "twitter:title", content: title },
+          { name: "twitter:description", content: desc },
+          { property: "og:image", content: imageUrl },
           { property: "og:type", content: "product" },
           { name: "twitter:card", content: "summary_large_image" },
-          { name: "twitter:image", content: img },
+          { name: "twitter:image", content: imageUrl },
           {
             "script:ld+json": {
               "@context": "https://schema.org",
@@ -117,8 +119,9 @@ export const Route = createFileRoute("/app/$slug")({
               description: desc,
               image: [imageUrl],
               sku: product.slug,
+              ...(/\bTERRO\b/i.test(product.title) ? { brand: { "@type": "Brand", name: "TERRO" } } : {}),
               url: absoluteSiteUrl(canonicalPath),
-              offers: {
+              offers: price > 0 ? {
                 "@type": "Offer",
                 url: absoluteSiteUrl(canonicalPath),
                 priceCurrency: "GEL",
@@ -126,13 +129,13 @@ export const Route = createFileRoute("/app/$slug")({
                 availability: product.in_stock
                   ? "https://schema.org/InStock"
                   : "https://schema.org/OutOfStock",
-                itemCondition: "https://schema.org/NewCondition",
+
                 seller: {
                   "@type": "SportingGoodsStore",
                   "@id": "https://www.adjarapeak.ge/#store",
                   name: "Adjara Peak",
                 },
-              },
+              } : undefined,
             },
           },
         ],
@@ -140,17 +143,15 @@ export const Route = createFileRoute("/app/$slug")({
       };
     }
     const item = loaderData.data!.item;
-    const title = `Аренда ${item.title} — Adjara Peak`;
-    const desc = item.shortly ?? item.description ?? item.title;
+    const title = `${item.title.trim()} напрокат в Батуми — Adjara Peak`;
+    const desc = (item.shortly?.trim() || item.description?.trim() ||
+      `${item.title.trim()} напрокат в Adjara Peak в Батуми. Смотрите цену за сутки и условия аренды.`).slice(0, 160);
     const img = resolveCatalogImage(item.image);
     const canonicalPath = `/app/${encodeURIComponent(item.slug)}`;
     return {
       meta: [
-        { title },
-        { name: "description", content: desc },
-        { property: "og:title", content: title },
-        { property: "og:description", content: desc },
-        { property: "og:image", content: img },
+        ...socialMetadata(title, desc),
+        { property: "og:image", content: img.startsWith("http") ? img : absoluteSiteUrl(img) },
       ],
       links: [canonicalLink(canonicalPath)],
     };
@@ -174,7 +175,7 @@ export const Route = createFileRoute("/app/$slug")({
         <h1 className="font-display text-4xl font-bold mb-4">
           Что-то пошло не так
         </h1>
-        <p className="text-muted-foreground font-body mb-6">{error.message}</p>
+        <p className="text-muted-foreground font-body mb-6">{error instanceof Error ? error.message : "Попробуйте загрузить страницу ещё раз."}</p>
         <Link to="/sale" className="underline">
           Назад в магазин
         </Link>
@@ -457,7 +458,7 @@ function ProductView({
                 <Link
                   to={
                     group.slug === "tourismCamping"
-                      ? "/tourismCamping/"
+                      ? "/tourismCamping"
                       : "/sale/$group"
                   }
                   params={
@@ -504,19 +505,7 @@ function ProductView({
               {product.title}
             </span>
           </nav>
-          <div className="lg:hidden">
-            <h1 className="font-display text-3xl md:text-5xl font-bold text-foreground leading-tight mb-1">
-              {product.title}
-            </h1>
-            {product.description && (
-              <p className="text-muted-foreground font-body leading-relaxed mb-8 text-sm max-w-3xl">
-                {product.description}
-              </p>
-            )}
-          </div>
-
-          <ProductAvailability available={product.in_stock} />
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 mb-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-16 mb-8 items-start">
             <div className="flex flex-col gap-10 lg:gap-16">
               <ZoomableCatalogImage
                 src={mainImage}
@@ -569,7 +558,7 @@ function ProductView({
                 )}
                 <div className="flex items-baseline gap-3 mb-4 flex-wrap">
                   <span className="font-display font-bold text-ember text-4xl">
-                    {formatPrice(displayPrice)}
+                    {displayPrice > 0 ? formatPrice(displayPrice) : null}
                   </span>
                   {salePrice && (
                     <span className="font-body text-base text-muted-foreground line-through">
@@ -620,7 +609,7 @@ function ProductView({
               )}
             </div>
 
-            <div className="hidden lg:block lg:sticky lg:top-28">
+            <div className="order-first lg:order-last lg:sticky lg:top-28">
               <h1 className="font-display text-3xl md:text-5xl font-bold text-foreground leading-tight mb-1">
                 {product.title}
               </h1>
@@ -629,78 +618,81 @@ function ProductView({
                   {product.description}
                 </p>
               )}
-              <div className="flex items-baseline gap-3 mb-4 flex-wrap">
-                <span className="font-display font-bold text-ember text-4xl">
-                  {formatPrice(displayPrice)}
-                </span>
-                {salePrice && (
-                  <span className="font-body text-base text-muted-foreground line-through">
-                    {formatPrice(product.price)}
+              <ProductAvailability available={product.in_stock} />
+              <div className="hidden lg:block">
+                <div className="flex items-baseline gap-3 mb-4 flex-wrap">
+                  <span className="font-display font-bold text-ember text-4xl">
+                    {displayPrice > 0 ? formatPrice(displayPrice) : null}
                   </span>
-                )}
-                {discountPct !== null && (
-                  <span className="bg-ember text-primary-foreground text-xs font-body font-bold px-2 py-0.5 rounded">
-                    -{discountPct}%
+                  {salePrice && (
+                    <span className="font-body text-base text-muted-foreground line-through">
+                      {formatPrice(product.price)}
+                    </span>
+                  )}
+                  {discountPct !== null && (
+                    <span className="bg-ember text-primary-foreground text-xs font-body font-bold px-2 py-0.5 rounded">
+                      -{discountPct}%
+                    </span>
+                  )}
+                  <span className="text-sm text-muted-foreground font-body">
+                    /шт.
                   </span>
+                </div>
+                {showsKidsGift && <div className="mb-5"><KidsRollerGiftNote /></div>}
+                {hasColors && (
+                  <div className="mb-4">
+                    <div className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground mb-2">
+                      Цвет
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {colors.map((c, i) => (
+                        <button
+                          key={`${c.color}-${i}`}
+                          type="button"
+                          title={c.color}
+                          onClick={() => setSelectedColor(c.color)}
+                          className={`w-8 h-8 rounded-md border shadow-sm transition-all ${
+                            selectedColor === c.color
+                              ? "border-ember ring-2 ring-ember"
+                              : "border-border hover:ring-2 hover:ring-ember/60"
+                          }`}
+                          style={{ backgroundColor: c.color }}
+                        />
+                      ))}
+                    </div>
+                  </div>
                 )}
-                <span className="text-sm text-muted-foreground font-body">
-                  /шт.
-                </span>
+                {hasSizes && (
+                  <div className="mb-6">
+                    <div className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground mb-2">
+                      Размер
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {product.sizes.map((s, i) => (
+                        <button
+                          key={`${s}-${i}`}
+                          type="button"
+                          className="min-w-[40px] h-10 px-3 rounded-md border border-border font-body text-sm text-foreground hover:border-ember hover:text-ember transition-colors"
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <Button
+                  className={
+                    inCart
+                      ? "w-full font-body bg-foreground text-background hover:bg-foreground/90"
+                      : "w-full font-body bg-ember text-primary-foreground hover:bg-ember/90"
+                  }
+                  onClick={handleAddToCart}
+                  disabled={!product.in_stock}
+                >
+                  {inCart ? "Открыть корзину" : "В корзину"}
+                </Button>
+                <DeliveryTermsDisclosure />
               </div>
-              {showsKidsGift && <div className="mb-5"><KidsRollerGiftNote /></div>}
-              {hasColors && (
-                <div className="mb-4">
-                  <div className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground mb-2">
-                    Цвет
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {colors.map((c, i) => (
-                      <button
-                        key={`${c.color}-${i}`}
-                        type="button"
-                        title={c.color}
-                        onClick={() => setSelectedColor(c.color)}
-                        className={`w-8 h-8 rounded-md border shadow-sm transition-all ${
-                          selectedColor === c.color
-                            ? "border-ember ring-2 ring-ember"
-                            : "border-border hover:ring-2 hover:ring-ember/60"
-                        }`}
-                        style={{ backgroundColor: c.color }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
-              {hasSizes && (
-                <div className="mb-6">
-                  <div className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground mb-2">
-                    Размер
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {product.sizes.map((s, i) => (
-                      <button
-                        key={`${s}-${i}`}
-                        type="button"
-                        className="min-w-[40px] h-10 px-3 rounded-md border border-border font-body text-sm text-foreground hover:border-ember hover:text-ember transition-colors"
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <Button
-                className={
-                  inCart
-                    ? "w-full font-body bg-foreground text-background hover:bg-foreground/90"
-                    : "w-full font-body bg-ember text-primary-foreground hover:bg-ember/90"
-                }
-                onClick={handleAddToCart}
-                disabled={!product.in_stock}
-              >
-                {inCart ? "Открыть корзину" : "В корзину"}
-              </Button>
-              <DeliveryTermsDisclosure />
             </div>
           </div>
 
@@ -798,7 +790,8 @@ function RentalView({
               <>
                 <ChevronRight className="h-3.5 w-3.5 opacity-60" />
                 <Link
-                  to="/rent"
+                  to="/rent/$group"
+                  params={{ group: group.slug }}
                   className="hover:text-foreground transition-colors"
                 >
                   {group.title}
@@ -820,22 +813,7 @@ function RentalView({
             <ChevronRight className="h-3.5 w-3.5 opacity-60" />
             <span className="text-foreground line-clamp-1">{item.title}</span>
           </nav>
-          <div className="lg:hidden">
-            <h1 className="font-display text-3xl md:text-5xl font-bold text-foreground leading-tight mb-3">
-              {item.title}
-            </h1>
-            {item.shortly && (
-              <p className="text-foreground/90 font-body leading-relaxed mb-4 text-sm">
-                {item.shortly}
-              </p>
-            )}
-            {item.description && (
-              <p className="text-muted-foreground font-body leading-relaxed mb-8 text-xs">
-                {item.description}
-              </p>
-            )}
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 mb-20 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-16 mb-20 items-start">
             <div className="flex flex-col gap-10 lg:gap-16">
               <ZoomableCatalogImage
                 src={img}
@@ -921,7 +899,7 @@ function RentalView({
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="hidden lg:flex flex-col lg:sticky lg:top-32"
+              className="order-first lg:order-last lg:sticky lg:top-32"
             >
               <h1 className="font-display text-3xl md:text-5xl font-bold text-foreground leading-tight mb-3">
                 {item.title}
@@ -937,58 +915,60 @@ function RentalView({
                 </p>
               )}
 
-              <div className="flex items-baseline gap-3 mb-6 flex-wrap">
-                <span className="font-display font-bold text-ember text-4xl">
-                  {formatPrice(displayPrice)}
-                </span>
-                {salePrice && (
-                  <span className="font-body text-base text-muted-foreground line-through">
-                    {formatPrice(item.price_per_day)}
+              <div className="hidden lg:flex flex-col">
+                <div className="flex items-baseline gap-3 mb-6 flex-wrap">
+                  <span className="font-display font-bold text-ember text-4xl">
+                    {formatPrice(displayPrice)}
                   </span>
-                )}
-                {discountPct !== null && (
-                  <span className="bg-ember text-primary-foreground text-xs font-body font-bold px-2 py-0.5 rounded">
-                    -{discountPct}%
+                  {salePrice && (
+                    <span className="font-body text-base text-muted-foreground line-through">
+                      {formatPrice(item.price_per_day)}
+                    </span>
+                  )}
+                  {discountPct !== null && (
+                    <span className="bg-ember text-primary-foreground text-xs font-body font-bold px-2 py-0.5 rounded">
+                      -{discountPct}%
+                    </span>
+                  )}
+                  <span className="text-sm text-muted-foreground font-body">
+                    /сутки
                   </span>
-                )}
-                <span className="text-sm text-muted-foreground font-body">
-                  /сутки
-                </span>
-              </div>
+                </div>
 
-              <RentalColorPicker
-                colors={colors}
-                selected={selectedColor}
-                onChange={setSelectedColor}
-              />
-              <Button
-                size="lg"
-                className={
-                  booked
-                    ? "font-body h-12 bg-foreground text-background hover:bg-foreground/90"
-                    : "font-body h-12 bg-ember text-primary-foreground hover:bg-ember/90"
-                }
-                disabled={!item.available}
-                onClick={handleBook}
-              >
-                {!item.available
-                  ? "Сейчас занято"
-                  : booked
-                    ? "Открыть корзину"
-                    : "Забронировать"}
-              </Button>
-              {isBikeRental && <BikeRentalExtrasNote text={bikeRentalExtras} />}
-              <RentalRulesDisclosure variant="card" />
-              {hasEveningRate && (
-                <div className="mt-3">
-                  <RentalEveningOffer compact />
-                </div>
-              )}
-              {!hasEveningRate && (
-                <div className="mt-3">
-                  <RentalWeekendOffer />
-                </div>
-              )}
+                <RentalColorPicker
+                  colors={colors}
+                  selected={selectedColor}
+                  onChange={setSelectedColor}
+                />
+                <Button
+                  size="lg"
+                  className={
+                    booked
+                      ? "font-body h-12 bg-foreground text-background hover:bg-foreground/90"
+                      : "font-body h-12 bg-ember text-primary-foreground hover:bg-ember/90"
+                  }
+                  disabled={!item.available}
+                  onClick={handleBook}
+                >
+                  {!item.available
+                    ? "Сейчас занято"
+                    : booked
+                      ? "Открыть корзину"
+                      : "Забронировать"}
+                </Button>
+                {isBikeRental && <BikeRentalExtrasNote text={bikeRentalExtras} />}
+                <RentalRulesDisclosure variant="card" />
+                {hasEveningRate && (
+                  <div className="mt-3">
+                    <RentalEveningOffer compact />
+                  </div>
+                )}
+                {!hasEveningRate && (
+                  <div className="mt-3">
+                    <RentalWeekendOffer />
+                  </div>
+                )}
+              </div>
             </motion.div>
           </div>
 

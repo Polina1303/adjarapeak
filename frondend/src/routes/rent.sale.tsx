@@ -1,3 +1,4 @@
+import { canonicalLink } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { Header } from "@/components/Header";
@@ -49,6 +50,7 @@ export const Route = createFileRoute("/rent/sale")({
   staleTime: 60 * 1000,
   loader: () => getSaleRentals(),
   head: () => ({
+    links: [canonicalLink("/rent/sale")],
     meta: [
       { title: "Распродажа проката — Adjara Peak" },
       { name: "description", content: "Снаряжение в прокат со скидками в Adjara Peak. Предложения ограничены." },

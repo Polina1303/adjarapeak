@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { CatalogPage } from "@/components/CatalogPage";
 import { getRentalGroupView } from "@/lib/catalog.functions";
 import { useLanguage, type Lang } from "@/lib/i18n";
-import { ADJARA_PEAK_SOCIAL_IMAGE_META } from "@/lib/social-meta";
+import { rentalHead } from "@/lib/catalog-seo";
 
 const RENT_NOT_FOUND_TEXT: Record<Lang, { title: string; back: string }> = {
   RU: { title: "Раздел не найден", back: "Назад в прокат" },
@@ -19,18 +19,10 @@ export const Route = createFileRoute("/rent/$group")({
     if (!data) throw notFound();
     return data;
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, matches, match }) => {
+    if (matches.at(-1)?.routeId !== match.routeId) return {};
     if (!loaderData) return { meta: [{ title: "Прокат — Adjara Peak" }] };
-    const title = `${loaderData.group.title} — Прокат — Adjara Peak`;
-    return {
-      meta: [
-        { title },
-        { name: "description", content: `Прокат: ${loaderData.group.title} в Adjara Peak.` },
-        { property: "og:title", content: title },
-        { property: "og:description", content: `Прокат: ${loaderData.group.title} в Adjara Peak.` },
-        ...ADJARA_PEAK_SOCIAL_IMAGE_META,
-      ],
-    };
+    return rentalHead(loaderData);
   },
   notFoundComponent: RentGroupNotFound,
   component: RentalGroupPage,

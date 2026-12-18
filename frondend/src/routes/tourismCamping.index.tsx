@@ -23,7 +23,7 @@ export const Route = createFileRoute("/tourismCamping/")({
     if (!loaderData) {
       return {
         meta: [{ title: "Туризм и кемпинг — Adjara Peak" }],
-        links: [canonicalLink("/tourismCamping/")],
+        links: [canonicalLink("/tourismCamping")],
       };
     }
     const seo=getCategorySeo(loaderData.group.slug,"RU");
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/tourismCamping/")({
           content: resolveCatalogImage(loaderData.group.image),
         },
       ],
-      links: [canonicalLink("/tourismCamping/")],
+      links: [canonicalLink("/tourismCamping")],
     };
   },
   notFoundComponent: () => (

@@ -2,6 +2,7 @@ import { loadEnvFile } from "node:process";
 import { fileURLToPath } from "node:url";
 import { writeFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
+import { SKI_SEASON } from "../src/lib/winter-trips.ts";
 import { buildSitemap } from "../src/lib/sitemap.ts";
 const root = new URL("../", import.meta.url);
 try {
@@ -51,7 +52,7 @@ const [
   rows("rental_subcategories", "id,slug,category_id"),
   rows("shop_products", "id,slug", { visible: true }),
   rows("rental_items", "id,slug", { visible: true }),
-  rows("hikes", "id,slug", { visible: true }),
+  SKI_SEASON ? [] : rows("hikes", "id,slug", { visible: true }),
 ]);
 const paths = [
   "/",
@@ -59,11 +60,11 @@ const paths = [
   "/sale/sale",
   "/rent",
   "/rent/sale",
-  "/hikes/",
+  "/hikes",
   "/rockClimbing",
   "/service",
   "/contact",
-  "/tourismCamping/",
+  "/tourismCamping",
   "/sale/boards",
 ];
 const segment = encodeURIComponent;
@@ -71,7 +72,7 @@ const groupPaths = new Map(
   groups.map((g) => [
     g.id,
     g.slug === "tourismCamping"
-      ? "/tourismCamping/"
+      ? "/tourismCamping"
       : `/sale/${segment(g.slug)}`,
   ]),
 );
@@ -82,7 +83,10 @@ for (const c of cats) {
   const group = groupSlugs.get(c.group_id);
   if (!group || (group === "fitness" && c.slug === "balance_board")) continue;
   const slug =
-    group === "tourismCamping" && c.slug === "hermo" ? "raincoat" : c.slug;
+    group === "tourismCamping" && c.slug === "hermo" &&
+    cats.some((other) => other.group_id === c.group_id && other.slug === "raincoat")
+      ? "raincoat"
+      : c.slug;
   const path = `/sale/${segment(group)}/${segment(slug)}`;
   categoryPaths.set(c.id, path);
   paths.push(path);

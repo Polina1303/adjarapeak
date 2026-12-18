@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { CatalogPage } from "@/components/CatalogPage";
 import { getRentalGroupView } from "@/lib/catalog.functions";
 import { useLanguage, type Lang } from "@/lib/i18n";
-import { ADJARA_PEAK_SOCIAL_IMAGE_META } from "@/lib/social-meta";
+import { rentalHead } from "@/lib/catalog-seo";
 
 const RENT_CATEGORY_NOT_FOUND_TEXT: Record<Lang, { title: string; back: string }> = {
   RU: { title: "Категория не найдена", back: "Назад в прокат" },
@@ -21,19 +21,10 @@ export const Route = createFileRoute("/rent/$group/$category")({
     if (!data) throw notFound();
     return data;
   },
-  head: ({ loaderData }) => {
-    if (!loaderData) return { meta: [{ title: "Rentals — Adjara Peak" }] };
-    const cat = loaderData.activeCategory?.title ?? "";
-    const title = `${cat} — ${loaderData.group.title} — Adjara Peak`;
-    return {
-      meta: [
-        { title },
-        { name: "description", content: `Rent ${cat.toLowerCase()} in Batumi.` },
-        { property: "og:title", content: title },
-        { property: "og:description", content: `Rent ${cat.toLowerCase()} in Batumi.` },
-        ...ADJARA_PEAK_SOCIAL_IMAGE_META,
-      ],
-    };
+  head: ({ loaderData, matches, match }) => {
+    if (matches.at(-1)?.routeId !== match.routeId) return {};
+    if (!loaderData) return { meta: [{ title: "Прокат — Adjara Peak" }] };
+    return rentalHead(loaderData);
   },
   notFoundComponent: RentalCategoryNotFound,
   component: RentalsCategoryPage,

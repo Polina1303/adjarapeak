@@ -1,3 +1,4 @@
+import { canonicalLink } from "@/lib/seo";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { CatalogPage } from "@/components/CatalogPage";
 import { getSaleProducts, listShopGroups } from "@/lib/catalog.functions";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/sale/sale")({
     return { groups, group, products: saleData.products };
   },
   head: () => ({
+    links: [canonicalLink("/sale/sale")],
     meta: [
       { title: "Распродажа — Adjara Peak" },
       { name: "description", content: "Outdoor-снаряжение и прокат со скидками в Adjara Peak. Предложения ограничены." },

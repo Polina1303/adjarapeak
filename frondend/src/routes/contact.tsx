@@ -22,7 +22,7 @@ function ContactPage() {
     <div className="min-h-screen bg-background">
       <Header />
       <div className="pt-16 lg:pt-18">
-        <StoreSection />
+        <StoreSection heading="h1" />
       </div>
       <Footer />
     </div>

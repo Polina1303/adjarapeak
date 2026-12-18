@@ -1,3 +1,4 @@
+import { trackOrderResponse } from "@/lib/analytics";
 import { formatPrice } from "@/lib/price";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -362,6 +363,7 @@ function CheckoutPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     if (selectedLines.length === 0) {
       toast.error(text.selectOneError);
       return;
@@ -423,6 +425,7 @@ function CheckoutPage() {
       if (!response.ok) {
         throw new Error(payload?.msg || payload?.error || text.sendError);
       }
+      trackOrderResponse(response.ok, payload);
       for (const line of selectedLines) removeFromCart(line.slug);
       setForm({
         name: "",
