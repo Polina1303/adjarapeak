@@ -5,7 +5,7 @@ const ru = {
   metaDescription:
     "Групповые выезды из Батуми и индивидуальные трансферы на Jeep Wrangler в Годердзи, Бакуриани, Сванети и Гудаури. Тур с ночёвкой и уроки сноуборда в Годердзи.",
   title: "На склоны из Батуми",
-  groupAlt: "Четверо сноубордистов на фоне заснеженных гор",
+  groupAlt: "Лыжник и трое сноубордистов на фоне заснеженных гор",
   season: "Зима 2026/27",
   schedule: "Расписание выездов",
   tabs: {
@@ -156,7 +156,7 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
     metaDescription:
       "Group trips from Batumi and private Jeep Wrangler transfers to Goderdzi, Bakuriani, Svaneti and Gudauri. Overnight trips and snowboard lessons in Goderdzi.",
     title: "From Batumi to the slopes",
-    groupAlt: "Four snowboarders in front of snow-covered mountains",
+    groupAlt: "A skier and three snowboarders in front of snow-covered mountains",
     season: "Winter 2026/27",
     schedule: "Departure schedule",
     tabs: {
@@ -309,7 +309,7 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
     metaDescription:
       "ჯგუფური გასვლები ბათუმიდან და ინდივიდუალური ტრანსფერები Jeep Wrangler-ით გოდერძიზე, ბაკურიანში, სვანეთსა და გუდაურში. ტური ღამისთევით და სნოუბორდის გაკვეთილები გოდერძიზე.",
     title: "ბათუმიდან სათხილამურო კურორტებზე",
-    groupAlt: "ოთხი სნოუბორდისტი დათოვლილი მთების ფონზე",
+    groupAlt: "მოთხილამურე და სამი სნოუბორდისტი დათოვლილი მთების ფონზე",
     season: "ზამთარი 2026/27",
     schedule: "გასვლების განრიგი",
     tabs: {

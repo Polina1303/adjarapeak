@@ -92,7 +92,7 @@ function HeaderLogo() {
       <img
         src={winterHat}
         alt=""
-        className="pointer-events-none absolute top-0 right-0 w-[84%] print:hidden"
+        className="pointer-events-none absolute top-px right-[21%] w-[91%] origin-[60%_75%] -rotate-[40deg] print:hidden"
       />
     </span>
   );

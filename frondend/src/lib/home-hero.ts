@@ -36,7 +36,7 @@ export const heroImages = {
   climbing: heroImage("climbing-promo.jpeg", climbing),
   service: heroImage("nikita-bike-service-2.jpg", service),
   trips: SKI_SEASON
-    ? { src: "/imageTrip/skitour.jpg", width: 960, height: 1280 }
+    ? { src: "/winter-trips/slopes-group.jpg", width: 853, height: 1280 }
     : heroImage("hero-hikes.jpg", hikes),
 };
 

@@ -18,7 +18,7 @@ const imagePosition = {
   ski: "object-[62%_center] max-sm:h-[78%] max-sm:-translate-y-[18%] sm:object-[54%_center]",
   // Keep the group above the caption on phones and beside it on wide screens.
   trips: SKI_SEASON
-    ? "h-[65%] object-[center_max(100%,calc(50%_-_80px))] md:left-auto md:h-full md:w-[min(58%,700px)] md:object-[center_94%] md:mask-l-from-76% md:mask-l-to-99%"
+    ? "h-[65%] object-[center_max(100%,calc(60%_-_82px))] md:left-auto md:h-full md:w-[min(58%,700px)] md:object-[center_92%] md:mask-l-from-80% md:mask-l-to-99%"
     : "",
   shop: SKI_SEASON
     ? "h-[72%] object-[center_45%] sm:h-full sm:object-[center_42%] lg:object-[center_35%] xl:object-[center_32%]"
