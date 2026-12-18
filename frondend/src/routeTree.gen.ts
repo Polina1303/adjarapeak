@@ -18,6 +18,7 @@ import { Route as RockClimbingRouteImport } from './routes/rockClimbing'
 import { Route as SaleRouteImport } from './routes/sale'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ServiceRouteImport } from './routes/service'
+import { Route as TerroSnowboardsDotxmlRouteImport } from './routes/terro-snowboards[.]xml'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AppSlugRouteImport } from './routes/app.$slug'
 import { Route as HikesIndexRouteImport } from './routes/hikes.index'
@@ -77,6 +78,11 @@ const SearchRoute = SearchRouteImport.update({
 const ServiceRoute = ServiceRouteImport.update({
   id: '/service',
   path: '/service',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TerroSnowboardsDotxmlRoute = TerroSnowboardsDotxmlRouteImport.update({
+  id: '/terro-snowboards.xml',
+  path: '/terro-snowboards.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/sale': typeof SaleRouteWithChildren
   '/search': typeof SearchRoute
   '/service': typeof ServiceRoute
+  '/terro-snowboards.xml': typeof TerroSnowboardsDotxmlRoute
   '/admin/login': typeof AdminLoginRoute
   '/app/$slug': typeof AppSlugRoute
   '/hikes/$slug': typeof HikesSlugRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/sale': typeof SaleRouteWithChildren
   '/search': typeof SearchRoute
   '/service': typeof ServiceRoute
+  '/terro-snowboards.xml': typeof TerroSnowboardsDotxmlRoute
   '/admin/login': typeof AdminLoginRoute
   '/app/$slug': typeof AppSlugRoute
   '/hikes/$slug': typeof HikesSlugRoute
@@ -225,6 +233,7 @@ export interface FileRoutesById {
   '/sale': typeof SaleRouteWithChildren
   '/search': typeof SearchRoute
   '/service': typeof ServiceRoute
+  '/terro-snowboards.xml': typeof TerroSnowboardsDotxmlRoute
   '/admin/login': typeof AdminLoginRoute
   '/app/$slug': typeof AppSlugRoute
   '/hikes/$slug': typeof HikesSlugRoute
@@ -253,6 +262,7 @@ export interface FileRouteTypes {
     | '/sale'
     | '/search'
     | '/service'
+    | '/terro-snowboards.xml'
     | '/admin/login'
     | '/app/$slug'
     | '/hikes/$slug'
@@ -279,6 +289,7 @@ export interface FileRouteTypes {
     | '/sale'
     | '/search'
     | '/service'
+    | '/terro-snowboards.xml'
     | '/admin/login'
     | '/app/$slug'
     | '/hikes/$slug'
@@ -306,6 +317,7 @@ export interface FileRouteTypes {
     | '/sale'
     | '/search'
     | '/service'
+    | '/terro-snowboards.xml'
     | '/admin/login'
     | '/app/$slug'
     | '/hikes/$slug'
@@ -334,6 +346,7 @@ export interface RootRouteChildren {
   SaleRoute: typeof SaleRouteWithChildren
   SearchRoute: typeof SearchRoute
   ServiceRoute: typeof ServiceRoute
+  TerroSnowboardsDotxmlRoute: typeof TerroSnowboardsDotxmlRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AppSlugRoute: typeof AppSlugRoute
   HikesSlugRoute: typeof HikesSlugRoute
@@ -404,6 +417,13 @@ declare module '@tanstack/react-router' {
       path: '/service'
       fullPath: '/service'
       preLoaderRoute: typeof ServiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terro-snowboards.xml': {
+      id: '/terro-snowboards.xml'
+      path: '/terro-snowboards.xml'
+      fullPath: '/terro-snowboards.xml'
+      preLoaderRoute: typeof TerroSnowboardsDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/login': {
@@ -615,6 +635,7 @@ const rootRouteChildren: RootRouteChildren = {
   SaleRoute: SaleRouteWithChildren,
   SearchRoute: SearchRoute,
   ServiceRoute: ServiceRoute,
+  TerroSnowboardsDotxmlRoute: TerroSnowboardsDotxmlRoute,
   AdminLoginRoute: AdminLoginRoute,
   AppSlugRoute: AppSlugRoute,
   HikesSlugRoute: HikesSlugRoute,
