@@ -24,7 +24,7 @@ test("sitemap uses canonical routes and redirects keep ad attribution", () => {
   assert.ok(paths.includes("/tourismCamping") && paths.includes("/hikes"));
   assert.ok(paths.every(path => path === "/" || !path.endsWith("/")));
   if (SKI_SEASON) assert.equal(paths.some(path => path.startsWith("/hikes/")), false);
-  for (const old of ["tourismCamping/raincoat", "tourismCamping/raincoat/hermo", "tourismCamping/raincoat/raincoat", "clothesAndShoes/thermalUnderwear/men", "clothesAndShoes/thermalUnderwear/women"]) {
+  for (const old of ["tourismCamping/raincoat", "tourismCamping/raincoat/hermo", "tourismCamping/raincoat/raincoat", "clothesAndShoes/thermalUnderwear", "clothesAndShoes/thermalUnderwear/men", "clothesAndShoes/thermalUnderwear/women"]) {
     const path = "/sale/" + old;
     const dest = movedCatalogUrl(path, "");
     assert.ok(paths.includes(dest) && !paths.includes(path));

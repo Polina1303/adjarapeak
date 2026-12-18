@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { writeFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import { SKI_SEASON } from "../src/lib/winter-trips.ts";
+import { movedCatalogUrl } from "../src/lib/catalog-seo.ts";
 import { buildSitemap } from "../src/lib/sitemap.ts";
 const root = new URL("../", import.meta.url);
 try {
@@ -115,7 +116,8 @@ for (const item of [...products, ...rentals])
   if (item.slug) paths.push(`/app/${segment(item.slug)}`);
 for (const hike of hikes)
   if (hike.slug) paths.push(`/hikes/${segment(hike.slug)}`);
-await writeFile(new URL("public/sitemap.xml", root), buildSitemap(paths));
+const canonicalPaths = paths.filter((path) => !movedCatalogUrl(path, ""));
+await writeFile(new URL("public/sitemap.xml", root), buildSitemap(canonicalPaths));
 const categoryGroups = Object.fromEntries(
   cats
     .map((c) => [
@@ -131,5 +133,5 @@ await writeFile(
   JSON.stringify(categoryGroups, null, 2) + "\n",
 );
 console.log(
-  `Sitemap: ${new Set(paths).size} existing URLs; ${products.length} shop products, ${rentals.length} rental items. Language variants are not separate URLs.`,
+  `Sitemap: ${new Set(canonicalPaths).size} existing URLs; ${products.length} shop products, ${rentals.length} rental items. Language variants are not separate URLs.`,
 );

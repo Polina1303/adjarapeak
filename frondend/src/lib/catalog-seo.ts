@@ -54,6 +54,7 @@ const movedPages = new Map([
   ["/sale/tourismCamping/raincoat", "/sale/tourismCamping/hermo"],
   ["/sale/tourismCamping/raincoat/raincoat", "/sale/tourismCamping/hermo/raincoat"],
   ["/sale/tourismCamping/raincoat/hermo", "/sale/tourismCamping/hermo/hermo"],
+  ["/sale/clothesAndShoes/thermalUnderwear", "/sale/alpinesking/thermalUnderwear"],
   ["/sale/clothesAndShoes/thermalUnderwear/men", "/sale/alpinesking/thermalUnderwear/men"],
   ["/sale/clothesAndShoes/thermalUnderwear/women", "/sale/alpinesking/thermalUnderwear/women"],
 ]);
