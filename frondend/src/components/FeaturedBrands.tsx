@@ -7,6 +7,7 @@ import {
 // Curated from brands present in the shop; this is not a sales ranking.
 const brands = [
   { name: "Naturehike", logo: "naturehike.png" },
+  { name: "TERRO", logo: "terro.webp" },
   { name: "Petzl", logo: "petzl.svg" },
   { name: "Quechua", logo: "quechua.svg" },
   { name: "Stanley", logo: "stanley.svg" },
