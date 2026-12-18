@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { MapPin, Clock, Phone, Star } from "lucide-react";
+import { WeekendPickup } from "@/components/WeekendPickup";
 import { useLanguage } from "@/lib/i18n";
 import { getSiteText } from "@/lib/site-translations";
 
@@ -36,9 +37,11 @@ export function StoreSection() {
               <Clock className="h-5 w-5 text-ember shrink-0 mt-0.5" />
               <div>
                 <h3 className="font-display font-bold uppercase tracking-wider mb-1">{text.hoursTitle}</h3>
-            <p className="text-foreground/70 uppercase">{text.hours}</p>
+                <p className="text-foreground/70 uppercase">{text.hours}</p>
               </div>
             </div>
+
+            <WeekendPickup />
 
             <div className="flex gap-3">
               <Phone className="h-5 w-5 text-ember shrink-0 mt-0.5" />

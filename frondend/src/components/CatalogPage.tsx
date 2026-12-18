@@ -11,6 +11,7 @@ import { Footer } from "@/components/Footer";
 import { CatalogSidebar } from "@/components/CatalogSidebar";
 import { CatalogToolbar, type SortKey } from "@/components/CatalogToolbar";
 import { TentRentalFilters } from "@/components/TentRentalFilters";
+import { WeekendPickup } from "@/components/WeekendPickup";
 import {
   EVENING_RENTAL_CATEGORY_SLUGS,
   RentalEveningOffer,
@@ -599,6 +600,7 @@ export function CatalogPage(props: ShopProps | RentalProps) {
               </p>
             </div>
 
+            {props.kind === "rentals" && props.group.slug === "skiRental" && <WeekendPickup />}
             {showsEveningOffer && <RentalEveningOffer />}
 
             {isShop && props.group.slug === "climbing" && <PetzlOrderOffer />}

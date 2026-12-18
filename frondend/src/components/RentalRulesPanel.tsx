@@ -7,6 +7,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { WeekendPickup } from "@/components/WeekendPickup";
 import { useLanguage, type Lang } from "@/lib/i18n";
 
 type RuleGroup = {
@@ -139,6 +140,10 @@ export function RentalRulesPanel() {
         >
           {text.title}
         </h2>
+      </div>
+
+      <div className="mt-4">
+        <WeekendPickup />
       </div>
 
       <div className="mt-4 grid gap-2.5 md:grid-cols-3">

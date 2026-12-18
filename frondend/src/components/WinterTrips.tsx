@@ -22,6 +22,7 @@ import { Footer } from "@/components/Footer";
 import { LocalizedSeo } from "@/components/LocalizedSeo";
 import { PrivateTransfer } from "@/components/PrivateTransfer";
 import { TripGallery } from "@/components/TripGallery";
+import { WeekendPickup } from "@/components/WeekendPickup";
 import {
   Dialog,
   DialogContent,
@@ -357,6 +358,16 @@ function TransferSchedule({ departures }: Pick<Schedule, "departures">) {
   );
 }
 
+function SkiRentalLink() {
+  const { lang } = useLanguage();
+  return (
+    <Link to="/rent/$group" params={{ group: "skiRental" }} className={detailButton}>
+      {SALES_TEXT[lang].skiRent}
+      <ArrowUpRight className="size-5 shrink-0" aria-hidden />
+    </Link>
+  );
+}
+
 function TourDetails() {
   const { lang } = useLanguage();
   const t = WINTER_TRIP_TEXT[lang];
@@ -395,15 +406,9 @@ function TourDetails() {
           </strong>
           .
         </p>
+        <WeekendPickup />
         <p>{t.equipmentInfo}</p>
-        <Link
-          to="/rent/$group"
-          params={{ group: "skiRental" }}
-          className={detailButton}
-        >
-          {SALES_TEXT[lang].skiRent}
-          <ArrowUpRight className="size-5" aria-hidden />
-        </Link>
+        <SkiRentalLink />
       </TabsContent>
     </TripDetails>
   );
@@ -709,6 +714,10 @@ export function WinterTrips({ schedule }: { schedule: Schedule }) {
                 </div>
               </div>
             )}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-slate-200 bg-white px-4 py-3 sm:px-5">
+            <WeekendPickup />
+            <SkiRentalLink />
           </div>
           <PrivateTransfer booking={<Contact id="jeep" />} />
           <GoderdziInstructor lessons={schedule.lessons} />
