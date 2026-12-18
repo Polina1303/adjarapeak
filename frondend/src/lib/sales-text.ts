@@ -13,7 +13,7 @@ const ru = {
   pause: "Остановить слайды",
   resume: "Продолжить слайды",
   ecosystem: "Всё в одном месте",
-  ecosystemNames: ["Магазин", "Прокат", "Сервис", "Походы", "Скалолазание"],
+  ecosystemNames: ["Магазин", "Прокат", "Сервис", "Выезды", "Скалолазание"],
   ecosystemDescriptions: [
     "Спорт, туризм, одежда и обувь",
     "От велосипеда до лыж",
@@ -59,7 +59,7 @@ export const SALES_TEXT: Record<Lang, typeof ru> = {
     pause: "Pause slides",
     resume: "Resume slides",
     ecosystem: "Everything in one place",
-    ecosystemNames: ["Shop", "Rentals", "Service", "Hikes", "Rock climbing"],
+    ecosystemNames: ["Shop", "Rentals", "Service", "Ski trips", "Rock climbing"],
     ecosystemDescriptions: [
       "Sport, outdoors, clothing and footwear",
       "From bicycles to skis",
@@ -109,7 +109,7 @@ export const SALES_TEXT: Record<Lang, typeof ru> = {
       "მაღაზია",
       "ქირაობა",
       "სერვისი",
-      "ლაშქრობები",
+      "გასვლები",
       "კლდეზე ცოცვა",
     ],
     ecosystemDescriptions: [

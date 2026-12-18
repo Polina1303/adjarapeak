@@ -1,6 +1,7 @@
 import { formatPrice } from "@/lib/price";
 import { getHikeBookingUrl, getHikePrice } from "@/lib/hike-display";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
+import { SKI_SEASON } from "@/lib/winter-trips";
 import { useEffect, useRef, useState } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -34,6 +35,9 @@ import { HikeDifficultyScale } from "@/components/HikeDifficultyScale";
 import { formatDifficulty } from "@/lib/hike-difficulty";
 
 export const Route = createFileRoute("/hikes/$slug")({
+  beforeLoad: () => {
+    if (SKI_SEASON) throw redirect({ to: "/hikes", replace: true });
+  },
   staleTime: 5 * 60 * 1000,
   loader: async ({ params }) => {
     const hike = await getHikeBySlug({ data: { slug: params.slug } });

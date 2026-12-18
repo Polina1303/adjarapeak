@@ -29,24 +29,30 @@ import {
   HikeDifficultyScale,
 } from "@/components/HikeDifficultyScale";
 import { canonicalLink } from "@/lib/seo";
+import { socialMetadata } from "@/lib/seo-content";
+import { SKI_SEASON, winterSchedule } from "@/lib/winter-trips";
+import { WINTER_TRIP_TEXT } from "@/lib/winter-trip-text";
+import { WinterTrips } from "@/components/WinterTrips";
 
 const denisGallery = [denisGuide1, denisGuide2, denisGuide3, denisGuide4];
 const lesyaGallery = [lesyaGuide1, lesyaGuide2, lesyaGuide3];
 
 export const Route = createFileRoute("/hikes/")({
-  staleTime: 5 * 60 * 1000,
-  loader: async () => await listHikes(),
+  staleTime: SKI_SEASON ? 0 : 5 * 60 * 1000,
+  loader: async () => SKI_SEASON ? winterSchedule() : listHikes(),
   head: () => ({
-    meta: [
-      { title: "Походы — Adjara Peak" },
-      { name: "description", content: "Авторские походы и горные туры в Аджарии и на Кавказе с гидами Adjara Peak." },
-      { property: "og:title", content: "Походы — Adjara Peak" },
-      { property: "og:description", content: "Авторские походы и горные туры в Аджарии и на Кавказе." },
-    ],
-    links: [canonicalLink("/hikes/")],
+    meta: SKI_SEASON
+      ? socialMetadata(WINTER_TRIP_TEXT.RU.metaTitle, WINTER_TRIP_TEXT.RU.metaDescription)
+      : socialMetadata(getSiteText("RU").hikes.metaTitle, getSiteText("RU").hikes.metaDescription),
+    links: [canonicalLink("/hikes")],
   }),
-  component: HikesIndex,
+  component: TripsIndex,
 });
+
+function TripsIndex() {
+  const data = Route.useLoaderData();
+  return Array.isArray(data) ? <HikesIndex rawHikes={data} /> : <WinterTrips schedule={data} />;
+}
 
 function getDateSortValue(hike: { start_date?: string | null }) {
   if (!hike.start_date) return Number.MAX_SAFE_INTEGER;
@@ -279,8 +285,7 @@ function GuideProfile({
   );
 }
 
-function HikesIndex() {
-  const rawHikes = Route.useLoaderData();
+function HikesIndex({ rawHikes }: { rawHikes: Awaited<ReturnType<typeof listHikes>> }) {
   const { lang } = useLanguage();
   const text = getSiteText(lang).hikes;
   const hikes = rawHikes
@@ -290,7 +295,7 @@ function HikesIndex() {
       if (byDate !== 0) return byDate;
       const bySortOrder = Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0);
       if (bySortOrder !== 0) return bySortOrder;
-      return a.title.localeCompare(b.title, lang === "ka" ? "ka" : "ru");
+      return a.title.localeCompare(b.title, lang === "GE" ? "ka" : "ru");
     });
 
   useEffect(() => {

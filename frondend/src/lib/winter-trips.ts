@@ -1,0 +1,199 @@
+import type { Lang } from "./i18n";
+
+// Keep the hiking catalogue and existing records for the next hiking season.
+export const SKI_SEASON = true;
+
+export const goderdziDates = [
+  { date: "2026-12-19", event: "festival" },
+  { date: "2026-12-20", event: "lift" },
+  { date: "2026-12-21", event: "quiet" },
+  { date: "2026-12-26", event: "saturday" },
+  { date: "2026-12-27", event: "sunday" },
+  { date: "2026-12-28", event: "holiday" },
+  { date: "2026-12-29", event: "holiday" },
+  { date: "2026-12-30", event: "holiday" },
+  { date: "2026-12-31", event: "request" },
+  { date: "2027-01-01", event: "request" },
+  { date: "2027-01-02", event: "newYear" },
+] as const;
+
+const stasContact = "shpaksn";
+const denisContact = "ForMountains";
+
+export const trips = {
+  goderdzi: {
+    contact: denisContact,
+    meetingTime: "06:45",
+    departureTime: "07:00",
+    fares: { oneWay: 80, dayReturn: 120, laterReturn: 160 },
+  },
+  forestvilla: {
+    contact: denisContact,
+    start: "2026-12-26",
+    end: "2026-12-27",
+    fares: { two: 750, three: 900 },
+    equipment: 180,
+  },
+  gudauri: {
+    contact: stasContact,
+    outbound: { date: "2026-12-29", time: "07:00" },
+    inbound: { date: "2027-01-02", time: "12:00" },
+    fares: { oneWay: 150, roundTrip: 280 },
+  },
+} as const;
+
+export type TripId = keyof typeof trips;
+
+export const privateTransfer = {
+  contact: denisContact,
+  fares: [
+    { resort: "goderdzi", prices: { 1: 550, 2: 800, 3: null } },
+    { resort: "bakuriani", prices: { 1: null, 2: 1050, 3: 1250 } },
+    { resort: "svaneti", prices: { 1: null, 2: 1750, 3: 1900 } },
+    { resort: "gudauri", prices: { 1: null, 2: 1750, 3: 1900 } },
+  ],
+} as const;
+
+export const snowboardLessons = {
+  contact: stasContact,
+  hourlyRate: 120,
+  dates: [
+    { date: "2026-12-20", available: null },
+    { date: "2026-12-26", available: { start: "11:00", end: "16:00" } },
+    { date: "2026-12-27", available: { start: "11:00", end: "16:00" } },
+  ],
+} as const;
+
+const georgia = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Tbilisi",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+export function winterSchedule(now = new Date()) {
+  const today = georgia.format(now);
+  const departures = goderdziDates.filter(({ date }) => date >= today);
+  const lessons = snowboardLessons.dates.filter(({ date, available }) =>
+    available
+      ? now.getTime() < Date.parse(`${date}T${available.end}:00+04:00`)
+      : date >= today,
+  );
+  // Only the outbound Gudauri ride has a fixed departure time.
+  const { outbound, inbound } = trips.gudauri;
+  return {
+    departures,
+    lessons,
+    showTour: today <= trips.forestvilla.start,
+    showGudauri: today <= inbound.date,
+    showOutbound:
+      now.getTime() < Date.parse(`${outbound.date}T${outbound.time}:00+04:00`),
+  };
+}
+
+export function dayMonth(date: string) {
+  return date.slice(8, 10) + "." + date.slice(5, 7);
+}
+
+// Some browsers fall back to English when formatting Georgian weekdays.
+const dayNames: Record<Lang, string[]> = {
+  RU: ["вс", "пн", "вт", "ср", "чт", "пт", "сб"],
+  EN: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  GE: ["კვი", "ორშ", "სამ", "ოთხ", "ხუთ", "პარ", "შაბ"],
+};
+
+export function weekday(date: string, lang: Lang) {
+  return dayNames[lang][new Date(date).getUTCDay()];
+}
+
+// Month names are written out so the December–January change is clear in every language.
+const months: Record<Lang, string[]> = {
+  RU: [
+    "января",
+    "февраля",
+    "марта",
+    "апреля",
+    "мая",
+    "июня",
+    "июля",
+    "августа",
+    "сентября",
+    "октября",
+    "ноября",
+    "декабря",
+  ],
+  EN: [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ],
+  GE: [
+    "იანვარი",
+    "თებერვალი",
+    "მარტი",
+    "აპრილი",
+    "მაისი",
+    "ივნისი",
+    "ივლისი",
+    "აგვისტო",
+    "სექტემბერი",
+    "ოქტომბერი",
+    "ნოემბერი",
+    "დეკემბერი",
+  ],
+};
+
+export function tripDate(date: string, lang: Lang) {
+  const month = months[lang][Number(date.slice(5, 7)) - 1];
+  return `${Number(date.slice(8))} ${month}`;
+}
+
+export function dateRange(start: string, end: string, lang: Lang) {
+  if (start === end) return tripDate(start, lang);
+  const from =
+    start.slice(0, 7) === end.slice(0, 7)
+      ? Number(start.slice(8))
+      : tripDate(start, lang);
+  return `${from}–${tripDate(end, lang)}`;
+}
+
+export function transferDates(
+  departures: ReturnType<typeof winterSchedule>["departures"],
+  lang: Lang,
+) {
+  const byMonth = new Map<string, { first: number; last: number }[]>();
+  const onRequest: string[] = [];
+  for (const { date, event } of departures) {
+    if (event === "request") {
+      onRequest.push(tripDate(date, lang));
+      continue;
+    }
+    const month = months[lang][Number(date.slice(5, 7)) - 1];
+    const day = Number(date.slice(8));
+    const ranges = byMonth.get(month) ?? [];
+    const previous = ranges.at(-1);
+    if (previous && previous.last + 1 === day) {
+      previous.last = day;
+    } else {
+      ranges.push({ first: day, last: day });
+    }
+    byMonth.set(month, ranges);
+  }
+  const and = { RU: " и ", EN: " and ", GE: " და " }[lang];
+  const regular = Array.from(byMonth, ([month, ranges]) => {
+    const days = ranges.map(({ first, last }) =>
+      first === last ? first : `${first}–${last}`,
+    );
+    return `${days.join(and)}\u00a0${month}`;
+  });
+  return { regular: regular.join(", "), onRequest: onRequest.join(and) };
+}

@@ -46,7 +46,7 @@ const headerText: Record<
   RU: {
     shop: "Магазин",
     rental: "Прокат",
-    hikes: "Походы",
+    hikes: "Выезды",
     rockClimbing: "Скалолазание",
     serviceCenter: "Сервисный центр",
     contacts: "Контакты",
@@ -59,7 +59,7 @@ const headerText: Record<
   EN: {
     shop: "Shop",
     rental: "Rental",
-    hikes: "Hikes",
+    hikes: "Ski trips",
     rockClimbing: "Rock climbing",
     serviceCenter: "Service center",
     contacts: "Contacts",
@@ -72,7 +72,7 @@ const headerText: Record<
   GE: {
     shop: "მაღაზია",
     rental: "ქირაობა",
-    hikes: "ლაშქრობები",
+    hikes: "გასვლები",
     rockClimbing: "კლდეზე ცოცვა",
     serviceCenter: "სერვის-ცენტრი",
     contacts: "კონტაქტები",
@@ -84,7 +84,13 @@ const headerText: Record<
   },
 };
 
-export function Header({ transparent = false }: { transparent?: boolean }) {
+export function Header({
+  transparent = false,
+  hideOnScroll = true,
+}: {
+  transparent?: boolean;
+  hideOnScroll?: boolean;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -105,6 +111,7 @@ export function Header({ transparent = false }: { transparent?: boolean }) {
   }, []);
 
   useEffect(() => {
+    if (!hideOnScroll) return;
     let lastY = window.scrollY;
     let ticking = false;
     const onScroll = () => {
@@ -126,11 +133,11 @@ export function Header({ transparent = false }: { transparent?: boolean }) {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [hideOnScroll]);
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-transform duration-300 will-change-transform ${
-      hidden && !mobileOpen && !mobileSearchOpen ? "-translate-y-full" : "translate-y-0"
+      hideOnScroll && hidden && !mobileOpen && !mobileSearchOpen ? "-translate-y-full" : "translate-y-0"
     } ${
       transparent
         ? "bg-background/90 backdrop-blur-xl border-b border-border"

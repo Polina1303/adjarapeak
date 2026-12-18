@@ -34,6 +34,21 @@
   font-display: swap;
 }
 
+/* The winter schedule uses the regular cut for text instead of the site's light cut. */
+@font-face {
+  font-family: 'Road Radio Text';
+  src: url('/fonts/RoadRadio.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Road Radio Text';
+  src: url('/fonts/RoadRadio-Bold.woff2') format('woff2'),
+       url('/fonts/RoadRadio-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
 html { scroll-behavior: smooth; }
 
 @custom-variant dark (&:is(.dark *));
@@ -158,6 +173,16 @@ html { scroll-behavior: smooth; }
 }
 
 @layer components {
+  .trip-copy {
+    font-family: 'Road Radio Text', var(--font-family-body);
+    text-wrap: pretty;
+  }
+
+  .trip-copy :is(a, button, summary):focus-visible {
+    outline: 3px solid #125982;
+    outline-offset: 2px;
+  }
+
   .home-offers-track {
     display: grid;
     min-width: 0;
