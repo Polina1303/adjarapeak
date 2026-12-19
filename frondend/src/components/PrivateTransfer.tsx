@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import {
+  ArrowDown,
   CableCar,
+  ChevronDown,
   Clock,
   MapPinHouse,
   MountainSnow,
@@ -11,36 +13,42 @@ import {
 import { useLanguage } from "@/lib/i18n";
 import { formatPrice } from "@/lib/price";
 import { WINTER_TRIP_TEXT } from "@/lib/winter-trip-text";
-import { privateTransfer } from "@/lib/winter-trips";
+import { privateTransfers, type VehicleId } from "@/lib/winter-trips";
 
 const durations = [1, 2, 3] as const;
 
-function TransferPrices() {
+function TransferPrices({ id }: { id: VehicleId }) {
   const { lang } = useLanguage();
   const t = WINTER_TRIP_TEXT[lang];
+  const vehicle = privateTransfers[id];
   return (
-    <table className="w-full text-right text-sm tabular-nums sm:text-base lg:text-sm xl:text-base">
-      <caption className="mb-3 text-left font-display text-xl font-bold leading-tight text-[#102b43]">
-        {t.jeep.price}
+    <table className="w-full text-right text-sm tabular-nums min-[370px]:text-base">
+      <caption className="mb-1 text-left text-lg font-bold text-[#102b43]">
+        {t.cars.price}
+        <span className="sr-only"> · {vehicle.name}</span>
       </caption>
-      <thead className="text-[#285676]">
+      <thead className="text-slate-600">
         <tr>
-          <th scope="col" className="py-2 text-left">
-            {t.jeep.resort}
+          <th scope="col" className="py-2 text-left font-medium">
+            {t.cars.resort}
           </th>
           {durations.map((days) => (
-            <th key={days} scope="col" className="whitespace-nowrap pl-1">
-              {t.jeep.days[days]}
+            <th
+              key={days}
+              scope="col"
+              className="whitespace-nowrap pl-1 font-medium"
+            >
+              {t.cars.days[days]}
             </th>
           ))}
         </tr>
       </thead>
       <tbody className="divide-y divide-slate-200 border-y border-slate-200">
-        {privateTransfer.fares.map(({ resort, prices }) => (
+        {vehicle.fares.map(({ resort, prices }) => (
           <tr key={resort}>
             <th
               scope="row"
-              className="py-3 text-left font-medium text-slate-800"
+              className="py-2 text-left font-medium text-slate-800 sm:py-2.5"
             >
               {t[resort]}
             </th>
@@ -63,75 +71,127 @@ function TransferPrices() {
   );
 }
 
-export function PrivateTransfer({ booking }: { booking: ReactNode }) {
+function Vehicle({ id, booking }: { id: VehicleId; booking: ReactNode }) {
   const { lang } = useLanguage();
-  const t = WINTER_TRIP_TEXT[lang].jeep;
+  const t = WINTER_TRIP_TEXT[lang];
+  const copy = t[id];
+  const jeep = id === "jeep";
+  const NoteIcon = jeep ? MountainSnow : CableCar;
   const benefits = [
-    { Icon: MapPinHouse, text: t.pickup },
-    { Icon: Clock, text: t.schedule },
-    { Icon: UserRound, text: t.driver },
-    { Icon: PackageCheck, text: t.equipment },
-    { Icon: CableCar, text: t.overnight },
+    { Icon: UserRound, text: copy.driver },
+    { Icon: Clock, text: t.cars.schedule },
+    { Icon: PackageCheck, text: copy.equipment },
+    ...(jeep ? [{ Icon: CableCar, text: t.jeep.overnight }] : []),
   ];
+
+  return (
+    <article
+      id={id}
+      aria-labelledby={id + "-title"}
+      data-scroll-top-clear
+      className="min-w-0 scroll-mt-20 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:row-span-7 lg:grid lg:grid-rows-subgrid"
+    >
+      <img
+        src={
+          jeep
+            ? "/winter-trips/jeep-wrangler.jpg"
+            : "/winter-trips/goderdzi.jpg"
+        }
+        loading="lazy"
+        alt={jeep ? t.jeep.photo : t.captions.goderdzi}
+        className={`h-32 w-full object-cover sm:h-48 ${jeep ? "object-bottom" : "object-[50%_68%]"}`}
+      />
+      <div className="p-4 sm:p-6 lg:row-span-6 lg:grid lg:grid-rows-subgrid">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <h3
+            id={id + "-title"}
+            className="font-sans text-2xl font-bold leading-tight text-[#102b43] sm:text-[1.7rem]"
+          >
+            {privateTransfers[id].name}
+          </h3>
+          <p className="flex items-center gap-2 font-semibold text-[#125982]">
+            <Users className="size-5 shrink-0" aria-hidden />
+            {copy.capacity}
+          </p>
+        </div>
+        <p className="mt-2 mb-3 flex gap-2 text-slate-700 sm:mt-3 sm:mb-4">
+          <MapPinHouse
+            className="mt-0.5 size-5 shrink-0 text-orange-600"
+            aria-hidden
+          />
+          <span>
+            {copy.pickup} {t.cars.privacy}
+          </span>
+        </p>
+        <TransferPrices id={id} />
+        <p className="mt-3 flex items-start gap-2 text-[15px] leading-snug text-slate-700 sm:mt-4">
+          <NoteIcon
+            className="mt-0.5 size-5 shrink-0 text-[#285676]"
+            aria-hidden
+          />
+          {jeep ? t.jeep.tetnuldi : t.delica.overnight}
+        </p>
+        <details className="group mt-1 mb-2 sm:mb-3">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-[#125982] hover:underline [&::-webkit-details-marker]:hidden">
+            {t.cars.details}
+            <span className="sr-only">{privateTransfers[id].name}</span>
+            <ChevronDown className="size-5 group-open:rotate-180" aria-hidden />
+          </summary>
+          <ul className="space-y-3 pb-2 text-slate-700">
+            {benefits.map(({ Icon, text }) => (
+              <li key={text} className="flex gap-3">
+                <Icon
+                  className="mt-0.5 size-5 shrink-0 text-orange-600"
+                  aria-hidden
+                />
+                {text}
+              </li>
+            ))}
+          </ul>
+        </details>
+        <div>{booking}</div>
+      </div>
+    </article>
+  );
+}
+
+export function PrivateTransfer({
+  booking,
+}: {
+  booking: (id: VehicleId) => ReactNode;
+}) {
+  const { lang } = useLanguage();
   return (
     <section
       id="private-transfer"
       aria-labelledby="private-transfer-title"
-      className="mt-8 scroll-mt-20"
+      className="mt-8 scroll-mt-20 font-sans"
     >
       <h2
         id="private-transfer-title"
-        className="mb-3 text-2xl font-bold leading-tight text-[#102b43] sm:text-3xl"
+        className="font-sans text-2xl font-bold leading-tight text-[#102b43] sm:text-3xl lg:mb-4"
       >
-        {t.title}
+        {WINTER_TRIP_TEXT[lang].cars.title}
       </h2>
-      <article className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:grid-cols-[55%_45%] xl:grid-cols-[28%_1fr_36%] xl:grid-rows-[auto_1fr]">
-        <div className="relative aspect-video lg:aspect-2/1 xl:row-span-2 xl:aspect-auto">
-          <img
-            src="/winter-trips/jeep-wrangler.jpg"
-            width={1280}
-            height={960}
-            loading="lazy"
-            alt={t.photo}
-            className="absolute inset-0 size-full object-cover object-[17%_bottom]"
-          />
-        </div>
-        <div className="self-center p-4 sm:p-6 xl:px-8 xl:pt-8 xl:pb-0">
-          <h3 className="text-[1.7rem] font-bold leading-tight text-[#102b43]">
-            Jeep Wrangler
-          </h3>
-          <p className="mt-2 flex items-center gap-2 font-semibold text-slate-800">
-            <Users className="size-5 shrink-0 text-orange-600" aria-hidden />
-            {t.capacity}
-          </p>
-          <p className="mt-1 text-[15px] text-slate-700">{t.privacy}</p>
-        </div>
-        <div
-          data-scroll-top-clear
-          className="flex min-w-0 flex-col border-y border-slate-200 bg-slate-50 p-4 sm:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-y-0 lg:border-l xl:col-start-3 xl:p-8"
-        >
-          <TransferPrices />
-          <p className="flex items-start gap-2 py-4 text-sm leading-relaxed text-slate-700">
-            <MountainSnow
-              className="mt-0.5 size-5 shrink-0 text-[#285676]"
-              aria-hidden
-            />
-            {t.tetnuldi}
-          </p>
-          <div className="mt-auto">{booking}</div>
-        </div>
-        <ul
-          data-scroll-top-clear
-          className="space-y-3 p-4 text-[15px] leading-snug text-slate-700 sm:p-6 lg:max-xl:col-span-2 lg:max-xl:columns-2 lg:max-xl:gap-8 lg:max-xl:border-t lg:max-xl:border-slate-200 xl:col-start-2 xl:row-start-2 xl:px-8 xl:pt-4 xl:pb-8"
-        >
-          {benefits.map(({ Icon, text }) => (
-            <li key={text} className="flex break-inside-avoid gap-3">
-              <Icon className="size-5 shrink-0 text-orange-600" aria-hidden />
-              {text}
-            </li>
-          ))}
-        </ul>
-      </article>
+      <nav
+        aria-labelledby="private-transfer-title"
+        className="mb-2 flex flex-wrap gap-x-4 lg:hidden"
+      >
+        {(["jeep", "delica"] as const).map((id) => (
+          <a
+            key={id}
+            href={"#" + id}
+            className="flex min-h-11 items-center gap-1 text-sm font-semibold text-[#125982] hover:underline sm:text-base"
+          >
+            {privateTransfers[id].name}
+            <ArrowDown className="size-4" aria-hidden />
+          </a>
+        ))}
+      </nav>
+      <div className="grid gap-5 lg:grid-cols-2 lg:gap-y-0">
+        <Vehicle id="jeep" booking={booking("jeep")} />
+        <Vehicle id="delica" booking={booking("delica")} />
+      </div>
     </section>
   );
 }

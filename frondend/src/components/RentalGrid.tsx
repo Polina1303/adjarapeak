@@ -10,8 +10,10 @@ import { getSiteText } from "@/lib/site-translations";
 import { toast } from "sonner";
 import { LoadingImage } from "@/components/LoadingIndicator";
 import { RentalRequirements } from "@/components/RentalRequirements";
+import { CompareButton } from "./CatalogComparison";
+import type { Comparison } from "@/hooks/use-comparison";
 
-export function RentalGrid({ items }: { items: RentalItem[] }) {
+export function RentalGrid({ items, comparison }: { items: RentalItem[]; comparison?: Comparison }) {
   const { lang } = useLanguage();
   if (items.length === 0) {
     return (
@@ -30,6 +32,7 @@ export function RentalGrid({ items }: { items: RentalItem[] }) {
           <RentalCard
             key={item.id}
             item={item}
+            comparison={comparison}
             salePrice={salePrice}
             displayPrice={displayPrice}
             discountPct={discountPct}
@@ -42,11 +45,13 @@ export function RentalGrid({ items }: { items: RentalItem[] }) {
 
 function RentalCard({
   item,
+  comparison,
   salePrice,
   displayPrice,
   discountPct,
 }: {
   item: RentalItem;
+  comparison?: Comparison;
   salePrice: number | null;
   displayPrice: number;
   discountPct: number | null;
@@ -69,73 +74,74 @@ function RentalCard({
     toast.success(text.addedToCart(item.title));
   };
   return (
-    <Link
-      to="/app/$slug"
-      params={{ slug: item.slug }}
+    <div
       className="group relative bg-card rounded-xl overflow-hidden flex flex-col transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
     >
-            <div className="catalog-media">
-              <LoadingImage
-                {...catalogImageProps(item.image)}
-                alt={item.title}
-                loading="lazy"
-                decoding="async"
-                className="catalog-media__image transition-transform duration-500 group-hover:scale-105"
-              />
-              {!item.available && (
-                <span className="absolute top-3 right-3 bg-foreground text-background text-[10px] uppercase tracking-wider font-body font-bold px-2.5 py-1 rounded-full">
-                  {text.occupied}
-                </span>
-              )}
-            </div>
-            <div className="px-5 pt-4 pb-5 flex flex-col gap-2">
-              {discountPct !== null && (
-                <span className="self-start bg-ember text-primary-foreground text-[11px] font-body font-bold px-2 py-0.5 rounded">
-                  -{discountPct}%
-                </span>
-              )}
-              <div className="flex items-baseline gap-2 flex-wrap">
-                <span className="font-display font-bold text-foreground text-xl">
-                  {formatPrice(displayPrice)}
-                  <span className="text-sm font-body font-normal text-muted-foreground">
-                    {text.perDay}
-                  </span>
-                </span>
-                {salePrice && (
-                  <span className="font-body text-sm text-muted-foreground line-through">
-                    {formatPrice(item.price_per_day)}
-                  </span>
-                )}
-              </div>
-              <h3 className="font-body text-foreground text-sm leading-snug line-clamp-2">
-                {item.title}
-              </h3>
-              {item.description && (
-                <p className="font-body text-xs text-muted-foreground uppercase tracking-wide line-clamp-2">
-                  {item.description}
-                </p>
-              )}
-              <RentalRequirements />
-            </div>
-            <div className="px-5 pb-5 mt-auto opacity-100 translate-y-0">
-              <button
-                type="button"
-                onClick={handleAdd}
-                disabled={!item.available}
-                className={`flex items-center justify-center w-full h-11 rounded-full font-body text-xs sm:text-sm uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
-                  inCart
-                    ? "bg-foreground text-background hover:bg-foreground/90"
-                    : "bg-ember text-primary-foreground hover:bg-ember/90"
-                }`}
-              >
-                {!item.available ? text.occupied : inCart ? text.inCart : (
-                  <>
-                    <span className="hidden sm:inline">{text.addToCart}</span>
-                    <span className="sm:hidden">{text.addToCartShort}</span>
-                  </>
-                )}
-              </button>
-            </div>
-    </Link>
+      <Link to="/app/$slug" params={{ slug: item.slug }} className="flex-1">
+        <div className="catalog-media">
+          <LoadingImage
+            {...catalogImageProps(item.image)}
+            alt={item.title}
+            loading="lazy"
+            decoding="async"
+            className="catalog-media__image transition-transform duration-500 group-hover:scale-105"
+          />
+          {!item.available && (
+            <span className="absolute top-3 right-3 bg-foreground text-background text-[10px] uppercase tracking-wider font-body font-bold px-2.5 py-1 rounded-full">
+              {text.occupied}
+            </span>
+          )}
+        </div>
+        <div className="px-5 pt-4 pb-5 flex flex-col gap-2">
+          {discountPct !== null && (
+            <span className="self-start bg-ember text-primary-foreground text-[11px] font-body font-bold px-2 py-0.5 rounded">
+              -{discountPct}%
+            </span>
+          )}
+          <div className="flex items-baseline gap-2 flex-wrap">
+            <span className="font-display font-bold text-foreground text-xl">
+              {formatPrice(displayPrice)}
+              <span className="text-sm font-body font-normal text-muted-foreground">
+                {text.perDay}
+              </span>
+            </span>
+            {salePrice && (
+              <span className="font-body text-sm text-muted-foreground line-through">
+                {formatPrice(item.price_per_day)}
+              </span>
+            )}
+          </div>
+          <h3 className="font-body text-foreground text-sm leading-snug line-clamp-2">
+            {item.title}
+          </h3>
+          {item.description && (
+            <p className="font-body text-xs text-muted-foreground uppercase tracking-wide line-clamp-2">
+              {item.description}
+            </p>
+          )}
+          <RentalRequirements />
+        </div>
+      </Link>
+      <div className="px-5 pb-5 mt-auto opacity-100 translate-y-0">
+        {comparison && <CompareButton item={item} comparison={comparison} />}
+        <button
+          type="button"
+          onClick={handleAdd}
+          disabled={!item.available}
+          className={`flex items-center justify-center w-full h-11 rounded-full font-body text-xs sm:text-sm uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
+            inCart
+              ? "bg-foreground text-background hover:bg-foreground/90"
+              : "bg-ember text-primary-foreground hover:bg-ember/90"
+          }`}
+        >
+          {!item.available ? text.occupied : inCart ? text.inCart : (
+            <>
+              <span className="hidden sm:inline">{text.addToCart}</span>
+              <span className="sm:hidden">{text.addToCartShort}</span>
+            </>
+          )}
+        </button>
+      </div>
+    </div>
   );
 }

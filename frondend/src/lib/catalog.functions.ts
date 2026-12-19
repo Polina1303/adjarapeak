@@ -8,6 +8,7 @@ import { sortShopGroups } from "@/lib/shop-group-order";
 import { getDisplayPrice, hasManualDiscount } from "@/lib/discount";
 import { SHOP_COMPLEMENT_MAP } from "./recommendations";
 import { SHOP_CARD_COLUMNS, RENTAL_CARD_COLUMNS } from "./catalog-columns";
+import { COMPARISON_LIMIT } from "./catalog-comparison";
 import { sortProductsByCatalogOrder } from "./product-order";
 import { productFeatureStrings, readProductOrder } from "./product-order-metadata";
 
@@ -1245,6 +1246,29 @@ export const listLatestProducts = createServerFn({ method: "GET" })
       .limit(data.limit ?? 6);
     if (error) throw new Error(error.message);
     return normalizeShopProducts(products).map(homeCardProduct);
+  });
+
+// The catalogue sends compact cards. Load full public specifications only on comparison.
+export const getComparisonItems = createServerFn({ method: "GET" })
+  .validator(
+    z.object({
+      kind: z.enum(["shop", "rentals"]),
+      categoryId: z.string().uuid(),
+      ids: z.array(z.string().uuid()).min(2).max(COMPARISON_LIMIT),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const shop = data.kind === "shop";
+    const { data: rows, error } = await supabase
+      .from(shop ? "shop_products" : "rental_items")
+      // Rental installations without sale_price_per_day also use "*" in getRentalGroupView.
+      .select(shop ? `${SHOP_CARD_COLUMNS},description` : "*")
+      .eq("hidden", false)
+      .eq("category_id", data.categoryId)
+      .in("id", data.ids);
+    if (error) throw new Error(error.message);
+    const items = shop ? normalizeShopProducts(rows) : normalizeRentalItems(rows);
+    return items.sort((a, b) => data.ids.indexOf(a.id) - data.ids.indexOf(b.id));
   });
 
 export const listProductsBySlugs = createServerFn({ method: "GET" })

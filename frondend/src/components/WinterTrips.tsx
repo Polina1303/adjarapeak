@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -21,6 +21,11 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { LocalizedSeo } from "@/components/LocalizedSeo";
 import { PrivateTransfer } from "@/components/PrivateTransfer";
+import {
+  PreviewCard,
+  TripPreviews,
+  type Layout,
+} from "@/components/TripPreviews";
 import { TripGallery } from "@/components/TripGallery";
 import { WeekendPickup } from "@/components/WeekendPickup";
 import {
@@ -39,7 +44,7 @@ import { WINTER_TRIP_TEXT } from "@/lib/winter-trip-text";
 import {
   dateRange,
   dayMonth,
-  privateTransfer,
+  privateTransfers,
   snowboardLessons,
   transferDates,
   tripDate,
@@ -59,7 +64,7 @@ const storeMap = "https://www.google.com/maps?cid=6512661380146566532";
 const bookingOptions = {
   ...trips,
   lessons: snowboardLessons,
-  jeep: privateTransfer,
+  ...privateTransfers,
 };
 
 function Contact({ id }: { id: keyof typeof bookingOptions }) {
@@ -71,6 +76,7 @@ function Contact({ id }: { id: keyof typeof bookingOptions }) {
     forestvilla: t.contactDenis,
     gudauri: t.contactStas,
     jeep: t.contactDenis,
+    delica: t.contactDenis,
     lessons: t.instructor.booking,
   };
   return (
@@ -128,12 +134,16 @@ function Prices({ id, returnOnly }: { id: TripId; returnOnly?: boolean }) {
 }
 
 function TripCard({
+  layout,
+  when,
   id,
   kind,
   children,
   action,
   returnOnly,
 }: {
+  layout: Layout | null;
+  when: string;
   id: TripId;
   kind: string;
   children: ReactNode;
@@ -143,6 +153,18 @@ function TripCard({
   const { lang } = useLanguage();
   const t = WINTER_TRIP_TEXT[lang];
   const tour = id === "forestvilla";
+  if (import.meta.env.DEV && layout) {
+    return (
+      <PreviewCard id={id} layout={layout} when={when} kind={kind}>
+        <div className="space-y-2 text-base text-slate-700">{children}</div>
+        {action}
+        <div className="my-4 rounded-xl bg-slate-50 pb-4 [--trip-gap:0.875rem] [&_h3]:font-sans">
+          <Prices id={id} returnOnly={returnOnly} />
+        </div>
+        <Contact id={id} />
+      </PreviewCard>
+    );
+  }
   const Icon = tour ? BedDouble : BusFront;
   const price = tour ? trips.forestvilla.fares.two : trips[id].fares.oneWay;
   return (
@@ -265,7 +287,7 @@ function TripDetails({
       <DialogContent
         data-no-translate
         closeLabel={t.close}
-        className="trip-copy flex h-[min(92dvh,44rem)] w-[95vw] max-w-2xl flex-col gap-0 overflow-hidden rounded-2xl border-0 bg-white p-0 text-slate-950 [&>button:last-child]:right-2 [&>button:last-child]:top-2 [&>button:last-child]:grid [&>button:last-child]:size-11 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-slate-100 [&>button:last-child]:opacity-100"
+        className="trip-copy font-sans flex h-[min(92dvh,44rem)] w-[95vw] max-w-2xl flex-col gap-0 overflow-hidden rounded-2xl border-0 bg-white p-0 text-slate-950 [&>button:last-child]:right-2 [&>button:last-child]:top-2 [&>button:last-child]:grid [&>button:last-child]:size-11 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-slate-100 [&>button:last-child]:opacity-100"
       >
         <div className="py-4 pl-4 pr-14 sm:pl-6">
           <DialogTitle className="font-display text-xl font-bold leading-tight sm:text-2xl">
@@ -361,7 +383,11 @@ function TransferSchedule({ departures }: Pick<Schedule, "departures">) {
 function SkiRentalLink() {
   const { lang } = useLanguage();
   return (
-    <Link to="/rent/$group" params={{ group: "skiRental" }} className={detailButton}>
+    <Link
+      to="/rent/$group"
+      params={{ group: "skiRental" }}
+      className={detailButton}
+    >
       {SALES_TEXT[lang].skiRent}
       <ArrowUpRight className="size-5 shrink-0" aria-hidden />
     </Link>
@@ -575,151 +601,195 @@ export function WinterTrips({ schedule }: { schedule: Schedule }) {
   const t = WINTER_TRIP_TEXT[lang];
   const { departures, showTour, showGudauri, showOutbound } = schedule;
   const { forestvilla, gudauri } = trips;
+  // Design comparisons are available on the development server only.
+  const layout = useLocation({
+    select: ({ searchStr }) => {
+      if (!import.meta.env.DEV) return null;
+      const mode = new URLSearchParams(searchStr).get("layout");
+      return mode === "list" || mode === "cards" || mode === "tabs"
+        ? mode
+        : null;
+    },
+  });
   const dates = transferDates(departures, lang);
   const dateStyle =
     "text-base min-[375px]:text-[17px] font-bold leading-snug text-slate-950";
+  const cards = (
+    <>
+      {departures.length > 0 && (
+        <TripCard
+          layout={layout}
+          when={dates.regular}
+          id="goderdzi"
+          kind={t.group}
+          action={<TransferSchedule departures={departures} />}
+        >
+          <p className={dateStyle}>
+            {dates.regular.split(" ").map((part, i) => (
+              <Fragment key={i}>
+                {i > 0 && " "}
+                <span className="whitespace-nowrap">{part}</span>
+              </Fragment>
+            ))}
+          </p>
+          {dates.onRequest && (
+            <p className="text-[15px] leading-snug text-orange-900">
+              {dates.onRequest} — {t.requestDates}
+            </p>
+          )}
+          <GoderdziDeparture />
+        </TripCard>
+      )}
+      {showTour && (
+        <TripCard
+          layout={layout}
+          when={dateRange(forestvilla.start, forestvilla.end, lang)}
+          id="forestvilla"
+          kind={t.overnight}
+          action={<TourDetails />}
+        >
+          <p className={dateStyle}>
+            {dateRange(forestvilla.start, forestvilla.end, lang)} · {t.duration}
+          </p>
+          <GoderdziDeparture />
+          <p>
+            {t.overnightSummary}{" "}
+            <strong className="text-teal-800">{t.rooms}</strong>
+          </p>
+        </TripCard>
+      )}
+      {showGudauri && (
+        <TripCard
+          layout={layout}
+          when={[
+            showOutbound && tripDate(gudauri.outbound.date, lang),
+            tripDate(gudauri.inbound.date, lang),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          id="gudauri"
+          kind={t.holiday}
+          returnOnly={!showOutbound}
+          action={
+            showOutbound && (
+              <a
+                href={storeMap}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={detailButton}
+              >
+                <MapPin className="size-4 shrink-0" aria-hidden />
+                {t.map}
+                <ArrowUpRight className="size-4 shrink-0" aria-hidden />
+              </a>
+            )
+          }
+        >
+          {(["outbound", "inbound"] as const).map((direction) => {
+            if (direction === "outbound" && !showOutbound) return null;
+            const { date, time } = gudauri[direction];
+            return (
+              <div key={direction}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                  <time
+                    className={dateStyle}
+                    dateTime={`${date}T${time}:00+04:00`}
+                  >
+                    {tripDate(date, lang)}, {time}
+                  </time>
+                  <span className="font-semibold text-slate-950">
+                    {t[direction]}
+                  </span>
+                </div>
+                <p>{direction === "outbound" ? t.meeting : t.flexible}</p>
+              </div>
+            );
+          })}
+        </TripCard>
+      )}
+    </>
+  );
   return (
     <div className="min-h-screen bg-background">
       <LocalizedSeo title={t.metaTitle} description={t.metaDescription} />
       <Header hideOnScroll={false} />
       <main
         data-no-translate
-        className="trip-copy relative z-10 min-h-[80vh] bg-[#f0f6fa] px-3 pb-12 pt-[4.5rem] text-base text-slate-950 [--trip-gap:0.5rem] sm:[--trip-gap:0.75rem] sm:px-6 lg:pt-[calc(4.5rem+var(--trip-gap))] lg:[@media(max-height:800px)]:[--trip-gap:0.5rem]"
+        data-layout={layout}
+        className={
+          layout
+            ? "relative z-10 min-h-[80vh] bg-white px-4 pt-20 pb-12 font-sans text-[#102b43] data-[layout=tabs]:bg-[#edf4f8] sm:px-6 lg:pt-24"
+            : "trip-copy font-sans relative z-10 min-h-[80vh] bg-[#f0f6fa] px-3 pb-12 pt-[4.5rem] text-base text-slate-950 [--trip-gap:0.5rem] sm:[--trip-gap:0.75rem] sm:px-6 lg:pt-[calc(4.5rem+var(--trip-gap))] lg:[@media(max-height:800px)]:[--trip-gap:0.5rem]"
+        }
       >
-        <div className="mx-auto max-w-xl lg:max-w-[1320px]">
-          <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:mb-(--trip-gap)">
-            <h1 className="font-display text-[clamp(1.5rem,7vw,2rem)] font-bold leading-tight text-[#102b43] lg:text-[clamp(2rem,4.4vh,2.25rem)]">
-              {t.title}
-            </h1>
-            <div className="flex w-full flex-wrap items-center justify-between gap-x-2 text-[13px] min-[370px]:text-sm sm:gap-x-5 sm:text-base lg:w-auto">
-              <p className="hidden items-center gap-2 font-semibold text-[#285676] sm:flex">
-                <Snowflake className="size-5" aria-hidden />
-                {t.season}
-              </p>
-              <a className={detailButton} href="#private-transfer">
-                <CarFront
-                  className="hidden size-5 min-[370px]:block"
-                  aria-hidden
-                />
-                {t.jeep.link}
-                <ArrowDown className="hidden size-4 sm:block" aria-hidden />
-              </a>
-              <a className={detailButton} href="#instructors">
-                <GraduationCap
-                  className="hidden size-5 min-[370px]:block"
-                  aria-hidden
-                />
-                {t.instructor.link}
-                <ArrowDown className="hidden size-4 sm:block" aria-hidden />
-              </a>
-            </div>
-          </div>
-          <div>
-            {departures.length > 0 && showGudauri && (
-              <TripNavigation showTour={showTour} />
-            )}
-            <div
-              className={`grid gap-y-5 lg:gap-x-5 lg:gap-y-0 ${showTour ? "lg:grid-cols-3" : "lg:grid-cols-2 lg:mx-auto lg:max-w-4xl"}`}
-            >
-              {departures.length > 0 && (
-                <TripCard
-                  id="goderdzi"
-                  kind={t.group}
-                  action={<TransferSchedule departures={departures} />}
-                >
-                  <p className={dateStyle}>
-                    {dates.regular.split(" ").map((part, i) => (
-                      <Fragment key={i}>
-                        {i > 0 && " "}
-                        <span className="whitespace-nowrap">{part}</span>
-                      </Fragment>
-                    ))}
+        <div
+          className={
+            layout
+              ? "mx-auto max-w-[1192px] max-lg:max-w-2xl"
+              : "mx-auto max-w-xl lg:max-w-[1320px]"
+          }
+        >
+          {import.meta.env.DEV &&
+          layout &&
+          (departures.length || showTour || showGudauri) ? (
+            <TripPreviews layout={layout} schedule={schedule}>
+              {cards}
+            </TripPreviews>
+          ) : (
+            <>
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:mb-(--trip-gap)">
+                <h1 className="font-display text-[clamp(1.5rem,7vw,2rem)] font-bold leading-tight text-[#102b43] lg:text-[clamp(2rem,4.4vh,2.25rem)]">
+                  {t.title}
+                </h1>
+                <div className="flex w-full flex-wrap items-center justify-between gap-x-2 font-sans text-sm sm:gap-x-5 sm:text-base lg:w-auto">
+                  <p className="hidden items-center gap-2 font-semibold text-[#285676] sm:flex">
+                    <Snowflake className="size-5" aria-hidden />
+                    {t.season}
                   </p>
-                  {dates.onRequest && (
-                    <p className="text-[15px] leading-snug text-orange-900">
-                      {dates.onRequest} — {t.requestDates}
-                    </p>
-                  )}
-                  <GoderdziDeparture />
-                </TripCard>
-              )}
-              {showTour && (
-                <TripCard
-                  id="forestvilla"
-                  kind={t.overnight}
-                  action={<TourDetails />}
-                >
-                  <p className={dateStyle}>
-                    {dateRange(forestvilla.start, forestvilla.end, lang)} ·{" "}
-                    {t.duration}
-                  </p>
-                  <GoderdziDeparture />
-                  <p>
-                    {t.overnightSummary}{" "}
-                    <strong className="text-teal-800">{t.rooms}</strong>
-                  </p>
-                </TripCard>
-              )}
-              {showGudauri && (
-                <TripCard
-                  id="gudauri"
-                  kind={t.holiday}
-                  returnOnly={!showOutbound}
-                  action={
-                    showOutbound && (
-                      <a
-                        href={storeMap}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={detailButton}
-                      >
-                        <MapPin className="size-4 shrink-0" aria-hidden />
-                        {t.map}
-                        <ArrowUpRight className="size-4 shrink-0" aria-hidden />
-                      </a>
-                    )
-                  }
-                >
-                  {(["outbound", "inbound"] as const).map((direction) => {
-                    if (direction === "outbound" && !showOutbound) return null;
-                    const { date, time } = gudauri[direction];
-                    return (
-                      <div key={direction}>
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                          <time
-                            className={dateStyle}
-                            dateTime={`${date}T${time}:00+04:00`}
-                          >
-                            {tripDate(date, lang)}, {time}
-                          </time>
-                          <span className="font-semibold text-slate-950">
-                            {t[direction]}
-                          </span>
-                        </div>
-                        <p>
-                          {direction === "outbound" ? t.meeting : t.flexible}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </TripCard>
-              )}
-            </div>
-            {!departures.length && !showTour && !showGudauri && (
-              <div className="space-y-4">
-                <p>{t.nextDates}</p>
-                <div className="flex flex-wrap gap-3">
-                  <Contact id="goderdzi" />
-                  <Contact id="gudauri" />
+                  <a className={detailButton} href="#private-transfer">
+                    <CarFront
+                      className="hidden size-5 min-[390px]:block"
+                      aria-hidden
+                    />
+                    {t.cars.link}
+                    <ArrowDown className="hidden size-4 sm:block" aria-hidden />
+                  </a>
+                  <a className={detailButton} href="#instructors">
+                    <GraduationCap
+                      className="hidden size-5 min-[390px]:block"
+                      aria-hidden
+                    />
+                    {t.instructor.link}
+                    <ArrowDown className="hidden size-4 sm:block" aria-hidden />
+                  </a>
                 </div>
               </div>
-            )}
-          </div>
+              <div>
+                {departures.length > 0 && showGudauri && (
+                  <TripNavigation showTour={showTour} />
+                )}
+                <div
+                  className={`grid gap-y-5 lg:gap-x-5 lg:gap-y-0 ${showTour ? "lg:grid-cols-3" : "lg:grid-cols-2 lg:mx-auto lg:max-w-4xl"}`}
+                >
+                  {cards}
+                </div>
+                {!departures.length && !showTour && !showGudauri && (
+                  <div className="space-y-4">
+                    <p>{t.nextDates}</p>
+                    <div className="flex flex-wrap gap-3">
+                      <Contact id="goderdzi" />
+                      <Contact id="gudauri" />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-slate-200 bg-white px-4 py-3 sm:px-5">
             <WeekendPickup />
             <SkiRentalLink />
           </div>
-          <PrivateTransfer booking={<Contact id="jeep" />} />
+          <PrivateTransfer booking={(id) => <Contact id={id} />} />
           <GoderdziInstructor lessons={schedule.lessons} />
         </div>
       </main>

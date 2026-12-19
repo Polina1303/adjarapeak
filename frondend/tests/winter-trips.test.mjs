@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   dayMonth,
   dateRange,
-  privateTransfer,
+  privateTransfers,
   snowboardLessons,
   transferDates,
   trips,
@@ -81,18 +81,36 @@ test("Goderdzi group bookings go to Denis and the Gudauri group transfer to Stas
 });
 
 test("Denis handles private Jeep transfers for all four resorts, including Gudauri", () => {
-  assert.equal(privateTransfer.contact, "ForMountains");
-  assert.deepEqual(privateTransfer.fares, [
+  assert.equal(privateTransfers.jeep.contact, "ForMountains");
+  assert.deepEqual(privateTransfers.jeep.fares, [
     { resort: "goderdzi", prices: { 1: 550, 2: 800, 3: null } },
     { resort: "bakuriani", prices: { 1: null, 2: 1050, 3: 1250 } },
     { resort: "svaneti", prices: { 1: null, 2: 1750, 3: 1900 } },
     { resort: "gudauri", prices: { 1: null, 2: 1750, 3: 1900 } },
   ]);
   for (const t of Object.values(WINTER_TRIP_TEXT)) {
-    for (const { resort } of privateTransfer.fares) assert.ok(t[resort]);
-    for (const days of [1, 2, 3]) assert.ok(t.jeep.days[days]);
+    for (const { resort } of privateTransfers.jeep.fares) assert.ok(t[resort]);
+    for (const days of [1, 2, 3]) assert.ok(t.cars.days[days]);
     assert.ok(t.jeep.tetnuldi);
   }
+});
+
+test("Delica has separate vehicle fares, capacity and two-day terms, with bookings via Denis", () => {
+  const { delica } = privateTransfers;
+  assert.equal(delica.contact, "ForMountains");
+  assert.equal(delica.name, "Mitsubishi Delica");
+  assert.deepEqual(delica.fares, [
+    { resort: "goderdzi", prices: { 1: 600, 2: 850, 3: null } },
+    { resort: "bakuriani", prices: { 1: null, 2: 1100, 3: 1400 } },
+    { resort: "svaneti", prices: { 1: null, 2: 1100, 3: 1400 } },
+    { resort: "gudauri", prices: { 1: null, 2: 1300, 3: 1600 } },
+  ]);
+  for (const t of Object.values(WINTER_TRIP_TEXT)) {
+    assert.match(t.delica.capacity, /6/);
+    assert.ok(t.delica.pickup && t.delica.driver && t.delica.equipment);
+    assert.notEqual(t.delica.overnight, t.jeep.overnight);
+  }
+  assert.match(WINTER_TRIP_TEXT.RU.delica.overnight, /на 2 дня/);
 });
 
 test("individual snowboard lessons in Goderdzi are booked with Stas independently of transfers", () => {

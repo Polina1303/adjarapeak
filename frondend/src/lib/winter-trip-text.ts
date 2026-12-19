@@ -3,7 +3,7 @@ import type { Lang } from "./i18n";
 const ru = {
   metaTitle: "Трансферы из Батуми на горнолыжные курорты — Adjara Peak",
   metaDescription:
-    "Групповые выезды из Батуми и индивидуальные трансферы на Jeep Wrangler в Годердзи, Бакуриани, Сванети и Гудаури. Тур с ночёвкой и уроки сноуборда в Годердзи.",
+    "Групповые выезды и индивидуальные трансферы из Батуми на Jeep Wrangler и Mitsubishi Delica в Годердзи, Бакуриани, Сванети и Гудаури. Туры и уроки сноуборда.",
   title: "На склоны из Батуми",
   groupAlt: "Лыжник и трое сноубордистов на фоне заснеженных гор",
   season: "Зима 2026/27",
@@ -15,22 +15,34 @@ const ru = {
     hotel: "Отель",
     rental: "Прокат",
   },
-  jeep: {
-    link: "Трансфер на Jeep",
+  cars: {
+    link: "Индивидуальный трансфер",
     title: "Индивидуальный трансфер на курорт",
+    schedule: "Вы сами выбираете время выезда, возвращения и остановок по пути.",
+    privacy: "В машине только ваша компания.",
+    price: "Стоимость за машину",
+    resort: "Курорт",
+    days: { 1: "1 день", 2: "2 дня", 3: "3 дня" },
+    details: "Условия поездки",
+  },
+  delica: {
+    capacity: "До 6 взрослых",
+    pickup: "Заберём у вашего дома в Батуми.",
+    driver: "Опытный водитель регулярно ездит по этим маршрутам.",
+    equipment:
+      "Если забронируете снаряжение у нас, мы заранее подготовим его и передадим водителю. Забирать домой ничего не нужно.",
+    overnight:
+      "При поездке на 2 дня можно остановиться вне курорта и договориться об утреннем трансфере к подъёмникам.",
+  },
+  jeep: {
     photo: "Jeep Wrangler с лыжами у отеля ForestVilla в Годердзи",
     capacity: "До 3 взрослых и одного ребёнка",
     pickup: "Заберём у дома на маршруте Кобулети — Батуми.",
-    schedule: "Время выезда, возвращения и остановки выбираете вы.",
     driver: "За рулём опытный водитель, владелец Jeep. Он всегда на связи.",
-    privacy: "В машине только ваша компания.",
     equipment:
       "Подготовим забронированное у нас снаряжение к выезду. Домой его забирать не нужно.",
     overnight:
       "В поездках на 2–3 дня можно жить вне курорта. По договорённости утром отвезём к подъёмникам.",
-    price: "Стоимость поездки",
-    resort: "Курорт",
-    days: { 1: "1 день", 2: "2 дня", 3: "3 дня" },
     tetnuldi: "В цену поездки в Сванети входит трансфер до курорта Тетнулди.",
   },
   instructor: {
@@ -154,7 +166,7 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
   EN: {
     metaTitle: "Ski resort transfers from Batumi — Adjara Peak",
     metaDescription:
-      "Group trips from Batumi and private Jeep Wrangler transfers to Goderdzi, Bakuriani, Svaneti and Gudauri. Overnight trips and snowboard lessons in Goderdzi.",
+      "Group trips and private transfers from Batumi to Goderdzi, Bakuriani, Svaneti and Gudauri by Jeep Wrangler or Mitsubishi Delica. Overnight trips and snowboard lessons.",
     title: "From Batumi to the slopes",
     groupAlt: "A skier and three snowboarders in front of snow-covered mountains",
     season: "Winter 2026/27",
@@ -166,25 +178,36 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
       hotel: "Hotel",
       rental: "Rental",
     },
-    jeep: {
-      link: "Jeep transfer",
+    cars: {
+      link: "Private transfers",
       title: "Private transfer to the slopes",
+      schedule: "Choose when to leave, when to return and when to stop along the way.",
+      privacy: "Only your group travels in the vehicle.",
+      price: "Price per vehicle",
+      resort: "Resort",
+      days: { 1: "1 day", 2: "2 days", 3: "3 days" },
+      details: "Trip details",
+    },
+    delica: {
+      capacity: "Up to 6 adults",
+      pickup: "We’ll pick you up at your home in Batumi.",
+      driver: "Your experienced driver travels these routes regularly.",
+      equipment:
+        "Book gear with us and we’ll get it ready and hand it to your driver. No need to take it home first.",
+      overnight:
+        "On a 2-day trip you can stay outside the resort and arrange a morning ride to the lifts.",
+    },
+    jeep: {
       photo: "Jeep Wrangler with skis outside ForestVilla in Goderdzi",
       capacity: "Up to 3 adults and one child",
       pickup:
         "We pick you up at home in Batumi, Kobuleti or anywhere in between.",
-      schedule:
-        "Choose when to leave, when to return and when to stop along the way.",
       driver:
         "The Jeep owner is your experienced driver and stays in touch throughout the trip.",
-      privacy: "Only your group travels in the Jeep.",
       equipment:
         "Reserve gear with us and we’ll have it ready for the trip. No need to take it home first.",
       overnight:
         "On 2- or 3-day trips you can stay outside the resort and arrange morning rides to the lifts.",
-      price: "Trip price",
-      resort: "Resort",
-      days: { 1: "1 day", 2: "2 days", 3: "3 days" },
       tetnuldi: "The Svaneti price includes a transfer to Tetnuldi ski resort.",
     },
     instructor: {
@@ -307,7 +330,7 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
   GE: {
     metaTitle: "ტრანსფერები ბათუმიდან სათხილამურო კურორტებზე — Adjara Peak",
     metaDescription:
-      "ჯგუფური გასვლები ბათუმიდან და ინდივიდუალური ტრანსფერები Jeep Wrangler-ით გოდერძიზე, ბაკურიანში, სვანეთსა და გუდაურში. ტური ღამისთევით და სნოუბორდის გაკვეთილები გოდერძიზე.",
+      "ჯგუფური გასვლები ბათუმიდან და ინდივიდუალური ტრანსფერები Jeep Wrangler-ით ან Mitsubishi Delica-თი გოდერძიზე, ბაკურიანში, სვანეთსა და გუდაურში. ტური ღამისთევით და სნოუბორდის გაკვეთილები გოდერძიზე.",
     title: "ბათუმიდან სათხილამურო კურორტებზე",
     groupAlt: "მოთხილამურე და სამი სნოუბორდისტი დათოვლილი მთების ფონზე",
     season: "ზამთარი 2026/27",
@@ -319,24 +342,36 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
       hotel: "სასტუმრო",
       rental: "ქირაობა",
     },
-    jeep: {
-      link: "ტრანსფერი Jeep-ით",
+    cars: {
+      link: "ინდივიდუალური ტრანსფერი",
       title: "ინდივიდუალური ტრანსფერი კურორტზე",
+      schedule: "თავად ირჩევთ გასვლის, დაბრუნებისა და გზად გაჩერების დროს.",
+      privacy: "მანქანით მხოლოდ თქვენი ჯგუფი იმგზავრებს.",
+      price: "ფასი ერთ მანქანაზე",
+      resort: "კურორტი",
+      days: { 1: "1 დღე", 2: "2 დღე", 3: "3 დღე" },
+      details: "მგზავრობის პირობები",
+    },
+    delica: {
+      capacity: "6-მდე ზრდასრული",
+      pickup: "ბათუმში სახლთან მოგაკითხავთ.",
+      driver: "გამოცდილი მძღოლი ამ მარშრუტებზე რეგულარულად დადის.",
+      equipment:
+        "თუ აღჭურვილობას ჩვენთან დაჯავშნით, წინასწარ მოგიმზადებთ და მძღოლს გადავცემთ. სახლში წაღება არ დაგჭირდებათ.",
+      overnight:
+        "ორდღიანი მგზავრობისას შეგიძლიათ კურორტის გარეთ დარჩეთ და დილით საბაგიროებამდე ტრანსფერზე შეგვითანხმდეთ.",
+    },
+    jeep: {
       photo: "Jeep Wrangler თხილამურებით სასტუმრო ForestVilla-სთან, გოდერძიზე",
       capacity: "3-მდე ზრდასრული და ერთი ბავშვი",
       pickup:
         "სახლთან მოგაკითხავთ ბათუმში, ქობულეთში ან მათ შორის მდებარე დასახლებებში.",
-      schedule: "თავად ირჩევთ გასვლის, დაბრუნებისა და გზად გაჩერების დროს.",
       driver:
         "საჭესთან Jeep-ის მფლობელია, გამოცდილი მძღოლი, რომელიც მთელი მგზავრობის განმავლობაში თქვენთან კავშირზეა.",
-      privacy: "მანქანით მხოლოდ თქვენი ჯგუფი იმგზავრებს.",
       equipment:
         "თუ აღჭურვილობას ჩვენთან დაჯავშნით, გამგზავრებამდე მოგიმზადებთ. სახლში წაღება არ დაგჭირდებათ.",
       overnight:
         "2 ან 3 დღით მგზავრობისას შეგიძლიათ კურორტის გარეთ დარჩეთ და დილაობით საბაგიროებამდე ტრანსფერზე შეგვითანხმდეთ.",
-      price: "მგზავრობის ფასი",
-      resort: "კურორტი",
-      days: { 1: "1 დღე", 2: "2 დღე", 3: "3 დღე" },
       tetnuldi:
         "სვანეთში მგზავრობის ფასში შედის ტრანსფერი სათხილამურო კურორტ თეთნულდამდე.",
     },

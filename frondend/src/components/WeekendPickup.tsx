@@ -2,14 +2,26 @@ import { Sunrise } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 
 const pickupText = {
-  RU: { label: "Утренняя выдача снаряжения", days: "Сб и вс" },
-  EN: { label: "Early equipment pickup", days: "Sat and Sun" },
-  GE: { label: "აღჭურვილობის დილით გატანა", days: "შაბათი და კვირა" },
+  RU: {
+    label: "Утренняя выдача снаряжения",
+    days: "Сб и вс",
+    note: "По предварительному согласованию",
+  },
+  EN: {
+    label: "Early equipment pickup",
+    days: "Sat and Sun",
+    note: "By prior arrangement",
+  },
+  GE: {
+    label: "აღჭურვილობის დილით გატანა",
+    days: "შაბათი და კვირა",
+    note: "წინასწარი შეთანხმებით",
+  },
 };
 
 export function WeekendPickup() {
   const { lang } = useLanguage();
-  const { label, days } = pickupText[lang];
+  const { label, days, note } = pickupText[lang];
   return (
     <div
       data-no-translate
@@ -25,6 +37,7 @@ export function WeekendPickup() {
             <time dateTime="06:50">06:50</time>–<time dateTime="08:00">08:00</time>
           </span>
         </strong>
+        <span className="basis-full text-sm text-foreground/70">{note}</span>
       </p>
     </div>
   );

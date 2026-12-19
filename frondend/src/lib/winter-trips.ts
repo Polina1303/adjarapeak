@@ -44,15 +44,30 @@ export const trips = {
 
 export type TripId = keyof typeof trips;
 
-export const privateTransfer = {
-  contact: denisContact,
-  fares: [
-    { resort: "goderdzi", prices: { 1: 550, 2: 800, 3: null } },
-    { resort: "bakuriani", prices: { 1: null, 2: 1050, 3: 1250 } },
-    { resort: "svaneti", prices: { 1: null, 2: 1750, 3: 1900 } },
-    { resort: "gudauri", prices: { 1: null, 2: 1750, 3: 1900 } },
-  ],
+export const privateTransfers = {
+  jeep: {
+    name: "Jeep Wrangler",
+    contact: denisContact,
+    fares: [
+      { resort: "goderdzi", prices: { 1: 550, 2: 800, 3: null } },
+      { resort: "bakuriani", prices: { 1: null, 2: 1050, 3: 1250 } },
+      { resort: "svaneti", prices: { 1: null, 2: 1750, 3: 1900 } },
+      { resort: "gudauri", prices: { 1: null, 2: 1750, 3: 1900 } },
+    ],
+  },
+  delica: {
+    name: "Mitsubishi Delica",
+    contact: denisContact,
+    fares: [
+      { resort: "goderdzi", prices: { 1: 600, 2: 850, 3: null } },
+      { resort: "bakuriani", prices: { 1: null, 2: 1100, 3: 1400 } },
+      { resort: "svaneti", prices: { 1: null, 2: 1100, 3: 1400 } },
+      { resort: "gudauri", prices: { 1: null, 2: 1300, 3: 1600 } },
+    ],
+  },
 } as const;
+
+export type VehicleId = keyof typeof privateTransfers;
 
 export const snowboardLessons = {
   contact: stasContact,

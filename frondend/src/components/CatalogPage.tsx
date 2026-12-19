@@ -12,6 +12,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CatalogSidebar } from "@/components/CatalogSidebar";
 import { CatalogToolbar, type SortKey } from "@/components/CatalogToolbar";
+import { ComparisonBar, ComparisonFilter } from "@/components/CatalogComparison";
+import { useComparison } from "@/hooks/use-comparison";
 import { TentRentalFilters } from "@/components/TentRentalFilters";
 import { WeekendPickup } from "@/components/WeekendPickup";
 import {
@@ -153,6 +155,8 @@ export function CatalogPage(props: ShopProps | RentalProps) {
   const offerText = KIDS_ROLLER_OFFER_TEXT[lang];
   const routeSearch = useSearch({ strict: false });
   const isShop = props.kind === "shop";
+  const comparison = useComparison(props);
+  const selectedIds = comparison.onlySelected ? comparison.ids : null;
   const isSnowboardCategory = isShop && props.group.slug === "alpinesking" &&
     props.activeCategory?.slug === "snowboardsky";
   const isRollerCategory = props.kind === "shop" &&
@@ -273,6 +277,7 @@ export function CatalogPage(props: ShopProps | RentalProps) {
     if (!isShop) return [] as ShopProduct[];
     let arr = (isWholeCatalogSearchActive ? globalSearchProducts : props.products).slice();
     if (kidsOfferActive) arr = arr.filter(isKidsRollerOfferProduct);
+    if (selectedIds) arr = arr.filter((p) => selectedIds.includes(p.id));
     if (onlyAvailable) arr = arr.filter((p) => p.in_stock);
     if (sort === "price-asc")
       arr.sort((a, b) => getDisplayPrice(a.price, a.sale_price) - getDisplayPrice(b.price, b.sale_price));
@@ -284,11 +289,12 @@ export function CatalogPage(props: ShopProps | RentalProps) {
       // Keep the configured order within each availability group.
       arr.sort((a, b) => Number(b.in_stock && b.price > 0) - Number(a.in_stock && a.price > 0));
     return arr;
-  }, [isSnowboardCategory, globalSearchProducts, isShop, isWholeCatalogSearchActive, kidsOfferActive, onlyAvailable, props, sort]);
+  }, [isSnowboardCategory, globalSearchProducts, isShop, isWholeCatalogSearchActive, kidsOfferActive, onlyAvailable, props, selectedIds, sort]);
 
   const filteredItems = useMemo(() => {
     if (isShop) return [] as RentalItem[];
     let arr = (isWholeCatalogSearchActive ? globalSearchItems : (props as RentalProps).items).slice();
+    if (selectedIds) arr = arr.filter((item) => selectedIds.includes(item.id));
     if (onlyAvailable) arr = arr.filter((p) => p.available);
     if (showsTentFilters && tentLayer) {
       arr = arr.filter((item) => getTentLayer(item) === tentLayer);
@@ -316,6 +322,7 @@ export function CatalogPage(props: ShopProps | RentalProps) {
     isShop,
     isWholeCatalogSearchActive,
     props,
+    selectedIds,
     sort,
     onlyAvailable,
     showsTentFilters,
@@ -380,6 +387,7 @@ export function CatalogPage(props: ShopProps | RentalProps) {
   }, [
     search,
     sort,
+    comparison.onlySelected,
     onlyAvailable,
     tentLayer,
     tentCapacity,
@@ -746,7 +754,9 @@ export function CatalogPage(props: ShopProps | RentalProps) {
                 availabilityLabel={isShop ? catalogUi.inStock : catalogUi.available}
                 count={count}
                 loading={globalSearchLoading && isWholeCatalogSearchActive}
-              />
+              >
+                <ComparisonFilter comparison={comparison} />
+              </CatalogToolbar>
 
               {showsTentFilters && (
                 <TentRentalFilters
@@ -761,13 +771,19 @@ export function CatalogPage(props: ShopProps | RentalProps) {
                 globalSearchLoading && isWholeCatalogSearchActive ? (
                   <SearchLoadingState text={catalogUi.searchingProducts} />
                 ) : (
-                  <ProductGrid products={visibleProducts} categoryLabel={activeCategoryTitle??groupTitle} analyticsCategory={props.group.slug} />
+                  <ProductGrid
+                    products={visibleProducts}
+                    categoryLabel={activeCategoryTitle ?? groupTitle}
+                    analyticsCategory={props.group.slug}
+                    comparison={comparison.enabled ? comparison : undefined}
+                  />
                 )
               ) : globalSearchLoading && isWholeCatalogSearchActive ? (
                 <SearchLoadingState text={catalogUi.searchingProducts} />
               ) : (
-                <RentalGrid items={visibleItems} />
+                <RentalGrid items={visibleItems} comparison={comparison.enabled ? comparison : undefined} />
               )}
+              <ComparisonBar comparison={comparison} />
               {hasMore && (
                 <div className="mt-8 flex flex-col items-center gap-3">
                   <button

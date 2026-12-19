@@ -1,6 +1,7 @@
 import { LocalizedSeo } from "@/components/LocalizedSeo";
 import { productMetadata, socialMetadata } from "@/lib/seo-content";
 import { ProductAvailability } from "@/components/ProductAvailability";
+import { ItemComparison } from "@/components/CatalogComparison";
 import { DeliveryTermsDisclosure } from "@/components/DeliveryTermsDisclosure";
 import { SALES_TEXT } from "@/lib/sales-text";
 import { formatPrice } from "@/lib/price";
@@ -619,6 +620,7 @@ function ProductView({
                 </p>
               )}
               <ProductAvailability available={product.in_stock} />
+              {group && category && <ItemComparison item={product} category={category} group={group} />}
               <div className="hidden lg:block">
                 <div className="flex items-baseline gap-3 mb-4 flex-wrap">
                   <span className="font-display font-bold text-ember text-4xl">
@@ -915,6 +917,7 @@ function RentalView({
                 </p>
               )}
 
+              {group && category && <ItemComparison item={item} category={category} group={group} />}
               <div className="hidden lg:flex flex-col">
                 <div className="flex items-baseline gap-3 mb-6 flex-wrap">
                   <span className="font-display font-bold text-ember text-4xl">

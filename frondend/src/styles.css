@@ -198,8 +198,15 @@ html { scroll-behavior: smooth; }
     }
   }
 
-  @media (width < 40rem) {
-    .snowfall > span:nth-child(n + 11) {
+  /* Keep the same lightweight snowfall when a phone rotates. */
+  @media (width < 40rem), (width < 64rem) and (height < 32rem) {
+    .snowfall > span {
+      box-shadow: none;
+      will-change: transform;
+      animation-name: snow-fall-mobile;
+    }
+
+    .snowfall > span:nth-child(n + 9) {
       display: none;
     }
   }
@@ -519,6 +526,25 @@ html::-webkit-scrollbar-thumb:hover {
   }
   to {
     translate: 12px 0;
+  }
+}
+
+/* A single transform handles both fall and drift on phones. */
+@keyframes snow-fall-mobile {
+  from {
+    transform: translate3d(-8px, 0, 0);
+  }
+  25% {
+    transform: translate3d(8px, calc(25vh + 3px), 0);
+  }
+  50% {
+    transform: translate3d(-8px, calc(50vh + 6px), 0);
+  }
+  75% {
+    transform: translate3d(8px, calc(75vh + 9px), 0);
+  }
+  to {
+    transform: translate3d(-8px, calc(100vh + 12px), 0);
   }
 }
 

@@ -24,6 +24,7 @@ type Props = {
   availabilityLabel?: string;
   count: number;
   loading?: boolean;
+  children?: React.ReactNode;
 };
 
 export function CatalogToolbar({
@@ -37,6 +38,7 @@ export function CatalogToolbar({
   availabilityLabel,
   count,
   loading = false,
+  children,
 }: Props) {
   const { lang } = useLanguage();
   const text = CATALOG_UI_TEXT[lang];
@@ -144,7 +146,7 @@ export function CatalogToolbar({
         >
           {actualAvailabilityLabel}
         </button>
-
+        {children}
       </div>
     </div>
   );
