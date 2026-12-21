@@ -1,3 +1,4 @@
+import { catalogPhotos, photoFields } from "./catalog-photos";
 import { homeCardProduct, selectHomeProducts } from "./home-selection";
 import { formatPrice } from "@/lib/price";
 import { createServerFn } from "@tanstack/react-start";
@@ -131,6 +132,7 @@ export type ShopProduct = {
   price: number;
   sale_price: number | null;
   image: string | null;
+  gallery: string[];
   category_id: string;
   subcategory_id: string | null;
   features: string[];
@@ -146,7 +148,8 @@ export type ShopProduct = {
   sort_order?: number | null;
 };
 
-type ShopProductRow = Omit<ShopProduct, "sizes" | "colors" | "featured_tags" | "features"> & {
+type ShopProductRow = Omit<ShopProduct, "sizes" | "colors" | "featured_tags" | "features" | "gallery"> & {
+  gallery?: unknown;
   sizes?: unknown;
   colors?: unknown;
   featured_tags?: unknown;
@@ -163,7 +166,8 @@ export type RentalItem = Omit<ShopProduct, "in_stock" | "price" | "sale_price" |
   colors?: ShopProduct["colors"];
 };
 
-type RentalItemRow = Omit<RentalItem, "colors" | "features"> & {
+type RentalItemRow = Omit<RentalItem, "colors" | "features" | "gallery"> & {
+  gallery?: unknown;
   colors?: unknown;
   features?: unknown;
 };
@@ -178,6 +182,7 @@ type ShopProductSummaryRow = Pick<
   | "sizes"
   | "colors"
   | "image"
+  | "gallery"
   | "category_id"
   | "subcategory_id"
   | "in_stock"
@@ -194,6 +199,7 @@ type RentalItemSummaryRow = Pick<
   | "price_per_day"
   | "sale_price_per_day"
   | "image"
+  | "gallery"
   | "category_id"
   | "subcategory_id"
   | "available"
@@ -242,6 +248,7 @@ function normalizeShopProductSizes(value: unknown): ShopProduct["sizes"] {
 function normalizeShopProduct(product: ShopProductRow): ShopProduct {
   return {
     ...product,
+    ...photoFields(catalogPhotos(product.image, product.gallery)),
     sort_order: readProductOrder(product.features),
     features: productFeatureStrings(product.features),
     colors: normalizeShopProductColors(product.colors),
@@ -250,17 +257,30 @@ function normalizeShopProduct(product: ShopProductRow): ShopProduct {
   };
 }
 
+function normalizeShopCard(row: ShopProductSummaryRow): ShopProduct {
+  return {
+    ...row,
+    ...photoFields(catalogPhotos(row.image, row.gallery)),
+    description: null,
+    legacy_id: null,
+    features: [],
+    sort_order: readProductOrder(row.features),
+    colors: normalizeShopProductColors(row.colors),
+    sizes: normalizeShopProductSizes(row.sizes),
+  };
+}
+
 function normalizeShopProducts(rows: unknown[] | null | undefined): ShopProduct[] {
   return ((rows ?? []) as ShopProductRow[]).map(normalizeShopProduct);
 }
 
 function normalizeRentalItem(item: RentalItemRow): RentalItem {
-  const image = RENTAL_ITEM_IMAGE_OVERRIDES[item.slug] ?? item.image?.trim() ?? null;
+  const image = item.image?.trim() || RENTAL_ITEM_IMAGE_OVERRIDES[item.slug];
   return {
     ...item,
     sort_order: readProductOrder(item.features) ?? item.sort_order ?? null,
     features: productFeatureStrings(item.features),
-    image: image || null,
+    ...photoFields(catalogPhotos(image, item.gallery)),
     colors: normalizeShopProductColors(item.colors),
   };
 }
@@ -541,15 +561,7 @@ async function getBoardProducts() {
   return sortProductsByCatalogOrder(
     (rows ?? []) as ShopProductSummaryRow[],
     [sourceCategory],
-  ).map((row) => ({
-    ...row,
-    description: null,
-    legacy_id: null,
-    features: [],
-    sort_order: readProductOrder(row.features),
-    colors: normalizeShopProductColors(row.colors),
-    sizes: normalizeShopProductSizes(row.sizes),
-  })) as ShopProduct[];
+  ).map(normalizeShopCard);
 }
 
 async function getBoardsView(
@@ -1846,15 +1858,7 @@ export const getShopGroupView = createServerFn({ method: "GET" })
       (rows ?? []) as unknown as ShopProductSummaryRow[],
       catList,
       (subs ?? []) as ShopSubcategory[],
-    ).map((r) => ({
-      ...r,
-      description: null,
-      legacy_id: null,
-      features: [],
-      sort_order: readProductOrder(r.features),
-      colors: normalizeShopProductColors((r as { colors?: unknown }).colors),
-      sizes: normalizeShopProductSizes((r as { sizes?: unknown }).sizes),
-    })) as ShopProduct[];
+    ).map(normalizeShopCard);
     products = filterShopProductsForGroup(products, group.slug, catList);
 
     // Attach a representative product image to each category (for tile picker)
@@ -2035,15 +2039,7 @@ export const getSaleProducts = createServerFn({ method: "GET" }).handler(async (
   if (categoryResult.error) throw new Error(categoryResult.error.message);
   if (subcategoryResult.error) throw new Error(subcategoryResult.error.message);
 
-  const all = ((rows ?? []) as ShopProductSummaryRow[]).map((r) => ({
-    ...r,
-    description: null,
-    legacy_id: null,
-    features: [],
-    sort_order: readProductOrder(r.features),
-    colors: normalizeShopProductColors(r.colors),
-    sizes: normalizeShopProductSizes(r.sizes),
-  })) as ShopProduct[];
+  const all = ((rows ?? []) as ShopProductSummaryRow[]).map(normalizeShopCard);
 
   const products = all.filter((product) =>
     hasManualDiscount(product.price, product.sale_price),

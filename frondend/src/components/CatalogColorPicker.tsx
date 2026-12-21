@@ -1,18 +1,19 @@
 type Color = { color: string; image: string | null };
 
-export function rentalColorLabel(color: string) {
+export function catalogColorLabel(color: string) {
   const labels: Record<string, string> = {
     "#f3c2cb": "Розовый",
     "#9ecfe2": "Голубой",
     "#f5f5f5": "Белый",
     "#ffffff": "Белый",
+    "#b91c1c": "Красный",
     "#111111": "Чёрный",
     "#000000": "Чёрный",
   };
   return labels[color.toLowerCase()] ?? color;
 }
 
-export function RentalColorPicker({ colors, selected, onChange }: {
+export function CatalogColorPicker({ colors, selected, onChange }: {
   colors: Color[];
   selected: string | null;
   onChange: (color: string) => void;
@@ -22,12 +23,12 @@ export function RentalColorPicker({ colors, selected, onChange }: {
     <div className="mb-4">
       <div className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground mb-2">Цвет</div>
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Цвет">
-        {colors.map((entry) => (
+        {colors.map((entry, index) => (
           <button
-            key={entry.color}
+            key={`${entry.color}-${index}`}
             type="button"
-            title={rentalColorLabel(entry.color)}
-            aria-label={rentalColorLabel(entry.color)}
+            title={catalogColorLabel(entry.color)}
+            aria-label={catalogColorLabel(entry.color)}
             aria-pressed={selected === entry.color}
             onClick={() => onChange(entry.color)}
             className={`w-8 h-8 rounded-md border shadow-sm transition-all ${selected === entry.color

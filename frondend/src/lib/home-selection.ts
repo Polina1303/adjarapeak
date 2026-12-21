@@ -68,6 +68,7 @@ export function homeCardProduct(p: ShopProduct): ShopProduct {
     price: p.price,
     sale_price: p.sale_price,
     image: p.image,
+    gallery: p.gallery,
     category_id: p.category_id,
     subcategory_id: p.subcategory_id,
     sizes: p.sizes,

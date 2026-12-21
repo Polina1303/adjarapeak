@@ -230,6 +230,7 @@ export type Database = {
           featured_tags: Json
           featured_until: string | null
           features: Json
+          gallery: Json
           hidden: boolean
           id: string
           image: string | null
@@ -253,6 +254,7 @@ export type Database = {
           featured_tags?: Json
           featured_until?: string | null
           features?: Json
+          gallery?: Json
           hidden?: boolean
           id?: string
           image?: string | null
@@ -276,6 +278,7 @@ export type Database = {
           featured_tags?: Json
           featured_until?: string | null
           features?: Json
+          gallery?: Json
           hidden?: boolean
           id?: string
           image?: string | null
@@ -510,6 +513,7 @@ export type Database = {
           created_at: string
           description: string | null
           features: Json
+          gallery: Json
           hidden: boolean
           id: string
           image: string | null
@@ -528,6 +532,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           features?: Json
+          gallery?: Json
           hidden?: boolean
           id?: string
           image?: string | null
@@ -546,6 +551,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           features?: Json
+          gallery?: Json
           hidden?: boolean
           id?: string
           image?: string | null

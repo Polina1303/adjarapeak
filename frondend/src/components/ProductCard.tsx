@@ -1,14 +1,13 @@
 import { productCategoryLabel } from "@/lib/product-category";
 import { formatPrice } from "@/lib/price";
 import { Link } from "@tanstack/react-router";
-import { catalogImageProps } from "@/lib/catalog-image";
+import { CatalogCardPhotos } from "./CatalogCardPhotos";
 import type { ShopProduct } from "@/lib/catalog.functions";
 import { addToCart, useIsInCart, openCart } from "@/lib/cart";
 import { getDiscountPercent, getDisplayPrice, getSalePrice } from "@/lib/discount";
 import { useLanguage } from "@/lib/i18n";
 import { getSiteText } from "@/lib/site-translations";
 import { toast } from "sonner";
-import { LoadingImage } from "@/components/LoadingIndicator";
 import { Gift } from "lucide-react";
 import { isKidsRollerOfferProduct } from "@/lib/kids-roller-offer";
 import { KIDS_ROLLER_OFFER_TEXT } from "@/components/KidsRollerOffer";
@@ -52,21 +51,12 @@ export function ProductCard({ product: p, bordered = false, categoryLabel, analy
         bordered ? "border border-border hover:border-transparent" : ""
       }`}
     >
+      <CatalogCardPhotos
+        item={p}
+        alt={[p.title,categoryLabel??productCategoryLabel(p.category_id,lang)].filter(Boolean).join(" — ")}
+        badge={!p.in_stock ? text.outOfStock : undefined}
+      />
       <Link to="/app/$slug" params={{ slug: p.slug }} className="flex-1">
-        <div className="catalog-media">
-          <LoadingImage
-            {...catalogImageProps(p.image)}
-            alt={[p.title,categoryLabel??productCategoryLabel(p.category_id,lang)].filter(Boolean).join(" — ")}
-            loading="lazy"
-            decoding="async"
-            className="catalog-media__image transition-transform duration-500 group-hover:scale-105"
-          />
-          {!p.in_stock && (
-            <span className="absolute top-2 right-2 bg-foreground text-background text-[10px] uppercase tracking-wider font-body font-bold px-2 py-0.5 rounded-full">
-              {text.outOfStock}
-            </span>
-          )}
-        </div>
         <div className="px-4 pt-4 pb-4 flex flex-col gap-2">
           {discountPct !== null && (
             <span className="self-start bg-ember text-primary-foreground text-[11px] font-body font-bold px-2 py-0.5 rounded">

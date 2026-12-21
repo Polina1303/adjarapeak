@@ -18,7 +18,7 @@ export async function catalogImageSources(root) {
     } catch { /* Local filenames use the local image pipeline. */ }
   };
   await Promise.all([
-    ["shop_products", "image,colors"], ["rental_items", "image"],
+    ["shop_products", "image,colors,gallery"], ["rental_items", "image,gallery"],
     ["shop_groups", "image"], ["rental_groups", "image"],
     ["shop_categories", "image"], ["rental_categories", "image"],
   ].map(async ([table, columns]) => {
@@ -34,6 +34,7 @@ export async function catalogImageSources(root) {
         const rows = await response.json();
         for (const row of rows) {
           add(row.image);
+          if (Array.isArray(row.gallery)) row.gallery.forEach(add);
           if (Array.isArray(row.colors)) for (const color of row.colors) add(color?.image);
         }
         if (rows.length < 1000) break;

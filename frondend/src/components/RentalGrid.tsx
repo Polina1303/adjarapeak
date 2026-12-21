@@ -1,6 +1,6 @@
 import { formatPrice } from "@/lib/price";
 import { Link } from "@tanstack/react-router";
-import { catalogImageProps } from "@/lib/catalog-image";
+import { CatalogCardPhotos } from "./CatalogCardPhotos";
 import type { RentalItem } from "@/lib/catalog.functions";
 import { CATALOG_UI_TEXT } from "@/lib/catalog-ui-text";
 import { addToCart, useIsInCart } from "@/lib/cart";
@@ -8,7 +8,6 @@ import { getDiscountPercent, getDisplayPrice, getSalePrice } from "@/lib/discoun
 import { useLanguage } from "@/lib/i18n";
 import { getSiteText } from "@/lib/site-translations";
 import { toast } from "sonner";
-import { LoadingImage } from "@/components/LoadingIndicator";
 import { RentalRequirements } from "@/components/RentalRequirements";
 import { CompareButton } from "./CatalogComparison";
 import type { Comparison } from "@/hooks/use-comparison";
@@ -77,21 +76,12 @@ function RentalCard({
     <div
       className="group relative bg-card rounded-xl overflow-hidden flex flex-col transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
     >
+      <CatalogCardPhotos
+        item={item}
+        alt={item.title}
+        badge={!item.available ? text.occupied : undefined}
+      />
       <Link to="/app/$slug" params={{ slug: item.slug }} className="flex-1">
-        <div className="catalog-media">
-          <LoadingImage
-            {...catalogImageProps(item.image)}
-            alt={item.title}
-            loading="lazy"
-            decoding="async"
-            className="catalog-media__image transition-transform duration-500 group-hover:scale-105"
-          />
-          {!item.available && (
-            <span className="absolute top-3 right-3 bg-foreground text-background text-[10px] uppercase tracking-wider font-body font-bold px-2.5 py-1 rounded-full">
-              {text.occupied}
-            </span>
-          )}
-        </div>
         <div className="px-5 pt-4 pb-5 flex flex-col gap-2">
           {discountPct !== null && (
             <span className="self-start bg-ember text-primary-foreground text-[11px] font-body font-bold px-2 py-0.5 rounded">

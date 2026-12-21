@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronsUpDown, Images, Loader2, Sparkles, Upload, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,6 +28,8 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Textarea } from "@/components/ui/textarea";
+import { GalleryField } from "./GalleryField";
+import { photoFields } from "@/lib/catalog-photos";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -316,6 +317,8 @@ export function QuickProductForm({ open, onOpenChange, onSaved }: Props) {
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [colors, setColors] = useState<ColorDraft[]>([]);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const parsed = useMemo(() => parseDraft(raw), [raw]);
@@ -350,6 +353,9 @@ export function QuickProductForm({ open, onOpenChange, onSaved }: Props) {
   useEffect(() => {
     setSlug(slugify(parsed.title));
     setDescription(parsed.description);
+  }, [parsed.title, parsed.description]);
+
+  useEffect(() => {
     setColors((prev) =>
       parsed.colors.map((name, index) => ({
         name,
@@ -357,7 +363,7 @@ export function QuickProductForm({ open, onOpenChange, onSaved }: Props) {
         file: prev[index]?.file ?? null,
       })),
     );
-  }, [parsed.title, parsed.description, parsed.colors.join("|")]);
+  }, [parsed.colors]);
 
   useEffect(() => {
     const nextCategory = findCategoryId(categories, parsed.categoryHint);
@@ -416,10 +422,7 @@ export function QuickProductForm({ open, onOpenChange, onSaved }: Props) {
         uploadedColors.push({ color: color.hex, image });
       }
 
-      const image =
-        uploadedColors.find((color) => color.image)?.image ??
-        uploadedColors[0]?.image ??
-        null;
+      const { image, gallery } = photoFields(photos);
 
       const { error } = await supabase.from("shop_products").insert({
         title: parsed.title.trim(),
@@ -428,7 +431,8 @@ export function QuickProductForm({ open, onOpenChange, onSaved }: Props) {
         description: description.trim() || null,
         category_id: categoryId,
         subcategory_id: subcategoryId === "none" ? null : subcategoryId,
-        image,
+        image: image ?? uploadedColors.find((color) => color.image)?.image ?? null,
+        gallery,
         colors: uploadedColors,
         features: [],
         sizes: [],
@@ -438,6 +442,7 @@ export function QuickProductForm({ open, onOpenChange, onSaved }: Props) {
 
       if (error) throw error;
 
+      setPhotos([]);
       toast.success("Товар добавлен");
       onSaved();
       onOpenChange(false);
@@ -449,17 +454,17 @@ export function QuickProductForm({ open, onOpenChange, onSaved }: Props) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(v) => !saving && !uploading && onOpenChange(v)}>
       <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Быстро добавить товар</DialogTitle>
           <DialogDescription>
-            Вставьте текст из заявки, выберите категорию и загрузите фото в порядке цветов.
+            Вставьте текст из заявки, выберите категорию и загрузите фотографии товара.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
-          <div className="space-y-3">
+        <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+          <div className="min-w-0 space-y-3">
             <div className="space-y-1.5">
               <p className="text-sm font-medium">Текст заявки</p>
               <Textarea
@@ -516,7 +521,7 @@ export function QuickProductForm({ open, onOpenChange, onSaved }: Props) {
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="min-w-0 space-y-3">
             <div className="rounded-md border bg-muted/30 p-3">
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <span className="text-muted-foreground">Название</span>
@@ -530,28 +535,33 @@ export function QuickProductForm({ open, onOpenChange, onSaved }: Props) {
               </div>
             </div>
 
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full"
-              >
-                <Images className="mr-2 h-4 w-4" />
-                Фото по порядку цветов
-              </Button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                className="hidden"
-                onChange={(event) => {
-                  assignFiles(event.target.files);
-                  event.target.value = "";
-                }}
-              />
-            </div>
+            <p className="text-sm font-medium">Фотографии товара</p>
+            <GalleryField catalog value={photos} onChange={setPhotos} onUploading={setUploading} />
+
+            {colors.length > 0 && (
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full"
+                >
+                  <Images className="mr-2 h-4 w-4" />
+                  Фото по порядку цветов
+                </Button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={(event) => {
+                    assignFiles(event.target.files);
+                    event.target.value = "";
+                  }}
+                />
+              </div>
+            )}
 
             <div className="space-y-2">
               {colors.length === 0 ? (
@@ -617,10 +627,10 @@ export function QuickProductForm({ open, onOpenChange, onSaved }: Props) {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button type="button" variant="outline" disabled={saving || uploading} onClick={() => onOpenChange(false)}>
             Отмена
           </Button>
-          <Button type="button" onClick={save} disabled={saving}>
+          <Button type="button" onClick={save} disabled={saving || uploading}>
             {saving ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (

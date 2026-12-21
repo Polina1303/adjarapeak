@@ -58,6 +58,7 @@ const Carousel = React.forwardRef<
   ) => {
     const [carouselRef, api] = useEmblaCarousel(
       {
+        watchDrag: (_, event) => !(event.target instanceof Element && event.target.closest("[data-photo-gallery]")),
         ...opts,
         axis: orientation === "horizontal" ? "x" : "y",
       },
@@ -85,6 +86,7 @@ const Carousel = React.forwardRef<
 
     const handleKeyDown = React.useCallback(
       (event: React.KeyboardEvent<HTMLDivElement>) => {
+        if ((event.target as Element).closest("[data-photo-gallery]")) return
         if (event.key === "ArrowLeft") {
           event.preventDefault()
           scrollPrev()

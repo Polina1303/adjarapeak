@@ -1,12 +1,14 @@
 import { Plus, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { PhotoThumbnails } from "@/components/PhotoThumbnails";
 import { ImageUploadField } from "./ImageUploadField";
 
 export type ColorImageEntry = { color: string; image: string | null };
 
 type Props = {
   value: ColorImageEntry[];
+  photos: string[];
   onChange: (v: ColorImageEntry[]) => void;
 };
 
@@ -26,7 +28,7 @@ function normalize(v: unknown): ColorImageEntry[] {
     .filter((x) => typeof x.color === "string");
 }
 
-export function ColorImageListField({ value, onChange }: Props) {
+export function ColorImageListField({ value, photos, onChange }: Props) {
   const items = normalize(value);
 
   const update = (i: number, patch: Partial<ColorImageEntry>) => {
@@ -76,6 +78,11 @@ export function ColorImageListField({ value, onChange }: Props) {
             <p className="text-xs text-muted-foreground mb-1">
               Изображение для этого цвета (необязательно)
             </p>
+            <PhotoThumbnails
+              photos={photos}
+              index={photos.indexOf(it.image ?? "")}
+              onSelect={(index) => update(i, { image: photos[index] })}
+            />
             <ImageUploadField
               value={it.image}
               onChange={(nv) => update(i, { image: nv })}

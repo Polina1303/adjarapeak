@@ -31,6 +31,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { ImageUploadField } from "./ImageUploadField";
+import { catalogPhotos, photoFields } from "@/lib/catalog-photos";
 import { GalleryField } from "./GalleryField";
 import { StringListField } from "./StringListField";
 import { ReasonsField } from "./ReasonsField";
@@ -338,11 +339,12 @@ function FkCombobox({
 }
 
 export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
-  const hasManualItemOrder = config.table === "shop_products" || config.table === "rental_items";
+  const isCatalogItem = config.table === "shop_products" || config.table === "rental_items";
   const [form, setForm] = useState<Record<string, any>>({});
   const [fkOptions, setFkOptions] = useState<Record<string, FkOption[]>>({});
   const [missingDbFields, setMissingDbFields] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const activeFields = useMemo(
     () => config.fields.filter((f) => !missingDbFields.includes(f.key)),
     [config.fields, missingDbFields],
@@ -358,12 +360,16 @@ export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
           initial[f.key] = Array.isArray(record[f.key]) ? record[f.key] : [];
         }
         if (f.type === "json") {
-          const value = hasManualItemOrder && f.key === "features"
+          const value = isCatalogItem && f.key === "features"
             ? stripProductOrderMetadata(record.features)
             : record[f.key];
           initial[f.key] = JSON.stringify(value ?? [], null, 2);
         }
-        if (hasManualItemOrder && f.key === "sort_order") {
+        // Older catalog rows use zero to represent the absence of a discount.
+        if (isCatalogItem && isOptionalManualSaleField(f.key) && record[f.key] === 0) {
+          initial[f.key] = "";
+        }
+        if (isCatalogItem && f.key === "sort_order") {
           initial[f.key] = readProductOrder(record.features) ?? "";
         }
       } else {
@@ -382,11 +388,11 @@ export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
       }
     }
     setForm(initial);
-  }, [open, record, config]);
+  }, [open, record, config, isCatalogItem]);
 
   useEffect(() => {
     if (!open) return;
-    const cachedMissingFields = missingSchemaFieldsCache.get(config.table);
+    const cachedMissingFields = missingSchemaFieldsCache.get(config.key);
     if (cachedMissingFields) {
       setMissingDbFields(cachedMissingFields);
       return;
@@ -409,7 +415,7 @@ export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
       }
 
       const missingFields = [...missing];
-      missingSchemaFieldsCache.set(config.table, missingFields);
+      missingSchemaFieldsCache.set(config.key, missingFields);
       if (!cancelled) setMissingDbFields(missingFields);
     };
 
@@ -531,7 +537,7 @@ export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
           setSaving(false);
           return;
         }
-        if (isOptionalManualSaleField(f.key) && v === null && record?.[f.key] == null) {
+        if (isOptionalManualSaleField(f.key) && v === null && (record?.[f.key] == null || record[f.key] === 0)) {
           continue;
         }
         if (isInactiveFeaturedField(config, f.key, v) && record?.[f.key] == null) {
@@ -547,14 +553,14 @@ export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
         return;
       }
 
-      if (hasManualItemOrder) {
+      if (isCatalogItem) {
         payload.features = withProductOrder(payload.features, payload.sort_order ?? null);
         delete payload.sort_order;
       }
 
       let error;
       // Resolve sort_order conflicts: shift existing rows with >= new value by +1
-      if (config.hasSortOrder && !hasManualItemOrder && payload.sort_order !== null && payload.sort_order !== undefined) {
+      if (config.hasSortOrder && !isCatalogItem && payload.sort_order !== null && payload.sort_order !== undefined) {
         const newOrder = Number(payload.sort_order);
         const prevOrder = record?.sort_order ?? null;
         if (prevOrder !== newOrder) {
@@ -587,14 +593,23 @@ export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
 
       if (record?.id) {
         let query = (supabase as any).from(config.table).update(payload).eq("id", record.id);
-        if (hasManualItemOrder) {
+        if (isCatalogItem) {
           query = record.features == null
             ? query.is("features", null)
             : query.eq("features", JSON.stringify(record.features));
+          // A stale admin tab must not overwrite a newly edited gallery.
+          if ("gallery" in payload && "gallery" in record) {
+            query = record.gallery == null
+              ? query.is("gallery", null)
+              : query.eq("gallery", JSON.stringify(record.gallery));
+            query = record.image == null
+              ? query.is("image", null)
+              : query.eq("image", record.image);
+          }
           const result = await query.select("id").maybeSingle();
           error = result.error;
           if (!error && !result.data) {
-            throw new Error("Позиция изменилась в другой вкладке. Откройте его заново и повторите изменения.");
+            throw new Error("Позиция изменилась в другой вкладке. Откройте её заново и повторите изменения.");
           }
         } else {
           ({ error } = await query);
@@ -631,8 +646,8 @@ export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
           <Input
             type={isMoneyField(f.key) ? "text" : "number"}
             inputMode={isMoneyField(f.key) ? "decimal" : undefined}
-            step={hasManualItemOrder && f.key === "sort_order" ? 1 : isMoneyField(f.key) ? undefined : "any"}
-            min={hasManualItemOrder && f.key === "sort_order" ? 1 : undefined}
+            step={isCatalogItem && f.key === "sort_order" ? 1 : isMoneyField(f.key) ? undefined : "any"}
+            min={isCatalogItem && f.key === "sort_order" ? 1 : undefined}
             aria-label={f.label}
             value={v ?? ""}
             onChange={(e) => setVal(f.key, e.target.value)}
@@ -664,7 +679,17 @@ export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
       case "time":
         return <Input type="time" value={v ?? ""} onChange={(e) => setVal(f.key, e.target.value)} />;
       case "gallery":
-        return <GalleryField value={Array.isArray(v) ? v : []} onChange={(nv) => setVal(f.key, nv)} />;
+        return (
+          <GalleryField
+            catalog={isCatalogItem}
+            value={isCatalogItem ? catalogPhotos(form.image, v) : Array.isArray(v) ? v : []}
+            onUploading={setUploading}
+            onChange={(photos) => {
+              if (isCatalogItem) setForm((current) => ({ ...current, ...photoFields(photos) }));
+              else setVal(f.key, photos);
+            }}
+          />
+        );
       case "string_list":
         return <StringListField value={Array.isArray(v) ? v : []} onChange={(nv) => setVal(f.key, nv)} />;
       case "reasons":
@@ -672,7 +697,7 @@ export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
       case "packing_list":
         return <PackingListField value={Array.isArray(v) ? v : []} onChange={(nv) => setVal(f.key, nv)} />;
       case "color_image_list":
-        return <ColorImageListField value={Array.isArray(v) ? v : []} onChange={(nv) => setVal(f.key, nv)} />;
+        return <ColorImageListField photos={catalogPhotos(form.image, form.gallery)} value={Array.isArray(v) ? v : []} onChange={(nv) => setVal(f.key, nv)} />;
       case "select":
         return (
           <Select
@@ -713,18 +738,21 @@ export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={open} onOpenChange={(o) => !o && !uploading && !saving && onClose()}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{record ? "Редактирование" : "Создание"} · {config.label}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 py-2">
+        <div className="min-w-0 space-y-4 py-2">
           {missingDbFields.length > 0 && (
             <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
               В базе нет колонок: {missingDbFields.join(", ")}. Эти поля временно скрыты из формы.
             </div>
           )}
-          {activeFields.map((f) => (
+          {activeFields.filter((f) =>
+            // Catalog galleries edit both the cover and additional photos together.
+            !(isCatalogItem && f.key === "image" && !missingDbFields.includes("gallery"))
+          ).map((f) => (
             <div key={f.key} className="space-y-1.5">
               {f.type !== "boolean" && (
                 <Label>
@@ -732,7 +760,7 @@ export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
                 </Label>
               )}
               {renderField(f)}
-              {hasManualItemOrder && f.key === "sort_order" && (
+              {isCatalogItem && f.key === "sort_order" && (
                 <p className="text-sm text-muted-foreground">
                   Меньше число — выше позиция внутри категории. Оставьте пустым для обычного порядка после позиций с заданным номером.
                 </p>
@@ -746,10 +774,10 @@ export function RecordForm({ config, record, open, onClose, onSaved }: Props) {
           ))}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={saving}>
+          <Button variant="outline" onClick={onClose} disabled={saving || uploading}>
             Отмена
           </Button>
-          <Button onClick={submit} disabled={saving}>
+          <Button onClick={submit} disabled={saving || uploading}>
             {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {saving ? "Сохранение…" : "Сохранить"}
           </Button>

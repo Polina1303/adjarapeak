@@ -1,7 +1,7 @@
 import { productCategoryLabel } from "@/lib/product-category";
 import { formatPrice } from "@/lib/price";
 import { Link } from "@tanstack/react-router";
-import { catalogImageProps } from "@/lib/catalog-image";
+import { CatalogCardPhotos } from "./CatalogCardPhotos";
 import type { ShopProduct } from "@/lib/catalog.functions";
 import { addToCart, useIsInCart, openCart } from "@/lib/cart";
 import { getDiscountPercent, getDisplayPrice, getSalePrice } from "@/lib/discount";
@@ -16,7 +16,6 @@ import {
   CarouselPrevious,
   CarouselProgress,
 } from "@/components/ui/carousel";
-import { LoadingImage } from "@/components/LoadingIndicator";
 
 function CarouselCard({ product: p }: { product: ShopProduct }) {
   const salePrice = getSalePrice(p.price, p.sale_price);
@@ -45,45 +44,36 @@ function CarouselCard({ product: p }: { product: ShopProduct }) {
   };
 
   return (
-    <Link
-      to="/app/$slug"
-      params={{ slug: p.slug }}
+    <div
       className="group relative bg-card rounded-xl overflow-hidden flex flex-col transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 h-full"
     >
-      <div className="catalog-media">
-        <LoadingImage
-          {...catalogImageProps(p.image, "(min-width: 1024px) 320px, 50vw", 480)}
-          alt={[p.title,productCategoryLabel(p.category_id,lang)].filter(Boolean).join(" — ")}
-          loading="lazy"
-          decoding="async"
-          className="catalog-media__image transition-transform duration-500 group-hover:scale-105"
-        />
-        {!p.in_stock && (
-          <span className="absolute top-3 right-3 bg-foreground text-background text-[10px] uppercase tracking-wider font-body font-bold px-2.5 py-1 rounded-full">
-            {text.outOfStock}
-          </span>
-        )}
-      </div>
-      <div className="px-5 pt-4 pb-3 flex flex-col gap-2 flex-1">
-        {discountPct !== null && (
-          <span className="self-start bg-ember text-primary-foreground text-[11px] font-body font-bold px-2 py-0.5 rounded">
-            -{discountPct}%
-          </span>
-        )}
-        <div className="flex items-baseline gap-2 flex-wrap">
-          <span className="font-display font-bold text-foreground text-xl">
-            {formatPrice(displayPrice)}
-          </span>
-          {salePrice && (
-            <span className="font-body text-sm text-muted-foreground line-through">
-              {formatPrice(p.price)}
+      <CatalogCardPhotos
+        item={p}
+        alt={[p.title,productCategoryLabel(p.category_id,lang)].filter(Boolean).join(" — ")}
+        badge={!p.in_stock ? text.outOfStock : undefined}
+      />
+      <Link to="/app/$slug" params={{ slug: p.slug }} className="flex-1">
+        <div className="px-5 pt-4 pb-3 flex flex-col gap-2 flex-1">
+          {discountPct !== null && (
+            <span className="self-start bg-ember text-primary-foreground text-[11px] font-body font-bold px-2 py-0.5 rounded">
+              -{discountPct}%
             </span>
           )}
+          <div className="flex items-baseline gap-2 flex-wrap">
+            <span className="font-display font-bold text-foreground text-xl">
+              {formatPrice(displayPrice)}
+            </span>
+            {salePrice && (
+              <span className="font-body text-sm text-muted-foreground line-through">
+                {formatPrice(p.price)}
+              </span>
+            )}
+          </div>
+          <h3 className="font-body text-foreground text-sm leading-snug line-clamp-2">
+            {p.title}
+          </h3>
         </div>
-        <h3 className="font-body text-foreground text-sm leading-snug line-clamp-2">
-          {p.title}
-        </h3>
-      </div>
+      </Link>
       <div className="px-5 pb-5">
         <button
           type="button"
@@ -103,7 +93,7 @@ function CarouselCard({ product: p }: { product: ShopProduct }) {
           )}
         </button>
       </div>
-    </Link>
+    </div>
   );
 }
 

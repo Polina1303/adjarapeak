@@ -1,3 +1,6 @@
+import { PhotoFrame } from "@/components/PhotoFrame";
+import { PhotoThumbnails } from "@/components/PhotoThumbnails";
+import { catalogPhotos } from "@/lib/catalog-photos";
 import { LocalizedSeo } from "@/components/LocalizedSeo";
 import { productMetadata, socialMetadata } from "@/lib/seo-content";
 import { ProductAvailability } from "@/components/ProductAvailability";
@@ -35,9 +38,9 @@ import { addToCart, useIsInCart } from "@/lib/cart";
 import { ProductCarousel } from "@/components/ProductCarousel";
 import { RentalCarousel } from "@/components/RentalCarousel";
 import {
-  RentalColorPicker,
-  rentalColorLabel,
-} from "@/components/RentalColorPicker";
+  CatalogColorPicker,
+  catalogColorLabel,
+} from "@/components/CatalogColorPicker";
 import {
   getDiscountPercent,
   getDisplayPrice,
@@ -95,9 +98,12 @@ export const Route = createFileRoute("/app/$slug")({
     if (loaderData.kind === "product") {
       const product = loaderData.data!.product;
       const {title,description:desc}=productMetadata(product.title,product.description,loaderData.data!.category?.title??loaderData.data!.group?.title??"");
-      const img = resolveCatalogImage(product.image);
+      const imageUrls = [product.image, ...product.gallery].map((photo) => {
+        const src = resolveCatalogImage(photo, "original");
+        return src.startsWith("http") ? src : absoluteSiteUrl(src);
+      });
       const canonicalPath = `/app/${encodeURIComponent(product.slug)}`;
-      const imageUrl = img.startsWith("http") ? img : absoluteSiteUrl(img);
+      const imageUrl = imageUrls[0];
       const price =
         getSalePrice(product.price, product.sale_price) ?? product.price;
       return {
@@ -118,7 +124,7 @@ export const Route = createFileRoute("/app/$slug")({
               "@type": "Product",
               name: product.title,
               description: desc,
-              image: [imageUrl],
+              image: imageUrls,
               sku: product.slug,
               ...(/\bTERRO\b/i.test(product.title) ? { brand: { "@type": "Brand", name: "TERRO" } } : {}),
               url: absoluteSiteUrl(canonicalPath),
@@ -190,61 +196,97 @@ export const Route = createFileRoute("/app/$slug")({
 function AppPage() {
   const loaderData = Route.useLoaderData();
   if (loaderData.kind === "product")
-    return <ProductView data={loaderData.data!} />;
-  return <RentalView data={loaderData.data!} />;
+    return <ProductView key={loaderData.data!.product.id} data={loaderData.data!} />;
+  return <RentalView key={loaderData.data!.item.id} data={loaderData.data!} />;
 }
+function useItemPhotos(item: {
+  image: string | null;
+  gallery: string[];
+  colors?: { color: string; image: string | null }[];
+}) {
+  const colors = item.colors ?? [];
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [index, setIndex] = useState(0);
+  const activeColor = colors.find((entry) => entry.color === selectedColor);
+  const gallery = catalogPhotos(item.image, item.gallery);
+  // Existing color-specific photos may be separate from the ordered gallery.
+  const photos = activeColor?.image && !gallery.includes(activeColor.image)
+    ? catalogPhotos(activeColor.image, item.gallery)
+    : gallery;
+  const selectColor = (color: string) => {
+    const image = colors.find((entry) => entry.color === color)?.image;
+    setSelectedColor(color);
+    setIndex(image ? Math.max(0, gallery.indexOf(image)) : 0);
+  };
+  return {
+    picker: { colors, selected: selectedColor, onChange: selectColor },
+    viewer: { photos: photos.length ? photos : [null], index, setIndex },
+    variant: {
+      selectedColor: selectedColor ? catalogColorLabel(selectedColor) : undefined,
+      variantImage: activeColor?.image || undefined,
+    },
+  };
+}
+
 function ZoomableCatalogImage({
-  src,
-  imageName,
+  photos,
+  index,
+  setIndex,
   alt,
   badge,
 }: {
-  src: string;
-  imageName?: string | null;
+  photos: (string | null)[];
+  index: number;
+  setIndex: (index: number) => void;
   alt: string;
   badge?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const active = index < photos.length ? index : 0;
+  const photo = photos[active];
+  const { lang } = useLanguage();
+  const openLabel = { RU: "Открыть изображение", EN: "Open image", GE: "სურათის გახსნა" }[lang];
 
   return (
-    <>
-      <motion.button
-        type="button"
-        aria-label={`Открыть изображение: ${alt}`}
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        onClick={() => setOpen(true)}
-        className="catalog-media catalog-media--white group relative rounded-3xl text-left cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2"
-      >
-        <LoadingImage
-          {...(imageName
-            ? catalogImageProps(
-                imageName,
-                "(min-width: 1024px) 600px, 100vw",
-                960
-              )
-            : { src })}
-          alt={alt}
-          fetchPriority="high"
-          decoding="async"
-          className="catalog-media__image transition-transform duration-300 group-hover:scale-[1.03]"
-        />
-        {badge && (
-          <span className="absolute top-4 right-4 bg-foreground text-background text-xs uppercase tracking-[0.12em] font-body font-semibold px-3 py-1.5 rounded-full">
-            {badge}
+    <div className="min-w-0 space-y-3">
+      <PhotoFrame className="catalog-media catalog-media--white rounded-3xl" index={active} count={photos.length} onSelect={setIndex}>
+        <motion.button
+          type="button"
+          aria-label={`${openLabel}: ${alt}`}
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          onClick={() => setOpen(true)}
+          className="group relative size-full cursor-zoom-in focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ember"
+        >
+          <LoadingImage
+            {...catalogImageProps(photo, "(min-width: 1024px) 600px, 100vw", 960)}
+            alt={alt}
+            draggable={false}
+            fetchPriority="high"
+            decoding="async"
+            className="catalog-media__image transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+          {badge && (
+            <span className="absolute top-4 right-4 bg-foreground text-background text-xs uppercase tracking-[0.12em] font-body font-semibold px-3 py-1.5 rounded-full">
+              {badge}
+            </span>
+          )}
+          <span className="absolute bottom-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+            <Maximize2 className="h-4 w-4" />
           </span>
-        )}
-        <span className="absolute bottom-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-          <Maximize2 className="h-4 w-4" />
-        </span>
-      </motion.button>
+        </motion.button>
+      </PhotoFrame>
+      <PhotoThumbnails photos={photos} index={active} onSelect={setIndex} />
       <ImageZoomDialog
         open={open}
         onOpenChange={setOpen}
-        src={imageName ? resolveCatalogImage(imageName, "original") : src}
+        src={resolveCatalogImage(photo, "original")}
+        index={active}
+        count={photos.length}
+        onSelect={setIndex}
         alt={alt}
       />
-    </>
+    </div>
   );
 }
 
@@ -252,11 +294,17 @@ function ImageZoomDialog({
   open,
   onOpenChange,
   src,
+  index,
+  count,
+  onSelect,
   alt,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   src: string;
+  index: number;
+  count: number;
+  onSelect: (index: number) => void;
   alt: string;
 }) {
   const [scale, setScale] = useState(1);
@@ -289,70 +337,81 @@ function ImageZoomDialog({
     >
       <DialogContent className="max-w-[min(94vw,1100px)] h-[88vh] gap-0 border-0 bg-black p-0 text-white shadow-2xl sm:rounded-2xl">
         <DialogTitle className="sr-only">{alt}</DialogTitle>
-        <div className="absolute left-4 top-4 z-10 flex items-center gap-2 rounded-full bg-black/55 p-1 backdrop-blur">
-          <button
-            type="button"
-            aria-label="Уменьшить"
-            onClick={() => changeScale(scale - 0.5)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15 disabled:opacity-40"
-            disabled={scale <= 1}
-          >
-            <Minus className="h-4 w-4" />
-          </button>
-          <span className="min-w-12 text-center text-xs font-body font-semibold">
-            {Math.round(scale * 100)}%
-          </span>
-          <button
-            type="button"
-            aria-label="Увеличить"
-            onClick={() => changeScale(scale + 0.5)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15 disabled:opacity-40"
-            disabled={scale >= 3}
-          >
-            <Plus className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Сбросить масштаб"
-            onClick={resetZoom}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15"
-          >
-            <RotateCcw className="h-4 w-4" />
-          </button>
-        </div>
-        <div
-          className={`flex h-full w-full items-center justify-center overflow-hidden p-4 ${scale > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
-          onPointerDown={(event) => {
-            if (scale <= 1) return;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            setDragStart({
-              x: event.clientX,
-              y: event.clientY,
-              startX: position.x,
-              startY: position.y,
-            });
+        <PhotoFrame
+          className="relative min-h-0 overflow-hidden rounded-2xl"
+          zoomed={scale > 1}
+          index={index}
+          count={count}
+          onSelect={(next) => {
+            resetZoom();
+            onSelect(next);
           }}
-          onPointerMove={(event) => {
-            if (!dragStart) return;
-            setPosition({
-              x: dragStart.startX + event.clientX - dragStart.x,
-              y: dragStart.startY + event.clientY - dragStart.y,
-            });
-          }}
-          onPointerUp={() => setDragStart(null)}
-          onPointerCancel={() => setDragStart(null)}
-          onDoubleClick={() => changeScale(scale > 1 ? 1 : 2)}
         >
-          <img
-            src={src}
-            alt={alt}
-            draggable={false}
-            className="max-h-full max-w-full select-none object-contain transition-transform duration-150"
-            style={{
-              transform: `translate3d(${position.x}px, ${position.y}px, 0) scale(${scale})`,
+          <div className="absolute left-4 top-4 z-10 flex items-center gap-2 rounded-full bg-black/55 p-1 backdrop-blur">
+            <button
+              type="button"
+              aria-label="Уменьшить"
+              onClick={() => changeScale(scale - 0.5)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15 disabled:opacity-40"
+              disabled={scale <= 1}
+            >
+              <Minus className="h-4 w-4" />
+            </button>
+            <span className="min-w-12 text-center text-xs font-body font-semibold">
+              {Math.round(scale * 100)}%
+            </span>
+            <button
+              type="button"
+              aria-label="Увеличить"
+              onClick={() => changeScale(scale + 0.5)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15 disabled:opacity-40"
+              disabled={scale >= 3}
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Сбросить масштаб"
+              onClick={resetZoom}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </button>
+          </div>
+          <div
+            className={`flex h-full w-full items-center justify-center overflow-hidden p-4 ${scale > 1 ? "touch-none cursor-grab active:cursor-grabbing" : ""}`}
+            onPointerDown={(event) => {
+              if (scale <= 1) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              setDragStart({
+                x: event.clientX,
+                y: event.clientY,
+                startX: position.x,
+                startY: position.y,
+              });
             }}
-          />
-        </div>
+            onPointerMove={(event) => {
+              if (!dragStart) return;
+              setPosition({
+                x: dragStart.startX + event.clientX - dragStart.x,
+                y: dragStart.startY + event.clientY - dragStart.y,
+              });
+            }}
+            onPointerUp={() => setDragStart(null)}
+            onPointerCancel={() => setDragStart(null)}
+            onDoubleClick={() => changeScale(scale > 1 ? 1 : 2)}
+          >
+            <img
+              src={src}
+              alt={alt}
+              draggable={false}
+              className="max-h-full max-w-full select-none object-contain transition-transform duration-150"
+              style={{
+                transform: `translate3d(${position.x}px, ${position.y}px, 0) scale(${scale})`,
+              }}
+            />
+          </div>
+        </PhotoFrame>
       </DialogContent>
     </Dialog>
   );
@@ -367,17 +426,13 @@ function ProductView({
   const { lang } = useLanguage();
   const catalogTranslations = useCatalogTranslations(lang);
   const navigate = useNavigate();
-  const colors = Array.isArray(product.colors) ? product.colors : [];
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
-  const activeColor = colors.find((c) => c.color === selectedColor);
-  const mainImage = resolveCatalogImage(activeColor?.image || product.image);
+  const { picker, viewer, variant } = useItemPhotos(product);
 
   const inCart = useIsInCart(product.slug);
   const salePrice = getSalePrice(product.price, product.sale_price);
   const displayPrice = getDisplayPrice(product.price, product.sale_price);
   const discountPct = getDiscountPercent(product.price, product.sale_price);
   const showsKidsGift = product.in_stock && isKidsRollerOfferProduct(product);
-  const hasColors = colors.length > 0;
   const hasSizes = (product.sizes?.length ?? 0) > 0;
   const groupTitle = group
     ? catalogTranslations.group("shop", group.slug, group.title)
@@ -412,6 +467,7 @@ function ProductView({
       title: product.title,
       category: category?.slug??product.category_id,
       image: product.image,
+      ...variant,
       price: displayPrice,
       kind: "shop",
       unit: "",
@@ -507,38 +563,15 @@ function ProductView({
             </span>
           </nav>
           <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-16 mb-8 items-start">
-            <div className="flex flex-col gap-10 lg:gap-16">
+            <div className="flex min-w-0 flex-col gap-10 lg:gap-16">
               <ZoomableCatalogImage
-                src={mainImage}
-                imageName={activeColor?.image || product.image}
+                {...viewer}
                 alt={[product.title,categoryTitle??groupTitle].filter(Boolean).join(" — ")}
                 badge={!product.in_stock ? "Нет в наличии" : undefined}
               />
 
               <div className="lg:hidden">
-                {hasColors && (
-                  <div className="mb-4">
-                    <div className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground mb-2">
-                      Цвет
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {colors.map((c, i) => (
-                        <button
-                          key={`m-c-${c.color}-${i}`}
-                          type="button"
-                          title={c.color}
-                          onClick={() => setSelectedColor(c.color)}
-                          className={`w-8 h-8 rounded-md border shadow-sm transition-all ${
-                            selectedColor === c.color
-                              ? "border-ember ring-2 ring-ember"
-                              : "border-border hover:ring-2 hover:ring-ember/60"
-                          }`}
-                          style={{ backgroundColor: c.color }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
+                <CatalogColorPicker {...picker} />
                 {hasSizes && (
                   <div className="mb-4">
                     <div className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground mb-2">
@@ -641,29 +674,7 @@ function ProductView({
                   </span>
                 </div>
                 {showsKidsGift && <div className="mb-5"><KidsRollerGiftNote /></div>}
-                {hasColors && (
-                  <div className="mb-4">
-                    <div className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground mb-2">
-                      Цвет
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {colors.map((c, i) => (
-                        <button
-                          key={`${c.color}-${i}`}
-                          type="button"
-                          title={c.color}
-                          onClick={() => setSelectedColor(c.color)}
-                          className={`w-8 h-8 rounded-md border shadow-sm transition-all ${
-                            selectedColor === c.color
-                              ? "border-ember ring-2 ring-ember"
-                              : "border-border hover:ring-2 hover:ring-ember/60"
-                          }`}
-                          style={{ backgroundColor: c.color }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
+                <CatalogColorPicker {...picker} />
                 {hasSizes && (
                   <div className="mb-6">
                     <div className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground mb-2">
@@ -726,10 +737,7 @@ function RentalView({
     category?.slug ?? ""
   );
   const navigate = useNavigate();
-  const colors = Array.isArray(item.colors) ? item.colors : [];
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
-  const activeColor = colors.find((entry) => entry.color === selectedColor);
-  const img = resolveCatalogImage(activeColor?.image || item.image);
+  const { picker, viewer, variant } = useItemPhotos(item);
   const booked = useIsInCart(item.slug);
   const salePrice = getSalePrice(item.price_per_day, item.sale_price_per_day);
   const displayPrice = getDisplayPrice(
@@ -753,10 +761,7 @@ function RentalView({
       price: displayPrice,
       kind: "rental",
       unit: "/сутки",
-      selectedColor: selectedColor
-        ? rentalColorLabel(selectedColor)
-        : undefined,
-      variantImage: activeColor?.image || undefined,
+      ...variant,
     });
     toast.success(`Заявка на бронирование отправлена: ${item.title}`);
   };
@@ -816,10 +821,9 @@ function RentalView({
             <span className="text-foreground line-clamp-1">{item.title}</span>
           </nav>
           <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-16 mb-20 items-start">
-            <div className="flex flex-col gap-10 lg:gap-16">
+            <div className="flex min-w-0 flex-col gap-10 lg:gap-16">
               <ZoomableCatalogImage
-                src={img}
-                imageName={activeColor?.image || item.image}
+                {...viewer}
                 alt={item.title}
               />
 
@@ -842,11 +846,7 @@ function RentalView({
                     /сутки
                   </span>
                 </div>
-                <RentalColorPicker
-                  colors={colors}
-                  selected={selectedColor}
-                  onChange={setSelectedColor}
-                />
+                <CatalogColorPicker {...picker} />
                 <Button
                   size="lg"
                   className={
@@ -938,11 +938,7 @@ function RentalView({
                   </span>
                 </div>
 
-                <RentalColorPicker
-                  colors={colors}
-                  selected={selectedColor}
-                  onChange={setSelectedColor}
-                />
+                <CatalogColorPicker {...picker} />
                 <Button
                   size="lg"
                   className={

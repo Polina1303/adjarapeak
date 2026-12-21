@@ -1,101 +1,193 @@
 import { useRef, useState } from "react";
-import { Loader2, Upload, X, ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, Trash2, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhotoFrame } from "@/components/PhotoFrame";
+import { PhotoThumbnails } from "@/components/PhotoThumbnails";
+import { resolveCatalogImage } from "@/lib/catalog-image";
 import { toast } from "sonner";
 
 type Props = {
   value: string[];
   onChange: (v: string[]) => void;
+  catalog?: boolean;
+  onUploading: (busy: boolean) => void;
 };
 
-export function GalleryField({ value, onChange }: Props) {
+export function GalleryField({
+  value: items,
+  onChange,
+  catalog,
+  onUploading,
+}: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [urlDraft, setUrlDraft] = useState("");
-  const items = Array.isArray(value) ? value : [];
+  const [selected, select] = useState(0);
+  const index = Math.min(selected, items.length - 1);
 
-  const upload = async (files: FileList) => {
+  const append = (photos: string[]) => {
+    onChange([...items, ...photos]);
+    select(items.length);
+  };
+
+  const upload = async (files: File[]) => {
     setUploading(true);
+    onUploading(true);
+    const uploaded: string[] = [];
     try {
-      const uploaded: string[] = [];
-      for (const file of Array.from(files)) {
+      const bucket = supabase.storage.from("catalog-images");
+      for (const file of files) {
         const ext = file.name.split(".").pop() || "jpg";
         const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-        const { error } = await supabase.storage
-          .from("catalog-images")
-          .upload(path, file, { cacheControl: "3600", upsert: false });
+        const { error } = await bucket.upload(path, file, {
+          cacheControl: "3600",
+          upsert: false,
+        });
         if (error) throw error;
-        const { data } = supabase.storage.from("catalog-images").getPublicUrl(path);
-        uploaded.push(data.publicUrl);
+        uploaded.push(bucket.getPublicUrl(path).data.publicUrl);
       }
-      onChange([...items, ...uploaded]);
-      toast.success(`Загружено: ${uploaded.length}`);
+      toast.success(`Загружено фото — ${uploaded.length}`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Не удалось загрузить");
+      toast.error(
+        `Загружено ${uploaded.length} из ${files.length}. ${e instanceof Error ? e.message : "Ошибка загрузки"}`,
+      );
     } finally {
+      if (uploaded.length) append(uploaded);
       setUploading(false);
+      onUploading(false);
     }
   };
 
-  const remove = (i: number) => onChange(items.filter((_, idx) => idx !== i));
-  const move = (i: number, dir: -1 | 1) => {
-    const j = i + dir;
-    if (j < 0 || j >= items.length) return;
+  const move = (to: number) => {
     const next = [...items];
-    [next[i], next[j]] = [next[j], next[i]];
+    const [photo] = next.splice(index, 1);
+    next.splice(to, 0, photo);
     onChange(next);
+    select(to);
   };
+
   const addUrl = () => {
-    if (!urlDraft.trim()) return;
-    onChange([...items, urlDraft.trim()]);
+    const url = urlDraft.trim();
+    if (!url || uploading) return;
+    if (!/^(https?:\/\/|\/[^/])/i.test(url)) {
+      toast.error("Укажите ссылку на фото или путь от корня сайта");
+      return;
+    }
+    const existing = items.indexOf(url);
+    if (existing >= 0) select(existing);
+    else append([url]);
     setUrlDraft("");
   };
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       {items.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {items.map((url, i) => (
-            <div key={i} className="relative group border rounded overflow-hidden bg-muted">
-              <img src={url} alt="" className="w-full h-32 object-cover" />
-              <div className="absolute top-1 right-1 flex gap-1">
-                <button
+        <>
+          <PhotoFrame
+            className="relative flex h-52 items-center justify-center rounded-xl border bg-white"
+            index={index}
+            count={items.length}
+            onSelect={select}
+          >
+            <img
+              src={
+                catalog ? resolveCatalogImage(items[index], 480) : items[index]
+              }
+              alt={`Фото ${index + 1}`}
+              draggable={false}
+              className="size-full object-contain p-2"
+            />
+            {catalog && index === 0 && (
+              <span className="absolute left-2 top-2 rounded-full bg-foreground px-2.5 py-1 text-xs text-background">
+                Обложка
+              </span>
+            )}
+          </PhotoFrame>
+          <PhotoThumbnails photos={items} index={index} onSelect={select} />
+          <div className="flex flex-wrap items-center gap-1">
+            {items.length > 1 && (
+              <>
+                <Button
                   type="button"
-                  onClick={() => move(i, -1)}
-                  className="bg-background/90 rounded p-1 hover:bg-background"
-                  title="Вверх"
+                  size="icon"
+                  variant="outline"
+                  title="Передвинуть влево"
+                  aria-label="Передвинуть влево"
+                  disabled={uploading || index === 0}
+                  onClick={() => move(index - 1)}
                 >
-                  <ArrowUp className="h-3 w-3" />
-                </button>
-                <button
+                  <ArrowLeft />
+                </Button>
+                <Button
                   type="button"
-                  onClick={() => move(i, 1)}
-                  className="bg-background/90 rounded p-1 hover:bg-background"
-                  title="Вниз"
+                  size="icon"
+                  variant="outline"
+                  title="Передвинуть вправо"
+                  aria-label="Передвинуть вправо"
+                  disabled={uploading || index === items.length - 1}
+                  onClick={() => move(index + 1)}
                 >
-                  <ArrowDown className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => remove(i)}
-                  className="bg-destructive text-destructive-foreground rounded p-1"
-                  title="Удалить"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
-              <div className="absolute bottom-1 left-1 bg-background/80 text-xs px-1.5 rounded">
-                #{i + 1}
-              </div>
-            </div>
-          ))}
-        </div>
+                  <ArrowRight />
+                </Button>
+                {catalog && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={uploading || index === 0}
+                    onClick={() => move(0)}
+                  >
+                    На обложку
+                  </Button>
+                )}
+              </>
+            )}
+            <Button
+              type="button"
+              className="ml-auto text-destructive"
+              variant="ghost"
+              size="icon"
+              title="Убрать фото"
+              aria-label="Убрать фото"
+              disabled={uploading}
+              onClick={() => {
+                onChange(items.filter((_, i) => i !== index));
+                select(Math.max(0, Math.min(index, items.length - 2)));
+              }}
+            >
+              <Trash2 />
+            </Button>
+          </div>
+        </>
       )}
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full"
+        onClick={() => inputRef.current?.click()}
+        disabled={uploading}
+      >
+        {uploading ? <Loader2 className="animate-spin" /> : <Upload />}
+        {uploading ? "Загрузка…" : "Загрузить фото"}
+      </Button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        disabled={uploading}
+        onChange={(e) => {
+          if (e.target.files?.length) void upload(Array.from(e.target.files));
+          e.target.value = "";
+        }}
+      />
       <div className="flex gap-2">
         <Input
-          placeholder="https://… (добавить по URL)"
+          aria-label="Ссылка на фото"
+          placeholder="https://…"
           value={urlDraft}
           onChange={(e) => setUrlDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -105,37 +197,19 @@ export function GalleryField({ value, onChange }: Props) {
             }
           }}
         />
-        <Button type="button" variant="outline" size="sm" onClick={addUrl}>
-          Добавить URL
-        </Button>
         <Button
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => inputRef.current?.click()}
-          disabled={uploading}
+          disabled={uploading || !urlDraft.trim()}
+          onClick={addUrl}
         >
-          {uploading ? (
-            <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-          ) : (
-            <Upload className="h-4 w-4 mr-1" />
-          )}
-          {uploading ? "Загрузка…" : "Загрузить"}
+          Добавить URL
         </Button>
       </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        className="hidden"
-        onChange={(e) => {
-          if (e.target.files?.length) upload(e.target.files);
-          e.target.value = "";
-        }}
-      />
       <p className="text-xs text-muted-foreground">
-        Изображений: {items.length}. Можно загружать несколько файлов сразу.
+        Можно выбрать несколько файлов сразу.{" "}
+        {catalog && "Первое фото станет обложкой."}
       </p>
     </div>
   );
