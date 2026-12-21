@@ -1,6 +1,6 @@
 import { PhotoFrame } from "@/components/PhotoFrame";
 import { PhotoThumbnails } from "@/components/PhotoThumbnails";
-import { catalogPhotos } from "@/lib/catalog-photos";
+import { catalogPhotos, clampPhotoPan } from "@/lib/catalog-photos";
 import { LocalizedSeo } from "@/components/LocalizedSeo";
 import { productMetadata, socialMetadata } from "@/lib/seo-content";
 import { ProductAvailability } from "@/components/ProductAvailability";
@@ -14,7 +14,7 @@ import {
   notFound,
   useNavigate,
 } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -309,6 +309,7 @@ function ImageZoomDialog({
 }) {
   const [scale, setScale] = useState(1);
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const imageRef = useRef<HTMLImageElement>(null);
   const [dragStart, setDragStart] = useState<{
     x: number;
     y: number;
@@ -321,10 +322,16 @@ function ImageZoomDialog({
     setPosition({ x: 0, y: 0 });
     setDragStart(null);
   };
+  const panTo = (x: number, y: number, zoom = scale) => {
+    const image = imageRef.current;
+    if (image?.parentElement) {
+      setPosition(clampPhotoPan(image.parentElement, image, zoom, { x, y }));
+    }
+  };
   const changeScale = (next: number) => {
     const clamped = Math.min(3, Math.max(1, next));
     setScale(clamped);
-    if (clamped === 1) setPosition({ x: 0, y: 0 });
+    panTo(position.x, position.y, clamped);
   };
 
   return (
@@ -335,10 +342,14 @@ function ImageZoomDialog({
         if (!nextOpen) resetZoom();
       }}
     >
-      <DialogContent className="max-w-[min(94vw,1100px)] h-[88vh] gap-0 border-0 bg-black p-0 text-white shadow-2xl sm:rounded-2xl">
+      <DialogContent
+        aria-describedby={undefined}
+        className="h-dvh max-w-none grid-cols-1 grid-rows-1 gap-0 border-0 bg-black p-0 text-white shadow-2xl max-sm:[&>button]:p-3 sm:h-[88dvh] sm:max-w-[min(94vw,1100px)] sm:rounded-2xl"
+      >
         <DialogTitle className="sr-only">{alt}</DialogTitle>
         <PhotoFrame
-          className="relative min-h-0 overflow-hidden rounded-2xl"
+          className="relative min-h-0 min-w-0 overflow-hidden sm:rounded-2xl"
+          mobileControlsBelow
           zoomed={scale > 1}
           index={index}
           count={count}
@@ -379,9 +390,9 @@ function ImageZoomDialog({
             </button>
           </div>
           <div
-            className={`flex h-full w-full items-center justify-center overflow-hidden p-4 ${scale > 1 ? "touch-none cursor-grab active:cursor-grabbing" : ""}`}
+            className={`absolute inset-x-0 inset-y-16 flex items-center justify-center overflow-hidden sm:inset-4 ${scale > 1 ? "touch-none cursor-grab active:cursor-grabbing" : ""}`}
             onPointerDown={(event) => {
-              if (scale <= 1) return;
+              if (scale <= 1 || !event.isPrimary || event.button !== 0) return;
               event.currentTarget.setPointerCapture(event.pointerId);
               setDragStart({
                 x: event.clientX,
@@ -391,23 +402,31 @@ function ImageZoomDialog({
               });
             }}
             onPointerMove={(event) => {
-              if (!dragStart) return;
-              setPosition({
-                x: dragStart.startX + event.clientX - dragStart.x,
-                y: dragStart.startY + event.clientY - dragStart.y,
-              });
+              if (!dragStart || !event.isPrimary) return;
+              panTo(
+                dragStart.startX + event.clientX - dragStart.x,
+                dragStart.startY + event.clientY - dragStart.y,
+              );
             }}
             onPointerUp={() => setDragStart(null)}
             onPointerCancel={() => setDragStart(null)}
             onDoubleClick={() => changeScale(scale > 1 ? 1 : 2)}
           >
+            {/* Size the original at the requested zoom so mobile browsers don't
+                magnify a previously rasterized, smaller layer. */}
             <img
+              key={src}
+              ref={imageRef}
               src={src}
               alt={alt}
+              fetchPriority="high"
               draggable={false}
-              className="max-h-full max-w-full select-none object-contain transition-transform duration-150"
+              className="relative max-w-none shrink-0 select-none object-contain"
               style={{
-                transform: `translate3d(${position.x}px, ${position.y}px, 0) scale(${scale})`,
+                width: `${scale * 100}%`,
+                height: `${scale * 100}%`,
+                left: position.x,
+                top: position.y,
               }}
             />
           </div>

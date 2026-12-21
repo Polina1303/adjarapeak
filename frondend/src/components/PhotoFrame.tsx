@@ -10,6 +10,7 @@ type Props = {
   className: string;
   children: ReactNode;
   compact?: boolean;
+  mobileControlsBelow?: boolean;
   zoomed?: boolean;
 };
 
@@ -21,6 +22,7 @@ export function PhotoFrame({
   className,
   children,
   compact,
+  mobileControlsBelow,
   zoomed,
 }: Props) {
   const { lang } = useLanguage();
@@ -30,7 +32,10 @@ export function PhotoFrame({
   if (count < 2) return <div className={className}>{children}</div>;
 
   const step = (delta: number) => onSelect((index + delta + count) % count);
-  const arrow = `absolute z-10 top-1/2 -translate-y-1/2 grid place-items-center rounded-full
+  const arrowPosition = mobileControlsBelow
+    ? "max-sm:bottom-3 sm:top-1/2 sm:-translate-y-1/2"
+    : "top-1/2 -translate-y-1/2";
+  const arrow = `absolute z-10 ${arrowPosition} grid place-items-center rounded-full
     border border-black/10 bg-white/95 text-foreground shadow-sm hover:bg-ember hover:text-white
     focus-visible:ring-2 focus-visible:ring-ember ${compact ? "size-8" : "size-10"}`;
 
@@ -97,7 +102,7 @@ export function PhotoFrame({
       <span
         aria-live="polite"
         aria-atomic="true"
-        className="pointer-events-none absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-black/65 px-2.5 py-1 font-body text-[11px] font-semibold tabular-nums text-white"
+        className={`pointer-events-none absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-black/65 px-2.5 py-1 font-body text-[11px] font-semibold tabular-nums text-white ${mobileControlsBelow ? "max-sm:bottom-5 max-sm:text-sm" : ""}`}
       >
         {index + 1} / {count}
       </span>
