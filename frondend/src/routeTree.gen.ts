@@ -30,6 +30,7 @@ import { Route as SaleGroupRouteImport } from './routes/sale.$group'
 import { Route as SaleSaleRouteImport } from './routes/sale.sale'
 import { Route as SaleSearchRouteImport } from './routes/sale.search'
 import { Route as TourismCampingIndexRouteImport } from './routes/tourismCamping.index'
+import { Route as LocaleGuidesTopicRouteImport } from './routes/$locale.guides.$topic'
 import { Route as LocaleWinterTopicRouteImport } from './routes/$locale.winter.$topic'
 import { Route as AdminAdminIndexRouteImport } from './routes/_admin/admin.index'
 import { Route as RentGroupCategoryRouteImport } from './routes/rent.$group.$category'
@@ -142,6 +143,11 @@ const TourismCampingIndexRoute = TourismCampingIndexRouteImport.update({
   path: '/tourismCamping/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LocaleGuidesTopicRoute = LocaleGuidesTopicRouteImport.update({
+  id: '/$locale/guides/$topic',
+  path: '/$locale/guides/$topic',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LocaleWinterTopicRoute = LocaleWinterTopicRouteImport.update({
   id: '/$locale/winter/$topic',
   path: '/$locale/winter/$topic',
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/sale/search': typeof SaleSearchRoute
   '/hikes/': typeof HikesIndexRoute
   '/tourismCamping/': typeof TourismCampingIndexRoute
+  '/$locale/guides/$topic': typeof LocaleGuidesTopicRoute
   '/$locale/winter/$topic': typeof LocaleWinterTopicRoute
   '/rent/$group/$category': typeof RentGroupCategoryRouteWithChildren
   '/sale/$group/$category': typeof SaleGroupCategoryRouteWithChildren
@@ -230,6 +237,7 @@ export interface FileRoutesByTo {
   '/sale/search': typeof SaleSearchRoute
   '/hikes': typeof HikesIndexRoute
   '/tourismCamping': typeof TourismCampingIndexRoute
+  '/$locale/guides/$topic': typeof LocaleGuidesTopicRoute
   '/$locale/winter/$topic': typeof LocaleWinterTopicRoute
   '/rent/$group/$category': typeof RentGroupCategoryRouteWithChildren
   '/sale/$group/$category': typeof SaleGroupCategoryRouteWithChildren
@@ -261,6 +269,7 @@ export interface FileRoutesById {
   '/sale/search': typeof SaleSearchRoute
   '/hikes/': typeof HikesIndexRoute
   '/tourismCamping/': typeof TourismCampingIndexRoute
+  '/$locale/guides/$topic': typeof LocaleGuidesTopicRoute
   '/$locale/winter/$topic': typeof LocaleWinterTopicRoute
   '/rent/$group/$category': typeof RentGroupCategoryRouteWithChildren
   '/sale/$group/$category': typeof SaleGroupCategoryRouteWithChildren
@@ -292,6 +301,7 @@ export interface FileRouteTypes {
     | '/sale/search'
     | '/hikes/'
     | '/tourismCamping/'
+    | '/$locale/guides/$topic'
     | '/$locale/winter/$topic'
     | '/rent/$group/$category'
     | '/sale/$group/$category'
@@ -321,6 +331,7 @@ export interface FileRouteTypes {
     | '/sale/search'
     | '/hikes'
     | '/tourismCamping'
+    | '/$locale/guides/$topic'
     | '/$locale/winter/$topic'
     | '/rent/$group/$category'
     | '/sale/$group/$category'
@@ -351,6 +362,7 @@ export interface FileRouteTypes {
     | '/sale/search'
     | '/hikes/'
     | '/tourismCamping/'
+    | '/$locale/guides/$topic'
     | '/$locale/winter/$topic'
     | '/rent/$group/$category'
     | '/sale/$group/$category'
@@ -377,6 +389,7 @@ export interface RootRouteChildren {
   HikesSlugRoute: typeof HikesSlugRoute
   HikesIndexRoute: typeof HikesIndexRoute
   TourismCampingIndexRoute: typeof TourismCampingIndexRoute
+  LocaleGuidesTopicRoute: typeof LocaleGuidesTopicRoute
   LocaleWinterTopicRoute: typeof LocaleWinterTopicRoute
 }
 
@@ -527,6 +540,13 @@ declare module '@tanstack/react-router' {
       path: '/tourismCamping'
       fullPath: '/tourismCamping/'
       preLoaderRoute: typeof TourismCampingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/guides/$topic': {
+      id: '/$locale/guides/$topic'
+      path: '/$locale/guides/$topic'
+      fullPath: '/$locale/guides/$topic'
+      preLoaderRoute: typeof LocaleGuidesTopicRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$locale/winter/$topic': {
@@ -682,6 +702,7 @@ const rootRouteChildren: RootRouteChildren = {
   HikesSlugRoute: HikesSlugRoute,
   HikesIndexRoute: HikesIndexRoute,
   TourismCampingIndexRoute: TourismCampingIndexRoute,
+  LocaleGuidesTopicRoute: LocaleGuidesTopicRoute,
   LocaleWinterTopicRoute: LocaleWinterTopicRoute,
 }
 export const routeTree = rootRouteImport

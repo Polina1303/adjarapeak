@@ -2,9 +2,9 @@ import type { Lang } from "./i18n";
 
 export const htmlLang = { RU: "ru", EN: "en", GE: "ka" } as const;
 
-// Only the curated winter guides have language-specific URLs.
+// Editorial pages have their own URL per language.
 export function winterLang(pathname: string): Lang | undefined {
-  const locale = /^\/(ru|en|ka)\/winter\/[a-z0-9][a-z0-9_-]*\/?$/.exec(
+  const locale = /^\/(ru|en|ka)\/(?:winter|guides)\/[a-z0-9][a-z0-9_-]*\/?$/.exec(
     pathname,
   )?.[1];
   if (locale === "ka") return "GE";

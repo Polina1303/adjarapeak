@@ -33,17 +33,21 @@ export function winterPath(lang: Lang, topic: WinterTopic) {
 }
 
 export function winterLinks(lang: Lang, topic: WinterTopic) {
+  return localizedLinks(lang, (alt) => winterPath(alt, topic));
+}
+
+export function localizedLinks(lang: Lang, path: (alt: Lang) => string) {
   return [
-    canonicalLink(winterPath(lang, topic)),
+    canonicalLink(path(lang)),
     ...winterLanguages.map((alt) => ({
       rel: "alternate",
       hrefLang: htmlLang[alt],
-      href: absoluteSiteUrl(winterPath(alt, topic)),
+      href: absoluteSiteUrl(path(alt)),
     })),
     {
       rel: "alternate",
       hrefLang: "x-default",
-      href: absoluteSiteUrl(winterPath("RU", topic)),
+      href: absoluteSiteUrl(path("RU")),
     },
   ];
 }

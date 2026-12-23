@@ -1,3 +1,4 @@
+import { winterCategories } from "@/lib/winter-categories";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
@@ -28,96 +29,6 @@ const text = {
     day: "დღეში",
   },
 };
-
-const categories = [
-  {
-    sale: "snowboardsky",
-    rent: "snowboard",
-    RU: "Сноуборды",
-    EN: "Snowboards",
-    GE: "სნოუბორდები",
-  },
-  {
-    sale: "skis",
-    rent: "sky",
-    RU: "Горные лыжи",
-    EN: "Skis",
-    GE: "თხილამურები",
-  },
-  {
-    sale: "kids_skis",
-    RU: "Детские лыжи",
-    EN: "Kids’ skis",
-    GE: "საბავშვო თხილამურები",
-  },
-  {
-    sale: "ski_boots",
-    RU: "Лыжные ботинки",
-    EN: "Ski boots",
-    GE: "სათხილამურო ფეხსაცმელი",
-  },
-  {
-    sale: "snowboardsky_boots",
-    RU: "Сноубордические ботинки",
-    EN: "Snowboard boots",
-    GE: "სნოუბორდის ფეხსაცმელი",
-  },
-  {
-    sale: "closes_ski",
-    rent: "clothes",
-    RU: "Горнолыжная одежда",
-    EN: "Ski clothing",
-    GE: "სათხილამურო ტანსაცმელი",
-  },
-  {
-    sale: "closes_ski",
-    sub: "pants_ski",
-    RU: "Лыжные штаны",
-    EN: "Ski pants",
-    GE: "სათხილამურო შარვლები",
-  },
-  {
-    sale: "closes_ski",
-    sub: "jackets_ski",
-    RU: "Куртки и анораки",
-    EN: "Jackets and anoraks",
-    GE: "ქურთუკები და ანორაკები",
-  },
-  {
-    sale: "closes_ski",
-    sub: "set_ski",
-    RU: "Костюмы и комбинезоны",
-    EN: "Ski sets and suits",
-    GE: "კოსტიუმები და კომბინეზონები",
-  },
-  {
-    sale: "skigoggles",
-    rent: "mask",
-    RU: "Горнолыжные маски",
-    EN: "Ski goggles",
-    GE: "სათხილამურო სათვალეები",
-  },
-  {
-    sale: "helmet_sky",
-    rent: "helmet",
-    RU: "Шлемы",
-    EN: "Helmets",
-    GE: "ჩაფხუტები",
-  },
-  {
-    sale: "sky_care",
-    rent: "protection",
-    RU: "Защита",
-    EN: "Protective gear",
-    GE: "დამცავი აღჭურვილობა",
-  },
-  {
-    sale: "gloves_sky",
-    RU: "Перчатки и варежки",
-    EN: "Gloves and mittens",
-    GE: "ხელთათმანები",
-  },
-];
 
 const linkStyle =
   "group flex min-h-11 items-center gap-3 py-2.5 text-[15px] font-semibold leading-snug text-[#125982] hover:underline focus-visible:outline-offset-2";
@@ -164,7 +75,7 @@ export function WinterGearOptions({ shop, rates }: Props) {
               </li>
             );
           })}
-        {categories.map(({ sale, rent, sub, ...labels }) => {
+        {winterCategories.map(({ sale, rent, sub, ...labels }) => {
           const category = shop ? sale : rent;
           if (!category) return null;
           const destination = !shop

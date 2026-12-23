@@ -13,6 +13,8 @@ import { TransferPlanner } from "@/components/TransferPlanner";
 import { GroupFares, PrivateFares } from "@/components/WinterFares";
 import { WinterGearOptions } from "@/components/WinterGearOptions";
 import { WinterGuideLinks } from "@/components/WinterGuideLinks";
+import { ShoppingGuideLinks } from "@/components/ShoppingGuideLinks";
+import { rentalShoppingTopics } from "@/lib/shopping-pages";
 import { absoluteSiteUrl, ADJARA_PEAK_LOCAL_BUSINESS_SCHEMA } from "@/lib/seo";
 import { socialMetadata } from "@/lib/seo-content";
 import { getSiteText } from "@/lib/site-translations";
@@ -299,6 +301,13 @@ function WinterPage() {
             </section>
           </article>
         </div>
+        {gear && (
+          <ShoppingGuideLinks
+            topics={
+              topic === "goderdzi-ski-rental" ? rentalShoppingTopics : undefined
+            }
+          />
+        )}
         <WinterGuideLinks
           topics={winterTopics.filter((key) => key !== topic)}
         />

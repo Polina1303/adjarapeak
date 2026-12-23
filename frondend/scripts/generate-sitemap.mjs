@@ -6,6 +6,7 @@ import { SKI_SEASON } from "../src/lib/winter-trips.ts";
 import { movedCatalogUrl } from "../src/lib/catalog-seo.ts";
 import { buildSitemap } from "../src/lib/sitemap.ts";
 import { winterLanguages, winterPath, winterTopics } from "../src/lib/winter-pages.ts";
+import { shoppingPath, shoppingTopics } from "../src/lib/shopping-pages.ts";
 const root = new URL("../", import.meta.url);
 try {
   loadEnvFile(fileURLToPath(new URL(".env", root)));
@@ -64,6 +65,7 @@ const paths = [
   "/rent/sale",
   "/hikes",
   ...winterLanguages.flatMap((lang) => winterTopics.map((topic) => winterPath(lang, topic))),
+  ...winterLanguages.flatMap((lang) => shoppingTopics.map((topic) => shoppingPath(lang, topic))),
   "/rockClimbing",
   "/service",
   "/contact",
