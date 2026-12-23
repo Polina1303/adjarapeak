@@ -20,6 +20,12 @@ export const goderdziDates = [
 const stasContact = "shpaksn";
 const denisContact = "ForMountains";
 
+export function telegramDraft(contact: string, ...lines: string[]) {
+  return (
+    "https://t.me/" + contact + "?text=" + encodeURIComponent(lines.join("\n"))
+  );
+}
+
 export const trips = {
   goderdzi: {
     contact: denisContact,
@@ -47,6 +53,7 @@ export type TripId = keyof typeof trips;
 export const privateTransfers = {
   jeep: {
     name: "Jeep Wrangler",
+    adults: 3,
     contact: denisContact,
     fares: [
       { resort: "goderdzi", prices: { 1: 550, 2: 800, 3: null } },
@@ -57,6 +64,7 @@ export const privateTransfers = {
   },
   delica: {
     name: "Mitsubishi Delica",
+    adults: 6,
     contact: denisContact,
     fares: [
       { resort: "goderdzi", prices: { 1: 600, 2: 850, 3: null } },
@@ -68,6 +76,55 @@ export const privateTransfers = {
 } as const;
 
 export type VehicleId = keyof typeof privateTransfers;
+export type Resort = (typeof privateTransfers.jeep.fares)[number]["resort"];
+export const resorts: Resort[] = [
+  "goderdzi",
+  "gudauri",
+  "bakuriani",
+  "svaneti",
+];
+export const vehicles = ["jeep", "delica"] as const;
+
+export function tripLengths(resort: Resort) {
+  return resort === "goderdzi" ? ([1, 2] as const) : ([2, 3] as const);
+}
+
+export function privateFare(id: VehicleId, resort: Resort, days: 1 | 2 | 3) {
+  return (
+    privateTransfers[id].fares.find((fare) => fare.resort === resort)?.prices[
+      days
+    ] ?? null
+  );
+}
+
+// The fixed Gudauri holiday departure is longer than either private option.
+// Only compare return fares for the same duration and party size.
+export function transferQuotes(
+  resort: Resort,
+  days: 1 | 2 | 3,
+  adults: number,
+) {
+  const quotes: { id: VehicleId | "group"; total: number }[] = [];
+  if (
+    !Number.isInteger(adults) ||
+    adults < 1 ||
+    adults > privateTransfers.delica.adults
+  )
+    return quotes;
+  if (resort === "goderdzi" && days !== 3) {
+    const { dayReturn, laterReturn } = trips.goderdzi.fares;
+    quotes.push({
+      id: "group",
+      total: (days === 1 ? dayReturn : laterReturn) * adults,
+    });
+  }
+  for (const id of vehicles) {
+    const total = privateFare(id, resort, days);
+    if (total !== null && privateTransfers[id].adults >= adults)
+      quotes.push({ id, total });
+  }
+  return quotes;
+}
 
 export const snowboardLessons = {
   contact: stasContact,

@@ -1,6 +1,7 @@
 import { catalogPath, skiRentalSeo } from "@/lib/catalog-seo";
 import { LocalizedSeo } from "@/components/LocalizedSeo";
 import { CategorySeoContent } from "@/components/CategorySeoContent";
+import { WinterGuideLinks } from "@/components/WinterGuideLinks";
 import { getCategorySeo } from "@/lib/category-seo";
 import { breadcrumbSchema, jsonLd } from "@/lib/seo-content";
 import { absoluteSiteUrl } from "@/lib/seo";
@@ -804,6 +805,11 @@ export function CatalogPage(props: ShopProps | RentalProps) {
                 </div>
               )}
               {groupSeo && <CategorySeoContent group={props.group.slug} />}
+              {!props.activeCategory && (isSkiRental || (isShop && props.group.slug === "alpinesking")) && (
+                <WinterGuideLinks topics={isSkiRental
+                  ? ["goderdzi-ski-rental", "goderdzi-transfer", "goderdzi-private", "batumi-to-goderdzi"]
+                  : ["batumi-ski-shop", "goderdzi-ski-rental"]} />
+              )}
             </div>
             </div>
           </div>

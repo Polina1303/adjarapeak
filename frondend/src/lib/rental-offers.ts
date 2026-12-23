@@ -1,10 +1,11 @@
 import { getDisplayPrice } from "./discount.ts";
 
 // Only these two basic adult sets are advertised together at 45 ₾ per day.
-const SKI_RENTAL_SETS = new Set([
-  "lyzhi-botinki-palki-3000354-5",
-  "snoubord-botinki-300035-14",
-]);
+export const SKI_RENTAL_SLUGS = {
+  skis: "lyzhi-botinki-palki-3000354-5",
+  snowboard: "snoubord-botinki-300035-14",
+} as const;
+const SKI_RENTAL_SETS = new Set<string>(Object.values(SKI_RENTAL_SLUGS));
 
 type RentalOffer = {
   slug: string;

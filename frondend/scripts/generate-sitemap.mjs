@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { SKI_SEASON } from "../src/lib/winter-trips.ts";
 import { movedCatalogUrl } from "../src/lib/catalog-seo.ts";
 import { buildSitemap } from "../src/lib/sitemap.ts";
+import { winterLanguages, winterPath, winterTopics } from "../src/lib/winter-pages.ts";
 const root = new URL("../", import.meta.url);
 try {
   loadEnvFile(fileURLToPath(new URL(".env", root)));
@@ -62,6 +63,7 @@ const paths = [
   "/rent",
   "/rent/sale",
   "/hikes",
+  ...winterLanguages.flatMap((lang) => winterTopics.map((topic) => winterPath(lang, topic))),
   "/rockClimbing",
   "/service",
   "/contact",
@@ -133,5 +135,5 @@ await writeFile(
   JSON.stringify(categoryGroups, null, 2) + "\n",
 );
 console.log(
-  `Sitemap: ${new Set(canonicalPaths).size} existing URLs; ${products.length} shop products, ${rentals.length} rental items. Language variants are not separate URLs.`,
+  `Sitemap: ${new Set(canonicalPaths).size} existing URLs; ${products.length} shop products, ${rentals.length} rental items.`,
 );

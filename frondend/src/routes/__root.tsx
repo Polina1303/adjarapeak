@@ -14,6 +14,7 @@ import { ScrollToTop } from "@/components/ScrollToTop";
 import { Snowfall } from "@/components/Snowfall";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { LanguageProvider } from "@/lib/i18n";
+import { htmlLang, winterLang } from "@/lib/winter-locale";
 import { ADJARA_PEAK_SOCIAL_IMAGE_META } from "@/lib/social-meta";
 
 import appCss from "../styles.css?url";
@@ -78,8 +79,9 @@ export const Route = createRootRoute({
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  const lang = useRouterState({ select: (s) => winterLang(s.location.pathname) });
   return (
-    <html lang="ru">
+    <html lang={lang ? htmlLang[lang] : "ru"}>
       <head>
         <HeadContent />
       </head>

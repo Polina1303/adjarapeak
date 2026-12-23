@@ -4,7 +4,7 @@ const ru = {
   metaTitle: "Трансферы из Батуми на горнолыжные курорты — Adjara Peak",
   metaDescription:
     "Групповые выезды и индивидуальные трансферы из Батуми на Jeep Wrangler и Mitsubishi Delica в Годердзи, Бакуриани, Сванети и Гудаури. Туры и уроки сноуборда.",
-  title: "На склоны из Батуми",
+  title: "Трансферы из Батуми",
   groupAlt: "Лыжник и трое сноубордистов на фоне заснеженных гор",
   season: "Зима 2026/27",
   schedule: "Расписание выездов",
@@ -167,7 +167,7 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
     metaTitle: "Ski resort transfers from Batumi — Adjara Peak",
     metaDescription:
       "Group trips and private transfers from Batumi to Goderdzi, Bakuriani, Svaneti and Gudauri by Jeep Wrangler or Mitsubishi Delica. Overnight trips and snowboard lessons.",
-    title: "From Batumi to the slopes",
+    title: "Ski transfers from Batumi",
     groupAlt: "A skier and three snowboarders in front of snow-covered mountains",
     season: "Winter 2026/27",
     schedule: "Departure schedule",
@@ -331,7 +331,7 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
     metaTitle: "ტრანსფერები ბათუმიდან სათხილამურო კურორტებზე — Adjara Peak",
     metaDescription:
       "ჯგუფური გასვლები ბათუმიდან და ინდივიდუალური ტრანსფერები Jeep Wrangler-ით ან Mitsubishi Delica-თი გოდერძიზე, ბაკურიანში, სვანეთსა და გუდაურში. ტური ღამისთევით და სნოუბორდის გაკვეთილები გოდერძიზე.",
-    title: "ბათუმიდან სათხილამურო კურორტებზე",
+    title: "ტრანსფერები ბათუმიდან",
     groupAlt: "მოთხილამურე და სამი სნოუბორდისტი დათოვლილი მთების ფონზე",
     season: "ზამთარი 2026/27",
     schedule: "გასვლების განრიგი",

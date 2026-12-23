@@ -21,6 +21,9 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { LocalizedSeo } from "@/components/LocalizedSeo";
 import { PrivateTransfer } from "@/components/PrivateTransfer";
+import { TransferPlanner } from "@/components/TransferPlanner";
+import { WinterGuideLinks } from "@/components/WinterGuideLinks";
+import { guideText } from "@/lib/winter-pages";
 import {
   PreviewCard,
   TripPreviews,
@@ -45,6 +48,7 @@ import {
   dateRange,
   dayMonth,
   privateTransfers,
+  resorts,
   snowboardLessons,
   transferDates,
   tripDate,
@@ -176,13 +180,9 @@ function TripCard({
       <div className="relative isolate h-[clamp(7.5rem,34vw,13rem)] bg-slate-800 lg:h-[clamp(7.5rem,min(14vw,20vh,calc(100vh-37rem)),12rem)]">
         {id === "gudauri" ? (
           <img
-            {...getResponsiveImageProps(
-              "hero/banner-ski.jpg",
-              "(min-width: 1024px) 540px, 100vw",
-              640,
-            )}
-            alt=""
-            className="size-full object-cover object-[62%_center]"
+            src="/winter-trips/slopes-group.jpg"
+            alt={t.groupAlt}
+            className="size-full object-cover object-[50%_68%]"
           />
         ) : (
           <TripGallery id={id} />
@@ -599,8 +599,15 @@ function TripNavigation({ showTour }: Pick<Schedule, "showTour">) {
 export function WinterTrips({ schedule }: { schedule: Schedule }) {
   const { lang } = useLanguage();
   const t = WINTER_TRIP_TEXT[lang];
+  const guide = guideText[lang];
   const { departures, showTour, showGudauri, showOutbound } = schedule;
   const { forestvilla, gudauri } = trips;
+  const initialResort = useLocation({
+    select: ({ searchStr }) => {
+      const destination = new URLSearchParams(searchStr).get("resort");
+      return resorts.find((id) => id === destination) ?? "goderdzi";
+    },
+  });
   // Design comparisons are available on the development server only.
   const layout = useLocation({
     select: ({ searchStr }) => {
@@ -737,22 +744,68 @@ export function WinterTrips({ schedule }: { schedule: Schedule }) {
             </TripPreviews>
           ) : (
             <>
-              <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:mb-(--trip-gap)">
-                <h1 className="font-display text-[clamp(1.5rem,7vw,2rem)] font-bold leading-tight text-[#102b43] lg:text-[clamp(2rem,4.4vh,2.25rem)]">
-                  {t.title}
-                </h1>
-                <div className="flex w-full flex-wrap items-center justify-between gap-x-2 font-sans text-sm sm:gap-x-5 sm:text-base lg:w-auto">
-                  <p className="hidden items-center gap-2 font-semibold text-[#285676] sm:flex">
-                    <Snowflake className="size-5" aria-hidden />
+              <div
+                id="transfer"
+                className="mt-2 grid scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:grid-cols-[36%_1fr]"
+              >
+                <div className="relative isolate flex min-h-32 flex-col justify-end bg-[#102b43] px-4 pt-4 pb-1 text-white sm:min-h-44 sm:px-6 sm:pb-3 lg:px-8 lg:pb-5">
+                  <img
+                    {...getResponsiveImageProps(
+                      "hero/banner-ski.jpg",
+                      "(min-width: 1024px) 480px, 100vw",
+                      1280,
+                    )}
+                    fetchPriority="high"
+                    alt=""
+                    className="absolute inset-0 -z-20 size-full object-cover object-[80%_40%] lg:object-[76%_center]"
+                  />
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 -z-10 bg-linear-to-t from-[#061a2e] via-[#061a2e]/60 to-[#061a2e]/35 lg:via-[#061a2e]/45 lg:to-transparent"
+                  />
+                  <p className="mb-1.5 flex items-center gap-2 text-sm font-semibold drop-shadow-md sm:text-base">
+                    <Snowflake className="size-4" aria-hidden />
                     {t.season}
                   </p>
+                  <h1 className="text-balance text-[clamp(1.6rem,6vw,2.7rem)] font-bold leading-[1.08] lg:text-[clamp(2rem,3.1vw,2.85rem)]">
+                    {t.title}
+                  </h1>
+                  <a
+                    href="#schedule"
+                    className="mt-1 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline sm:text-base"
+                  >
+                    <CalendarDays className="size-4" aria-hidden />
+                    {t.schedule}
+                    <ArrowDown className="size-4" aria-hidden />
+                  </a>
+                </div>
+                <div className="min-w-0 p-3 sm:p-5 lg:px-7">
+                  <TransferPlanner
+                    key={initialResort}
+                    initialResort={initialResort}
+                    showGudauri={showGudauri}
+                  />
+                </div>
+              </div>
+              <div
+                id="schedule"
+                className="mt-6 mb-2 flex scroll-mt-20 flex-wrap items-center justify-between gap-x-4"
+              >
+                <h2 className="text-2xl font-bold leading-tight text-[#102b43] sm:text-3xl">
+                  {guide.schedule}
+                </h2>
+                <div className="flex w-full flex-wrap items-center justify-between gap-x-2 font-sans text-sm sm:gap-x-5 sm:text-base lg:w-auto">
                   <a className={detailButton} href="#private-transfer">
                     <CarFront
                       className="hidden size-5 min-[390px]:block"
                       aria-hidden
                     />
-                    {t.cars.link}
+                    {guide.vehicles}
                     <ArrowDown className="hidden size-4 sm:block" aria-hidden />
+                  </a>
+                  <a className={detailButton} href="/rent/skiRental">
+                    {t.tabs.rental}
+                    <ArrowUpRight className="size-4" aria-hidden />
                   </a>
                   <a className={detailButton} href="#instructors">
                     <GraduationCap
@@ -791,6 +844,7 @@ export function WinterTrips({ schedule }: { schedule: Schedule }) {
           </div>
           <PrivateTransfer booking={(id) => <Contact id={id} />} />
           <GoderdziInstructor lessons={schedule.lessons} />
+          <WinterGuideLinks />
         </div>
       </main>
       <Footer />

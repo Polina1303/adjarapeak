@@ -30,7 +30,7 @@ export function contactEvents(
   if (["wa.me", "api.whatsapp.com", "web.whatsapp.com"].includes(url.hostname))
     return ["click_whatsapp"];
   if (url.hostname === "t.me" || url.hostname === "telegram.me")
-    return url.pathname === "/shpaksn" && !pathname.startsWith("/hikes")
+    return url.pathname === "/shpaksn" && !pathname.startsWith("/hikes") && !/^\/(ru|en|ka)\/winter\//.test(pathname)
       ? ["click_telegram", "click_telegram_climbing"]
       : ["click_telegram"];
   return [];

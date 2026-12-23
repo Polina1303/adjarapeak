@@ -9,6 +9,8 @@ import {
 import { useServerFn } from "@tanstack/react-start";
 import { useRouterState } from "@tanstack/react-router";
 import { translateTexts } from "./translate.functions";
+import { htmlLang, winterLang, winterLanguageHref } from "./winter-locale";
+import { SKI_SEASON } from "./winter-trips";
 
 export type Lang = "EN" | "RU" | "GE";
 
@@ -104,30 +106,41 @@ function applyToNode(node: Text, orig: string, translated: string) {
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("RU");
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const routeLang = winterLang(pathname);
+  // Both the winter schedule and its guides have complete authored translations.
+  const localizedWinter = !!routeLang || (SKI_SEASON && pathname === "/hikes");
+  const [savedLang, setLangState] = useState<Lang>(routeLang ?? "RU");
+  const lang = routeLang ?? savedLang;
   const isTranslatingRef = useRef(false);
   const [isTranslating, setIsTranslating] = useState(false);
   const translate = useServerFn(translateTexts);
-  const langRef = useRef<Lang>("RU");
-  langRef.current = lang;
+  const translationTarget = useRef<Lang | undefined>(undefined);
+  translationTarget.current = localizedWinter || lang === "RU" ? undefined : lang;
   const debounceRef = useRef<number | null>(null);
   const runningRef = useRef(false);
   const pendingRef = useRef(false);
 
-  // Load persisted language
+  // The URL wins on first render, including SSR. Carry its language into the catalog.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const stored = localStorage.getItem(STORAGE_KEY) as Lang | null;
-    if (stored === "RU" || stored === "EN" || stored === "GE") setLangState(stored);
-  }, []);
+    if (routeLang) setLangState(routeLang);
+    try {
+      if (routeLang) {
+        localStorage.setItem(STORAGE_KEY, routeLang);
+      } else {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored === "RU" || stored === "EN" || stored === "GE") setLangState(stored);
+      }
+    } catch {
+      // Keep the current session language even when storage is unavailable.
+    }
+  }, [routeLang]);
 
   // Reflect current language on <html lang> so CSS can target it (e.g. Georgian font).
   useEffect(() => {
     if (typeof document === "undefined") return;
-    const map: Record<Lang, string> = { RU: "ru", EN: "en", GE: "ka" };
-    document.documentElement.lang = map[lang];
-  }, [lang]);
+    document.documentElement.lang = htmlLang[lang];
+  }, [lang, routeLang]);
 
   const setLang = useCallback((l: Lang) => {
     try {
@@ -136,20 +149,23 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       /* ignore */
     }
     if (typeof window !== "undefined") {
-      window.location.reload();
+      const href = winterLanguageHref(window.location, l);
+      if (href) window.location.assign(href);
+      else window.location.reload();
       return;
     }
     setLangState(l);
   }, []);
 
   const run = useCallback(async () => {
+    const target = translationTarget.current;
+    if (!target) return;
     if (runningRef.current) {
       pendingRef.current = true;
       return;
     }
     runningRef.current = true;
     try {
-      const target = langRef.current;
       const nodes = collectTextNodes(document.body);
 
       const cache = getCache(target);
@@ -180,6 +196,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         const items = Array.from(missing);
         const CHUNK = 40;
         for (let i = 0; i < items.length; i += CHUNK) {
+          if (translationTarget.current !== target) return;
           const chunk = items.slice(i, i + CHUNK);
           try {
             const { translations } = await translate({
@@ -196,6 +213,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         setCache(target, cache);
 
         // Re-apply now that cache is filled
+        if (translationTarget.current !== target) return;
         for (const node of nodes) {
           const orig = originals.get(node) ?? "";
           const key = orig.trim();
@@ -231,7 +249,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     // Default language is RU and the source content is already RU.
     // Skip the entire translation/observer pipeline to avoid scanning the
     // DOM on every mutation when no translation is actually needed.
-    if (lang === "RU") return;
+    if (localizedWinter || lang === "RU") return;
     schedule();
     // Watch structural changes (route swaps, lazy content) AND characterData
     // so we re-translate when React reconciliation reverts our text writes
@@ -262,7 +280,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       obs.disconnect();
       if (debounceRef.current) window.clearTimeout(debounceRef.current);
     };
-  }, [lang, schedule, pathname]);
+  }, [lang, localizedWinter, schedule, pathname]);
 
   return (
     <LangContext.Provider value={{ lang, setLang, isTranslating }}>
