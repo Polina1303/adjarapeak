@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as PriorityGearDotxmlRouteImport } from './routes/priority-gear[.]xml'
 import { Route as RentRouteImport } from './routes/rent'
 import { Route as RockClimbingRouteImport } from './routes/rockClimbing'
 import { Route as SaleRouteImport } from './routes/sale'
@@ -53,6 +54,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PriorityGearDotxmlRoute = PriorityGearDotxmlRouteImport.update({
+  id: '/priority-gear.xml',
+  path: '/priority-gear.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RentRoute = RentRouteImport.update({
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
+  '/priority-gear.xml': typeof PriorityGearDotxmlRoute
   '/rent': typeof RentRouteWithChildren
   '/rockClimbing': typeof RockClimbingRoute
   '/sale': typeof SaleRouteWithChildren
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
+  '/priority-gear.xml': typeof PriorityGearDotxmlRoute
   '/rent': typeof RentRouteWithChildren
   '/rockClimbing': typeof RockClimbingRoute
   '/sale': typeof SaleRouteWithChildren
@@ -228,6 +236,7 @@ export interface FileRoutesById {
   '/_admin': typeof AdminRouteWithChildren
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
+  '/priority-gear.xml': typeof PriorityGearDotxmlRoute
   '/rent': typeof RentRouteWithChildren
   '/rockClimbing': typeof RockClimbingRoute
   '/sale': typeof SaleRouteWithChildren
@@ -257,6 +266,7 @@ export interface FileRouteTypes {
     | '/'
     | '/checkout'
     | '/contact'
+    | '/priority-gear.xml'
     | '/rent'
     | '/rockClimbing'
     | '/sale'
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/'
     | '/checkout'
     | '/contact'
+    | '/priority-gear.xml'
     | '/rent'
     | '/rockClimbing'
     | '/sale'
@@ -312,6 +323,7 @@ export interface FileRouteTypes {
     | '/_admin'
     | '/checkout'
     | '/contact'
+    | '/priority-gear.xml'
     | '/rent'
     | '/rockClimbing'
     | '/sale'
@@ -341,6 +353,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
+  PriorityGearDotxmlRoute: typeof PriorityGearDotxmlRoute
   RentRoute: typeof RentRouteWithChildren
   RockClimbingRoute: typeof RockClimbingRoute
   SaleRoute: typeof SaleRouteWithChildren
@@ -382,6 +395,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/priority-gear.xml': {
+      id: '/priority-gear.xml'
+      path: '/priority-gear.xml'
+      fullPath: '/priority-gear.xml'
+      preLoaderRoute: typeof PriorityGearDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rent': {
@@ -630,6 +650,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
+  PriorityGearDotxmlRoute: PriorityGearDotxmlRoute,
   RentRoute: RentRouteWithChildren,
   RockClimbingRoute: RockClimbingRoute,
   SaleRoute: SaleRouteWithChildren,

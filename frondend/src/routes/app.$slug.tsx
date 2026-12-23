@@ -7,6 +7,7 @@ import { ProductAvailability } from "@/components/ProductAvailability";
 import { ItemComparison } from "@/components/CatalogComparison";
 import { DeliveryTermsDisclosure } from "@/components/DeliveryTermsDisclosure";
 import { SALES_TEXT } from "@/lib/sales-text";
+import { RentalCartButton } from "@/components/RentalCartButton";
 import { formatPrice } from "@/lib/price";
 import {
   createFileRoute,
@@ -756,9 +757,7 @@ function RentalView({
   const hasEveningRate = EVENING_RENTAL_CATEGORY_SLUGS.has(
     category?.slug ?? ""
   );
-  const navigate = useNavigate();
   const { picker, viewer, variant } = useItemPhotos(item);
-  const booked = useIsInCart(item.slug);
   const salePrice = getSalePrice(item.price_per_day, item.sale_price_per_day);
   const displayPrice = getDisplayPrice(
     item.price_per_day,
@@ -769,22 +768,14 @@ function RentalView({
     item.sale_price_per_day
   );
 
-  const handleBook = () => {
-    if (booked) {
-      navigate({ to: "/checkout" });
-      return;
-    }
-    addToCart(1, item.slug, {
-      title: item.title,
-      category: category?.slug??item.category_id,
-      image: item.image,
-      price: displayPrice,
-      kind: "rental",
-      unit: "/сутки",
-      ...variant,
-    });
-    toast.success(`Заявка на бронирование отправлена: ${item.title}`);
-  };
+  const rentalCartAction = (
+    <RentalCartButton
+      item={item}
+      displayPrice={displayPrice}
+      category={category?.slug}
+      variant={variant}
+    />
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -867,22 +858,7 @@ function RentalView({
                   </span>
                 </div>
                 <CatalogColorPicker {...picker} />
-                <Button
-                  size="lg"
-                  className={
-                    booked
-                      ? "w-full font-body h-12 bg-foreground text-background hover:bg-foreground/90"
-                      : "w-full font-body h-12 bg-ember text-primary-foreground hover:bg-ember/90"
-                  }
-                  disabled={!item.available}
-                  onClick={handleBook}
-                >
-                  {!item.available
-                    ? "Сейчас занято"
-                    : booked
-                      ? "Открыть корзину"
-                      : "Забронировать"}
-                </Button>
+                {rentalCartAction}
                 {isBikeRental && (
                   <BikeRentalExtrasNote text={bikeRentalExtras} />
                 )}
@@ -959,22 +935,7 @@ function RentalView({
                 </div>
 
                 <CatalogColorPicker {...picker} />
-                <Button
-                  size="lg"
-                  className={
-                    booked
-                      ? "font-body h-12 bg-foreground text-background hover:bg-foreground/90"
-                      : "font-body h-12 bg-ember text-primary-foreground hover:bg-ember/90"
-                  }
-                  disabled={!item.available}
-                  onClick={handleBook}
-                >
-                  {!item.available
-                    ? "Сейчас занято"
-                    : booked
-                      ? "Открыть корзину"
-                      : "Забронировать"}
-                </Button>
+                {rentalCartAction}
                 {isBikeRental && <BikeRentalExtrasNote text={bikeRentalExtras} />}
                 <RentalRulesDisclosure variant="card" />
                 {hasEveningRate && (

@@ -3,11 +3,10 @@ import { Link } from "@tanstack/react-router";
 import { CatalogCardPhotos } from "./CatalogCardPhotos";
 import type { RentalItem } from "@/lib/catalog.functions";
 import { CATALOG_UI_TEXT } from "@/lib/catalog-ui-text";
-import { addToCart, useIsInCart } from "@/lib/cart";
+import { RentalCartButton } from "./RentalCartButton";
 import { getDiscountPercent, getDisplayPrice, getSalePrice } from "@/lib/discount";
 import { useLanguage } from "@/lib/i18n";
 import { getSiteText } from "@/lib/site-translations";
-import { toast } from "sonner";
 import { RentalRequirements } from "@/components/RentalRequirements";
 import { CompareButton } from "./CatalogComparison";
 import type { Comparison } from "@/hooks/use-comparison";
@@ -55,23 +54,8 @@ function RentalCard({
   displayPrice: number;
   discountPct: number | null;
 }) {
-  const inCart = useIsInCart(item.slug);
   const { lang } = useLanguage();
   const text = getSiteText(lang).common;
-  const handleAdd = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (inCart) return;
-    addToCart(1, item.slug, {
-      title: item.title,
-      category: item.category_id,
-      image: item.image,
-      price: displayPrice,
-      kind: "rental",
-      unit: text.perDay,
-    });
-    toast.success(text.addedToCart(item.title));
-  };
   return (
     <div
       className="group relative bg-card rounded-xl overflow-hidden flex flex-col transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
@@ -114,23 +98,7 @@ function RentalCard({
       </Link>
       <div className="px-5 pb-5 mt-auto opacity-100 translate-y-0">
         {comparison && <CompareButton item={item} comparison={comparison} />}
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={!item.available}
-          className={`flex items-center justify-center w-full h-11 rounded-full font-body text-xs sm:text-sm uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
-            inCart
-              ? "bg-foreground text-background hover:bg-foreground/90"
-              : "bg-ember text-primary-foreground hover:bg-ember/90"
-          }`}
-        >
-          {!item.available ? text.occupied : inCart ? text.inCart : (
-            <>
-              <span className="hidden sm:inline">{text.addToCart}</span>
-              <span className="sm:hidden">{text.addToCartShort}</span>
-            </>
-          )}
-        </button>
+        <RentalCartButton item={item} displayPrice={displayPrice} compact />
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import { SHOP_COMPLEMENT_MAP } from "./recommendations";
 import { SHOP_CARD_COLUMNS, RENTAL_CARD_COLUMNS } from "./catalog-columns";
 import { COMPARISON_LIMIT } from "./catalog-comparison";
 import { sortProductsByCatalogOrder } from "./product-order";
+import { prioritizeSkiRentalSets } from "./rental-offers";
 import { productFeatureStrings, readProductOrder } from "./product-order-metadata";
 
 const EMPTY_CATEGORY_ID = "00000000-0000-0000-0000-000000000000";
@@ -2022,7 +2023,7 @@ export const getRentalGroupView = createServerFn({ method: "GET" })
       subsByCat,
       activeCategory,
       activeSubcategory,
-      items,
+      items: prioritizeSkiRentalSets(items, group.slug, activeCategory?.slug, activeSubcategory?.slug),
     };
   });
 

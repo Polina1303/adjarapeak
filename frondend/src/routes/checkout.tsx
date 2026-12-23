@@ -1,4 +1,4 @@
-import { trackOrderResponse } from "@/lib/analytics";
+import { trackOrderEnquiry } from "@/lib/analytics";
 import { formatPrice } from "@/lib/price";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -25,7 +25,7 @@ import {
 import { getCartLineItems, type CartLineItem } from "@/lib/catalog.functions";
 import { resolveCatalogImage } from "@/lib/catalog-image";
 import { useLanguage, type Lang } from "@/lib/i18n";
-import { getOrderApiUrl } from "@/lib/order-api";
+import { getOrderApiUrl, requireAcceptedOrder } from "@/lib/order-api";
 import giftCardCart from "@/assets/gift-card-cart.png";
 import { toast } from "sonner";
 import { RentalWeekendOffer, SKI_RENTAL_CATEGORY_SLUGS } from "@/components/RentalWeekendOffer";
@@ -426,10 +426,8 @@ function CheckoutPage() {
         }),
       });
       const payload = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(payload?.msg || payload?.error || text.sendError);
-      }
-      trackOrderResponse(response.ok, payload);
+      requireAcceptedOrder(response.ok, payload, text.sendError);
+      trackOrderEnquiry(items.map((item) => item.kind));
       for (const line of selectedLines) removeFromCart(line.slug);
       setForm({
         name: "",

@@ -38,11 +38,15 @@ export function contactEvents(
 
 // The order endpoint acknowledges an accepted email request, not a payment.
 // Do not pass form values, customer details, or a monetary value to GTM.
-export function trackOrderResponse(ok: boolean, payload: unknown) {
-  if (!ok || !payload || typeof payload !== "object" ||
-      !("msg" in payload) || payload.msg !== "ok") return;
+export function trackOrderEnquiry(kinds: readonly ("shop" | "rental")[]) {
   try {
-    trackEvent("order_enquiry_success", { page_path: "/checkout" });
+    const sale = kinds.includes("shop");
+    const rental = kinds.includes("rental");
+    if (!sale && !rental) return;
+    trackEvent("order_enquiry_success", {
+      page_path: "/checkout",
+      order_type: sale && rental ? "mixed" : rental ? "rental" : "sale",
+    });
   } catch {
     // A blocked analytics script must not cause an order retry.
   }
