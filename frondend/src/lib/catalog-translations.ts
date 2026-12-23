@@ -77,16 +77,19 @@ const RENT_GROUP_LABELS: Record<Lang, Record<string, string>> = {
   RU: {
     sports: "Спортивное",
     skiing: "Горнолыжное",
+    skiRental: "Горнолыжный прокат",
     tourism: "Туристическое",
   },
   EN: {
     sports: "SPORTS RENTAL",
     skiing: "SKI RENTAL",
+    skiRental: "Ski and snowboard rental",
     tourism: "TOURISM RENTAL",
   },
   GE: {
     sports: "სპორტული",
     skiing: "სამთოსათხილამურო",
+    skiRental: "თხილამურებისა და სნოუბორდის ქირაობა",
     tourism: "ტურისტული",
   },
 };

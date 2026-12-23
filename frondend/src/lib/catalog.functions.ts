@@ -1386,6 +1386,13 @@ export const listRelatedProducts = createServerFn({ method: "GET" })
   });
 
 // ---------- Rentals ----------
+function orderedRentalGroups(groups: RentalGroup[] | null) {
+  // Keep the catalog's sort_order for all groups after ski rentals.
+  return [...(groups ?? [])].sort(
+    (a, b) => Number(b.slug === "skiRental") - Number(a.slug === "skiRental"),
+  );
+}
+
 export const listRentalGroups = createServerFn({ method: "GET" }).handler(async () => {
   const [{ data: groups, error }, { data: cats }, { data: items }] = await Promise.all([
     supabase.from("rental_groups").select("*").order("sort_order"),
@@ -1408,7 +1415,7 @@ export const listRentalGroups = createServerFn({ method: "GET" }).handler(async 
     const g = catToGroup.get(it.category_id);
     if (g && !groupImage[g]) groupImage[g] = it.image;
   }
-  return ((groups ?? []) as RentalGroup[]).map((g) => ({
+  return orderedRentalGroups(groups).map((g) => ({
     ...g,
     image: RENTAL_GROUP_IMAGE_OVERRIDES[g.slug] ?? g.image ?? groupImage[g.id] ?? null,
   }));
@@ -1422,7 +1429,7 @@ export const listAllRentalCategories = createServerFn({ method: "GET" }).handler
   if (ge) throw new Error(ge.message);
   if (ce) throw new Error(ce.message);
   return {
-    groups: (groups ?? []) as RentalGroup[],
+    groups: orderedRentalGroups(groups),
     categories: (cats ?? []) as RentalCategory[],
   };
 });
@@ -1759,7 +1766,7 @@ export const getCatalogNav = createServerFn({ method: "GET" }).handler(async () 
   return {
     shopGroups: normalizedShopGroups,
     shopCategories: [...normalizedShopCategories, ...createBoardsCategories()],
-    rentalGroups: ((rentGroups ?? []) as RentalGroup[]).map((group) => ({
+    rentalGroups: orderedRentalGroups(rentGroups).map((group) => ({
       ...group,
       image: RENTAL_GROUP_IMAGE_OVERRIDES[group.slug] ?? group.image,
     })),
@@ -1916,7 +1923,7 @@ export const getRentalGroupView = createServerFn({ method: "GET" })
     const group =
       ((groups ?? []) as RentalGroup[]).find((g) => g.slug === data.groupSlug) ?? null;
     if (!group) return null;
-    const visibleGroups = ((groups ?? []) as RentalGroup[]).map((g) => ({
+    const visibleGroups = orderedRentalGroups(groups).map((g) => ({
       ...g,
       image: RENTAL_GROUP_IMAGE_OVERRIDES[g.slug] ?? g.image,
     }));

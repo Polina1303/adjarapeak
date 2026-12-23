@@ -39,10 +39,9 @@ type Props = {
   breadcrumbs?: Crumb[];
   emptyText?: string;
   children?: ReactNode;
-  afterItems?: ReactNode;
 };
 
-export function TilePicker({ title, items, buildHref, breadcrumbs, emptyText, children, afterItems }: Props) {
+export function TilePicker({ title, items, buildHref, breadcrumbs, emptyText, children }: Props) {
   const { lang } = useLanguage();
   const text = TILE_TEXT[lang];
 
@@ -87,7 +86,7 @@ export function TilePicker({ title, items, buildHref, breadcrumbs, emptyText, ch
               {emptyText ?? text.empty}
             </p>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+            <div className={`grid grid-cols-2 gap-5 sm:grid-cols-3 ${items.length > 3 ? "lg:grid-cols-4" : ""}`}>
               {items.map((item, i) => {
                 const href = buildHref(item.slug);
                 const tileInner = (
@@ -111,6 +110,7 @@ export function TilePicker({ title, items, buildHref, breadcrumbs, emptyText, ch
                 return (
                   <motion.div
                     key={item.id}
+                    className={items.length === 3 ? "mx-auto w-full max-w-80" : undefined}
                     initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
@@ -139,7 +139,6 @@ export function TilePicker({ title, items, buildHref, breadcrumbs, emptyText, ch
               })}
             </div>
           )}
-          {afterItems}
         </div>
       </main>
       <Footer />

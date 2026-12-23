@@ -67,10 +67,7 @@ export const Route = createFileRoute("/")({
       getHomeSalesSelections().catch(() => ({ ski: [], fitness: [] })),
     ]).then(([groups, rentalGroups, selections]) => ({
       groups: sortHomeGroups(groups),
-      rentalGroups: [...rentalGroups].sort(
-        (a, b) =>
-          Number(b.slug === "skiRental") - Number(a.slug === "skiRental"),
-      ),
+      rentalGroups,
       selections,
     })),
   }),
