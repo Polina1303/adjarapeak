@@ -49,7 +49,7 @@ import {
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { absoluteSiteUrl, canonicalLink } from "@/lib/seo";
 import { useLanguage, type Lang } from "@/lib/i18n";
-import { RentalWeekendOffer } from "@/components/RentalWeekendOffer";
+import { RentalWeekendOffer, SKI_RENTAL_CATEGORY_SLUGS } from "@/components/RentalWeekendOffer";
 import {
   EVENING_RENTAL_CATEGORY_SLUGS,
   RentalEveningOffer,
@@ -752,6 +752,7 @@ function RentalView({
   const { lang } = useLanguage();
   const bikeRentalExtras = BIKE_RENTAL_EXTRAS_TEXT[lang];
   const isBikeRental = category?.slug === "rentBIKE";
+  const isSkiRental = group?.slug === "skiRental" && SKI_RENTAL_CATEGORY_SLUGS.has(category?.slug ?? "");
   const hasEveningRate = EVENING_RENTAL_CATEGORY_SLUGS.has(
     category?.slug ?? ""
   );
@@ -892,7 +893,7 @@ function RentalView({
                   </div>
                 )}
                 <div className="mt-3">
-                  <RentalWeekendOffer />
+                  <RentalWeekendOffer variant={isSkiRental ? "ski" : "general"} />
                 </div>
               </div>
 
@@ -983,7 +984,7 @@ function RentalView({
                 )}
                 {!hasEveningRate && (
                   <div className="mt-3">
-                    <RentalWeekendOffer />
+                    <RentalWeekendOffer variant={isSkiRental ? "ski" : "general"} />
                   </div>
                 )}
               </div>

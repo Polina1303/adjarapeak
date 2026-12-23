@@ -39,9 +39,10 @@ type Props = {
   breadcrumbs?: Crumb[];
   emptyText?: string;
   children?: ReactNode;
+  afterItems?: ReactNode;
 };
 
-export function TilePicker({ title, items, buildHref, breadcrumbs, emptyText, children }: Props) {
+export function TilePicker({ title, items, buildHref, breadcrumbs, emptyText, children, afterItems }: Props) {
   const { lang } = useLanguage();
   const text = TILE_TEXT[lang];
 
@@ -138,6 +139,7 @@ export function TilePicker({ title, items, buildHref, breadcrumbs, emptyText, ch
               })}
             </div>
           )}
+          {afterItems}
         </div>
       </main>
       <Footer />

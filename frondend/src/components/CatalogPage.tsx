@@ -16,6 +16,7 @@ import { ComparisonBar, ComparisonFilter } from "@/components/CatalogComparison"
 import { useComparison } from "@/hooks/use-comparison";
 import { TentRentalFilters } from "@/components/TentRentalFilters";
 import { WeekendPickup } from "@/components/WeekendPickup";
+import { RentalWeekendOffer, SKI_RENTAL_CATEGORY_SLUGS } from "@/components/RentalWeekendOffer";
 import {
   EVENING_RENTAL_CATEGORY_SLUGS,
   RentalEveningOffer,
@@ -334,7 +335,8 @@ export function CatalogPage(props: ShopProps | RentalProps) {
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const visibleItems = filteredItems.slice(0, visibleCount);
   const hasMore = count > visibleCount;
-  const skiSeo = !isShop && props.group.slug === "skiRental" && !props.activeCategory ? skiRentalSeo[lang] : null;
+  const isSkiRental = !isShop && props.group.slug === "skiRental";
+  const skiSeo = isSkiRental && !props.activeCategory ? skiRentalSeo[lang] : null;
   const groupSeo = isShop && !props.activeCategory ? getCategorySeo(props.group.slug,lang) : null;
   const groupTitle = catalogTranslations.group(props.kind, props.group.slug, props.group.title);
   const translateCategoryTitle = (category: ShopCategory | RentalCategory) =>
@@ -404,6 +406,8 @@ export function CatalogPage(props: ShopProps | RentalProps) {
     props.kind === "rentals" &&
     props.group.slug === "sportsRental" &&
     (!props.activeCategory || EVENING_RENTAL_CATEGORY_SLUGS.has(props.activeCategory.slug));
+  const showsSkiOffer = isSkiRental &&
+    (!props.activeCategory || SKI_RENTAL_CATEGORY_SLUGS.has(props.activeCategory.slug));
   const activeCategorySubcategories = props.activeCategory
     ? props.subsByCat[props.activeCategory.id] ?? []
     : [];
@@ -640,7 +644,8 @@ export function CatalogPage(props: ShopProps | RentalProps) {
               </p>
             </div>
 
-            {props.kind === "rentals" && props.group.slug === "skiRental" && <WeekendPickup />}
+            {showsSkiOffer && <RentalWeekendOffer variant="overview" />}
+            {isSkiRental && <WeekendPickup />}
             {showsEveningOffer && <RentalEveningOffer />}
 
             {isShop && props.group.slug === "climbing" && <PetzlOrderOffer />}

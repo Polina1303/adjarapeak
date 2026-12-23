@@ -222,7 +222,7 @@ type CartRentalRow = Pick<
   | "available"
   | "shortly"
   | "description"
->;
+> & { rental_categories: { slug: string } | null };
 
 function normalizeShopProductColors(value: unknown): ShopProduct["colors"] {
   if (!Array.isArray(value)) return [];
@@ -1643,6 +1643,7 @@ export const getRentalItemBySlug = createServerFn({ method: "GET" })
 export type CartLineItem = {
   slug: string;
   kind: "shop" | "rental";
+  rentalCategory?: string;
   title: string;
   image: string | null;
   price: number;
@@ -1669,7 +1670,7 @@ export const getCartLineItems = createServerFn({ method: "GET" })
       lookupSlugs.length
         ? supabase
             .from("rental_items")
-            .select("*")
+            .select("*, rental_categories(slug)")
             .in("slug", lookupSlugs)
         : Promise.resolve({ data: [] as CartRentalRow[] }),
     ]);
@@ -1704,6 +1705,7 @@ export const getCartLineItems = createServerFn({ method: "GET" })
       map.set(r.slug, {
         slug: r.slug,
         kind: "rental",
+        rentalCategory: r.rental_categories?.slug,
         title: r.title,
         image: r.image,
         price: getDisplayPrice(r.price_per_day, r.sale_price_per_day),

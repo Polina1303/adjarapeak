@@ -28,7 +28,7 @@ import { useLanguage, type Lang } from "@/lib/i18n";
 import { getOrderApiUrl } from "@/lib/order-api";
 import giftCardCart from "@/assets/gift-card-cart.png";
 import { toast } from "sonner";
-import { RentalWeekendOffer } from "@/components/RentalWeekendOffer";
+import { RentalWeekendOffer, SKI_RENTAL_CATEGORY_SLUGS } from "@/components/RentalWeekendOffer";
 
 type CheckoutText = {
   cartTitle: string;
@@ -340,7 +340,11 @@ function CheckoutPage() {
     const d = effective(l);
     return d ? sum + d.price * l.qty : sum;
   }, 0);
-  const hasRental = selectedLines.some((l) => effective(l)?.kind === "rental");
+  const selectedRentals = selectedLines.filter((line) => effective(line)?.kind === "rental");
+  const hasRental = selectedRentals.length > 0;
+  const hasSkiRental = selectedRentals.some((line) =>
+    SKI_RENTAL_CATEGORY_SLUGS.has(details[line.slug]?.rentalCategory ?? line.category ?? "")
+  );
 
   const rentalLines = lines.filter((l) => effective(l)?.kind === "rental");
   const shopLines = lines.filter((l) => {
@@ -694,7 +698,7 @@ function CheckoutPage() {
                   {text.note}
                 </p>
 
-                {hasRental && <RentalWeekendOffer />}
+                {hasRental && <RentalWeekendOffer variant={hasSkiRental ? "ski" : "general"} />}
 
                 <Button
                   type="submit"
