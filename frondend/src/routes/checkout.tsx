@@ -17,6 +17,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  cartItemCount,
+  cartLineKey,
+  cartLineTitle,
   useCartLines,
   removeFromCart,
   setCartQty,
@@ -55,6 +58,7 @@ type CheckoutText = {
   submit: string;
   loading: string;
   rentalPricePerDay: string;
+  sizeLabel: string;
   unavailable: string;
   decrease: string;
   increase: string;
@@ -99,6 +103,7 @@ const CHECKOUT_TEXT: Record<Lang, CheckoutText> = {
     submit: "Оформить заказ",
     loading: "Загрузка…",
     rentalPricePerDay: "Цена за сутки аренды",
+    sizeLabel: "Размер",
     unavailable: "Нет в наличии",
     decrease: "Уменьшить",
     increase: "Увеличить",
@@ -142,6 +147,7 @@ const CHECKOUT_TEXT: Record<Lang, CheckoutText> = {
     submit: "Place order",
     loading: "Loading…",
     rentalPricePerDay: "Price per rental day",
+    sizeLabel: "Size",
     unavailable: "Out of stock",
     decrease: "Decrease",
     increase: "Increase",
@@ -185,6 +191,7 @@ const CHECKOUT_TEXT: Record<Lang, CheckoutText> = {
     submit: "შეკვეთის გაფორმება",
     loading: "იტვირთება…",
     rentalPricePerDay: "ქირაობის ერთი დღის ფასი",
+    sizeLabel: "ზომა",
     unavailable: "არ არის მარაგში",
     decrease: "შემცირება",
     increase: "გაზრდა",
@@ -241,11 +248,11 @@ function CheckoutPage() {
   });
   const [submitting, setSubmitting] = useState(false);
 
-  const slugsKey = lines.map((l) => l.slug).join(",");
+  const lineKeys = JSON.stringify(lines.map(cartLineKey));
 
   useEffect(() => {
     if (lines.length === 0) return;
-    const missing = lines.filter((l) => !details[l.slug]).map((l) => l.slug);
+    const missing = [...new Set(lines.filter((l) => !details[l.slug]).map((l) => l.slug))];
     if (missing.length === 0) return;
     setLoading(true);
     getCartLineItems({ data: { slugs: missing } })
@@ -263,51 +270,48 @@ function CheckoutPage() {
           (l) => missing.includes(l.slug) && !resolved.has(l.slug) && !l.title
         );
         if (stale.length > 0) {
-          for (const l of stale) removeFromCart(l.slug);
+          for (const l of stale) removeFromCart(l.slug, l);
           toast.info(
             stale.length === 1 ? text.staleOne : text.staleMany(stale.length)
           );
         }
       })
       .finally(() => setLoading(false));
-  }, [slugsKey, text]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lineKeys, text]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Default-select all lines as they arrive
   useEffect(() => {
     setSelected((prev) => {
       const next = { ...prev };
       let changed = false;
-      for (const l of lines) {
-        if (!(l.slug in next)) {
-          next[l.slug] = true;
+      const keys = new Set(lines.map(cartLineKey));
+      for (const key of keys) {
+        if (!(key in next)) {
+          next[key] = true;
           changed = true;
         }
       }
       // Remove entries no longer in cart
-      for (const slug of Object.keys(next)) {
-        if (!lines.find((l) => l.slug === slug)) {
-          delete next[slug];
+      for (const key of Object.keys(next)) {
+        if (!keys.has(key)) {
+          delete next[key];
           changed = true;
         }
       }
       return changed ? next : prev;
     });
-  }, [slugsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lines]);
 
-  const allSelected = lines.length > 0 && lines.every((l) => selected[l.slug]);
-  const selectedLines = lines.filter((l) => selected[l.slug]);
-  const totalItems = selectedLines.reduce((s, l) => s + l.qty, 0);
+  const selectedLines = lines.filter((l) => selected[cartLineKey(l)]);
+  const allSelected = lines.length > 0 && selectedLines.length === lines.length;
+  const totalItems = cartItemCount(selectedLines);
 
   // Prefer fresh server detail; fall back to metadata captured at add-to-cart
   // time. This keeps titles/images/prices correct even when the cart slug
   // can no longer be resolved against the catalog (e.g. stale slug).
   function effective(line: CartLine): CartLineItem | undefined {
     const d = details[line.slug];
-    if (d) return line.selectedColor ? {
-      ...d,
-      title: `${d.title} (${line.selectedColor})`,
-      image: line.variantImage || d.image,
-    } : d;
+    if (d) return line.variantImage ? { ...d, image: line.variantImage } : d;
     const giftCardAmount = line.slug.match(/^giftcard-(\d+)$/)?.[1];
     if (giftCardAmount) {
       return {
@@ -326,7 +330,7 @@ function CheckoutPage() {
         slug: line.slug,
         kind: line.kind ?? "shop",
         title: line.title,
-        image: line.image ?? null,
+        image: line.variantImage || line.image || null,
         price: line.price ?? 0,
         unit: line.unit ?? "",
         available: true,
@@ -354,14 +358,13 @@ function CheckoutPage() {
 
   function toggleAll(value: boolean) {
     const next: Record<string, boolean> = {};
-    for (const l of lines) next[l.slug] = value;
+    for (const l of lines) next[cartLineKey(l)] = value;
     setSelected(next);
   }
 
   function removeSelected() {
-    const toRemove = lines.filter((l) => selected[l.slug]);
-    if (toRemove.length === 0) return;
-    for (const l of toRemove) removeFromCart(l.slug);
+    if (selectedLines.length === 0) return;
+    for (const l of selectedLines) removeFromCart(l.slug, l);
     toast.success(text.selectedRemoved);
   }
 
@@ -385,7 +388,7 @@ function CheckoutPage() {
         return {
           slug: line.slug,
           productUrl: `https://adjarapeak.ge/app/${encodeURIComponent(line.slug)}`,
-          title: item.title,
+          title: cartLineTitle(item.title, line, text.sizeLabel),
           quantity: line.qty,
           price: item.price,
           total: item.price * line.qty,
@@ -428,7 +431,7 @@ function CheckoutPage() {
       const payload = await response.json().catch(() => null);
       requireAcceptedOrder(response.ok, payload, text.sendError);
       trackOrderEnquiry(items.map((item) => item.kind));
-      for (const line of selectedLines) removeFromCart(line.slug);
+      for (const line of selectedLines) removeFromCart(line.slug, line);
       setForm({
         name: "",
         phone: "",
@@ -491,7 +494,7 @@ function CheckoutPage() {
                 {text.cartTitle}
               </h1>
               <span className="font-body text-sm md:text-base text-muted-foreground">
-                {text.itemCount(lines.length)}
+                {text.itemCount(cartItemCount(lines))}
               </span>
             </div>
           </div>
@@ -757,7 +760,7 @@ function CheckoutGroup({
             {title}
           </span>
           <span className="font-display text-sm md:text-base font-semibold uppercase tracking-wider text-foreground">
-            {text.groupCount(lines.length)}
+            {text.groupCount(cartItemCount(lines))}
           </span>
         </span>
         {expanded ? (
@@ -770,13 +773,13 @@ function CheckoutGroup({
         <ul className="divide-y divide-border">
           {lines.map((line) => (
             <CheckoutRow
-              key={line.slug}
+              key={cartLineKey(line)}
               line={line}
               detail={resolve(line)}
               loading={loading && !resolve(line)}
-              selected={!!selected[line.slug]}
+              selected={!!selected[cartLineKey(line)]}
               text={text}
-              onToggle={(v) => setSelected((s) => ({ ...s, [line.slug]: v }))}
+              onToggle={(v) => setSelected((s) => ({ ...s, [cartLineKey(line)]: v }))}
             />
           ))}
         </ul>
@@ -824,7 +827,7 @@ function CheckoutRow({
         >
           <img
             src={img}
-            alt={detail?.title ?? line.slug}
+            alt={cartLineTitle(detail?.title ?? line.slug, line)}
             loading="lazy"
             decoding="async"
             onError={(e) => {
@@ -843,8 +846,13 @@ function CheckoutRow({
               params={{ slug: line.slug }}
               className="font-display text-sm md:text-base font-semibold text-foreground hover:text-ember transition-colors line-clamp-2"
             >
-              {detail?.title ?? (loading ? text.loading : line.slug)}
+              {detail ? cartLineTitle(detail.title, line) : (loading ? text.loading : line.slug)}
             </Link>
+            {line.selectedSize && (
+              <div className="font-body text-sm font-medium mt-1 break-words">
+                {text.sizeLabel} {line.selectedSize}
+              </div>
+            )}
             {detail?.description && (
               <div className="font-body text-xs text-muted-foreground mt-1 line-clamp-2">
                 {detail.description}
@@ -877,7 +885,7 @@ function CheckoutRow({
           <div className="flex items-center gap-2 md:self-start">
             <button
               type="button"
-              onClick={() => setCartQty(line.slug, line.qty - 1)}
+              onClick={() => setCartQty(line.slug, line.qty - 1, line)}
               className="h-9 w-9 rounded-md border border-border flex items-center justify-center text-muted-foreground hover:text-ember hover:border-ember transition-colors"
               aria-label={text.decrease}
             >
@@ -888,7 +896,7 @@ function CheckoutRow({
             </div>
             <button
               type="button"
-              onClick={() => setCartQty(line.slug, line.qty + 1)}
+              onClick={() => setCartQty(line.slug, line.qty + 1, line)}
               className="h-9 w-9 rounded-md border border-border flex items-center justify-center text-muted-foreground hover:text-ember hover:border-ember transition-colors"
               aria-label={text.increase}
             >
