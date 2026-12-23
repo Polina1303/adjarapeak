@@ -2,7 +2,8 @@ import { getDisplayPrice } from "./discount.ts";
 import { absoluteSiteUrl } from "./seo.ts";
 
 // Offer IDs are the public slugs. Only enroll individually reviewed products.
-// SKIFREE S3 is paused. Snowboards and JOINFIT are managed in other sources.
+// Existing SKIFREE S1/S3/S5, LUCKYBOO Astronaut and L2 XS offers are paused
+// in Merchant Center. Snowboards and JOINFIT are managed in other sources.
 const categories = {
   jackets: "Горнолыжные куртки",
   pants: "Горнолыжные штаны",
@@ -27,10 +28,8 @@ type Offer = [
 ];
 
 const offers: Offer[] = [
-  ["skifree-s1-anorak", "SKIFREE", "jackets"],
   ["skifree-s2-ski-pants", "SKIFREE", "pants"],
   ["skifree-s4-ski-jacket", "SKIFREE", "jackets"],
-  ["skifree-s5-black-ski-jacket", "SKIFREE", "jackets"],
   ["skifree-s8-ski-bib", "SKIFREE", "suits"],
   ["terro-x3-snowboard-boots", "TERROR", "boots"],
   ["terro-patron-p1-helmet", "TERRO", "helmets"],
@@ -42,9 +41,7 @@ const offers: Offer[] = [
   ["dragon-optical-x1s-whiteout-24-25", "Dragon Optical", "goggles"],
   ["quechua-ski100-141-150", "Quechua", "suits"],
   ["wedze-500-toddler-96-112", "WEDZE", "suits"],
-  ["luckyboo-astronaut-snowsuit", "LUCKYBOO", "suits"],
   ["luckyboo-l2-helmet", "LUCKYBOO", "helmets"],
-  ["luckyboo-l2-mittens-xs", "LUCKYBOO", "gloves", ["luckyboo-l2-mittens", "XS"]],
   ["luckyboo-l2-mittens-s", "LUCKYBOO", "gloves", ["luckyboo-l2-mittens", "S"]],
   ["luckyboo-l2-mittens-m", "LUCKYBOO", "gloves", ["luckyboo-l2-mittens", "M"]],
   ["luckyboo-l2-mittens-l", "LUCKYBOO", "gloves", ["luckyboo-l2-mittens", "L"]],

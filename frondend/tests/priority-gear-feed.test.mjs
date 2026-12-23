@@ -13,6 +13,7 @@ const noWebp = () => undefined;
 test("only reviewed offers with explicit visibility, stock, image and price enter the feed", () => {
   assert.equal(new Set(priorityGearSlugs).size, priorityGearSlugs.length);
   for (const slug of [...boardSlugs, "terro-f-carve-x-genin-26-27", "terro-glacier-snowboard",
+    "skifree-s1-anorak", "skifree-s5-black-ski-jacket", "luckyboo-astronaut-snowsuit", "luckyboo-l2-mittens-xs",
     "skifree-s3-ski-jacket", "skifree-future-model", "joinfit", "venum-boxing-gloves-replica-16-oz"]) {
     assert.ok(!priorityGearSlugs.includes(slug));
     assert.doesNotMatch(priorityGearFeed([{ ...jacket, slug }], noWebp), /<item>/);
@@ -58,13 +59,13 @@ test("AVIF is replaced with the site's optimized WebP only when built", () => {
 
 test("size, colour and weight variants keep stable ids without guessing dimensions", () => {
   const feed = priorityGearFeed([
-    { ...jacket, slug: "luckyboo-l2-mittens-xs", title: "Варежки LUCKYBOO XS" },
+    { ...jacket, slug: "luckyboo-l2-mittens-m", title: "Варежки LUCKYBOO M" },
     { ...jacket, slug: "luckyboo-l2-mittens-s", title: "Варежки LUCKYBOO S" },
     { ...jacket, slug: "terro-t4-infinity-white", title: "Шлем TERRO T4 WHITE" },
     { ...jacket, slug: "york-adjustable-dumbbell-set-case-20kg", title: "Гантели York 20 кг" },
   ], noWebp);
   assert.equal(feed.match(/<g:item_group_id>luckyboo-l2-mittens</g).length, 2);
-  assert.match(feed, /<g:size>XS</);
+  assert.match(feed, /<g:size>M</);
   assert.match(feed, /<g:size>S</);
   assert.match(feed, /<g:color>белый</);
   assert.match(feed, /<g:name>weight<\/g:name><g:value>20 кг</);
