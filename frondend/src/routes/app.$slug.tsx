@@ -6,6 +6,7 @@ import { productMetadata, socialMetadata } from "@/lib/seo-content";
 import { ProductAvailability } from "@/components/ProductAvailability";
 import { ItemComparison } from "@/components/CatalogComparison";
 import { DeliveryTermsDisclosure } from "@/components/DeliveryTermsDisclosure";
+import { getSiteText } from "@/lib/site-translations";
 import { SALES_TEXT } from "@/lib/sales-text";
 import { RentalCartButton } from "@/components/RentalCartButton";
 import { formatPrice } from "@/lib/price";
@@ -448,12 +449,19 @@ function ProductView({
   const navigate = useNavigate();
   const { picker, viewer, variant } = useItemPhotos(product);
 
-  const inCart = useIsInCart(product.slug);
+  const text = getSiteText(lang).common;
+  const [choice, setChoice] = useState<string>();
+  const sizes = [...new Set(product.sizes)];
+  const selectedSize = sizes.length === 1 ? sizes[0] : sizes.find((size) => size === choice);
+  const needsSize = sizes.length > 0 && !selectedSize;
+  const inCart = useIsInCart(product.slug, {
+    selectedSize,
+    selectedColor: variant.selectedColor,
+  }) && !needsSize;
   const salePrice = getSalePrice(product.price, product.sale_price);
   const displayPrice = getDisplayPrice(product.price, product.sale_price);
   const discountPct = getDiscountPercent(product.price, product.sale_price);
   const showsKidsGift = product.in_stock && isKidsRollerOfferProduct(product);
-  const hasSizes = (product.sizes?.length ?? 0) > 0;
   const groupTitle = group
     ? catalogTranslations.group("shop", group.slug, group.title)
     : null;
@@ -479,6 +487,10 @@ function ProductView({
 
   const localizedSeo=productMetadata(product.title,product.description,categoryTitle??groupTitle??"",lang);
   const handleAddToCart = () => {
+    if (needsSize) {
+      toast.error(text.sizeRequired, { id: "shop-size-required" });
+      return;
+    }
     if (inCart) {
       navigate({ to: "/checkout" });
       return;
@@ -488,12 +500,57 @@ function ProductView({
       category: category?.slug??product.category_id,
       image: product.image,
       ...variant,
+      selectedSize,
       price: displayPrice,
       kind: "shop",
       unit: "",
     });
-    toast.success(`${product.title} добавлен в корзину`);
+    toast.success(text.addedToCart(selectedSize ? `${product.title} · ${selectedSize}` : product.title));
   };
+
+  const sizePicker = sizes.length > 0 && (
+    <fieldset className="mb-4 min-w-0" data-no-translate>
+      <legend className="mb-2 text-xs font-body uppercase tracking-[0.12em] text-muted-foreground">
+        {category?.slug === "snowboardsky" ? text.boardLength : text.size}
+      </legend>
+      <div className="flex items-center gap-2 flex-wrap">
+        {sizes.map((size) => (
+          <button
+            key={size}
+            type="button"
+            aria-pressed={selectedSize === size}
+            onClick={() => {
+              setChoice(size);
+              toast.dismiss("shop-size-required");
+            }}
+            className="min-w-11 min-h-11 px-3 py-2 rounded-md border border-border font-body text-sm text-foreground transition-colors hover:border-ember focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+          >
+            {size}
+          </button>
+        ))}
+      </div>
+      {product.in_stock && (
+        <p className="mt-2 font-body text-xs leading-relaxed text-muted-foreground">
+          {text.sizeConfirmation}
+        </p>
+      )}
+    </fieldset>
+  );
+
+  const purchaseButton = (
+    <Button
+      type="button"
+      className={
+        inCart
+          ? "w-full font-body bg-foreground text-background hover:bg-foreground/90"
+          : "w-full font-body bg-ember text-primary-foreground hover:bg-ember/90"
+      }
+      onClick={handleAddToCart}
+      disabled={!product.in_stock}
+    >
+      {inCart ? text.openCart : text.addToCart}
+    </Button>
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -592,24 +649,7 @@ function ProductView({
 
               <div className="lg:hidden">
                 <CatalogColorPicker {...picker} />
-                {hasSizes && (
-                  <div className="mb-4">
-                    <div className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground mb-2">
-                      Размер
-                    </div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {product.sizes.map((s, i) => (
-                        <button
-                          key={`m-s-${s}-${i}`}
-                          type="button"
-                          className="min-w-[40px] h-10 px-3 rounded-md border border-border font-body text-sm text-foreground hover:border-ember hover:text-ember transition-colors"
-                        >
-                          {s}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                {sizePicker}
                 <div className="flex items-baseline gap-3 mb-4 flex-wrap">
                   <span className="font-display font-bold text-ember text-4xl">
                     {displayPrice > 0 ? formatPrice(displayPrice) : null}
@@ -629,17 +669,7 @@ function ProductView({
                   </span>
                 </div>
                 {showsKidsGift && <div className="mb-4"><KidsRollerGiftNote /></div>}
-                <Button
-                  className={
-                    inCart
-                      ? "w-full font-body bg-foreground text-background hover:bg-foreground/90"
-                      : "w-full font-body bg-ember text-primary-foreground hover:bg-ember/90"
-                  }
-                  onClick={handleAddToCart}
-                  disabled={!product.in_stock}
-                >
-                  {inCart ? "Открыть корзину" : "В корзину"}
-                </Button>
+                {purchaseButton}
                 <DeliveryTermsDisclosure />
               </div>
 
@@ -695,35 +725,8 @@ function ProductView({
                 </div>
                 {showsKidsGift && <div className="mb-5"><KidsRollerGiftNote /></div>}
                 <CatalogColorPicker {...picker} />
-                {hasSizes && (
-                  <div className="mb-6">
-                    <div className="text-xs font-body uppercase tracking-[0.12em] text-muted-foreground mb-2">
-                      Размер
-                    </div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {product.sizes.map((s, i) => (
-                        <button
-                          key={`${s}-${i}`}
-                          type="button"
-                          className="min-w-[40px] h-10 px-3 rounded-md border border-border font-body text-sm text-foreground hover:border-ember hover:text-ember transition-colors"
-                        >
-                          {s}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <Button
-                  className={
-                    inCart
-                      ? "w-full font-body bg-foreground text-background hover:bg-foreground/90"
-                      : "w-full font-body bg-ember text-primary-foreground hover:bg-ember/90"
-                  }
-                  onClick={handleAddToCart}
-                  disabled={!product.in_stock}
-                >
-                  {inCart ? "Открыть корзину" : "В корзину"}
-                </Button>
+                {sizePicker}
+                {purchaseButton}
                 <DeliveryTermsDisclosure />
               </div>
             </div>

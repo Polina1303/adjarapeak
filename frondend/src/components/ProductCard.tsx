@@ -3,11 +3,10 @@ import { formatPrice } from "@/lib/price";
 import { Link } from "@tanstack/react-router";
 import { CatalogCardPhotos } from "./CatalogCardPhotos";
 import type { ShopProduct } from "@/lib/catalog.functions";
-import { addToCart, useIsInCart, openCart } from "@/lib/cart";
+import { ProductCartButton } from "./ProductCartButton";
 import { getDiscountPercent, getDisplayPrice, getSalePrice } from "@/lib/discount";
 import { useLanguage } from "@/lib/i18n";
 import { getSiteText } from "@/lib/site-translations";
-import { toast } from "sonner";
 import { Gift } from "lucide-react";
 import { isKidsRollerOfferProduct } from "@/lib/kids-roller-offer";
 import { KIDS_ROLLER_OFFER_TEXT } from "@/components/KidsRollerOffer";
@@ -24,27 +23,9 @@ export function ProductCard({ product: p, bordered = false, categoryLabel, analy
   const salePrice = getSalePrice(p.price, p.sale_price);
   const displayPrice = getDisplayPrice(p.price, p.sale_price);
   const discountPct = getDiscountPercent(p.price, p.sale_price);
-  const inCart = useIsInCart(p.slug);
   const { lang } = useLanguage();
   const text = getSiteText(lang).common;
   const colors = Array.isArray(p.colors) ? p.colors : [];
-  const handleAdd = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (inCart) {
-      openCart();
-      return;
-    }
-    addToCart(1, p.slug, {
-      title: p.title,
-      category: analyticsCategory??p.category_id,
-      image: p.image,
-      price: displayPrice,
-      kind: "shop",
-      unit: "",
-    });
-    toast.success(text.addedToCart(p.title));
-  };
   return (
     <div
       className={`group relative bg-card rounded-xl overflow-hidden flex flex-col h-full transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 ${
@@ -114,23 +95,11 @@ export function ProductCard({ product: p, bordered = false, categoryLabel, analy
       </Link>
       <div className="px-4 pb-4 mt-auto opacity-100 translate-y-0">
         {comparisonAction}
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={!p.in_stock}
-          className={`flex items-center justify-center w-full h-10 rounded-full font-body text-xs uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
-            inCart
-              ? "bg-foreground text-background hover:bg-foreground/90"
-              : "bg-ember text-primary-foreground hover:bg-ember/90"
-          }`}
-        >
-          {!p.in_stock ? text.outOfStock : inCart ? text.inCart : (
-            <>
-              <span className="hidden sm:inline">{text.addToCart}</span>
-              <span className="sm:hidden">{text.addToCartShort}</span>
-            </>
-          )}
-        </button>
+        <ProductCartButton
+          product={p}
+          displayPrice={displayPrice}
+          analyticsCategory={analyticsCategory}
+        />
       </div>
     </div>
   );

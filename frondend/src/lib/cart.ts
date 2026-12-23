@@ -1,4 +1,4 @@
-import { trackEvent } from "./analytics";
+import { trackEvent } from "./analytics.ts";
 import { useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "ap_cart_v2";
@@ -14,12 +14,37 @@ export type CartLineMeta = {
   category?: string;
   image?: string | null;
   selectedColor?: string;
+  selectedSize?: string;
   variantImage?: string;
   price?: number;
   kind?: "shop" | "rental";
   unit?: "" | "/сутки" | "/day" | "/დღე";
 };
 export type CartLine = { slug: string; qty: number } & CartLineMeta;
+type CartVariant = Pick<CartLineMeta, "selectedColor" | "selectedSize" | "kind">;
+
+// A rental is still booked once per slug. Shop variants share catalog data,
+// but each size/color pair has its own quantity and checkout selection.
+export function cartLineKey(line: CartVariant & { slug: string }): string {
+  return JSON.stringify(
+    line.kind === "rental"
+      ? [line.slug]
+      : [line.slug, line.selectedSize ?? "", line.selectedColor ?? ""],
+  );
+}
+
+function matchesLine(line: CartLine, slug: string, variant?: CartVariant) {
+  return variant === undefined
+    ? line.slug === slug
+    : cartLineKey(line) === cartLineKey({ ...variant, slug });
+}
+
+export function cartLineTitle(title: string, line: CartVariant, sizeLabel?: string) {
+  const name = line.selectedColor ? `${title} (${line.selectedColor})` : title;
+  return sizeLabel && line.selectedSize
+    ? `${name} · ${sizeLabel} ${line.selectedSize}`
+    : name;
+}
 
 function migrate(): CartLine[] | null {
   if (typeof window === "undefined") return null;
@@ -60,6 +85,8 @@ function readLines(): CartLine[] {
         image: typeof x.image === "string" ? x.image : null,
         selectedColor:
           typeof x.selectedColor === "string" ? x.selectedColor : undefined,
+        selectedSize:
+          typeof x.selectedSize === "string" ? x.selectedSize : undefined,
         variantImage:
           typeof x.variantImage === "string" ? x.variantImage : undefined,
         price: typeof x.price === "number" ? x.price : undefined,
@@ -85,7 +112,7 @@ function writeLines(lines: CartLine[]) {
 export function addToCart(qty = 1, slug?: string, meta?: CartLineMeta) {
   if (!slug) return;
   const lines = readLines();
-  const idx = lines.findIndex((l) => l.slug === slug);
+  const idx = lines.findIndex((l) => matchesLine(l, slug, meta ?? {}));
   if (idx >= 0)
     lines[idx] = { ...lines[idx], ...meta, qty: lines[idx].qty + qty };
   else lines.push({ slug, qty, ...meta });
@@ -114,9 +141,9 @@ export function addToCart(qty = 1, slug?: string, meta?: CartLineMeta) {
   });
 }
 
-export function setCartQty(slug: string, qty: number) {
+export function setCartQty(slug: string, qty: number, variant?: CartVariant) {
   const lines = readLines();
-  const idx = lines.findIndex((l) => l.slug === slug);
+  const idx = lines.findIndex((l) => matchesLine(l, slug, variant));
   if (idx < 0) return;
   if (qty <= 0) {
     writeLines(lines.filter((_, i) => i !== idx));
@@ -126,8 +153,8 @@ export function setCartQty(slug: string, qty: number) {
   }
 }
 
-export function removeFromCart(slug: string) {
-  writeLines(readLines().filter((l) => l.slug !== slug));
+export function removeFromCart(slug: string, variant?: CartVariant) {
+  writeLines(readLines().filter((l) => !matchesLine(l, slug, variant)));
 }
 
 export function clearCart() {
@@ -161,18 +188,26 @@ export function useCartLines(): CartLine[] {
   return useSyncExternalStore(subscribe, getLinesSnapshot, () => emptyLines);
 }
 
+export function cartItemCount(lines: readonly CartLine[]) {
+  return lines.reduce((sum, line) => sum + line.qty, 0);
+}
+
 export function useCartCount(): number {
   return useSyncExternalStore(
     subscribe,
-    () => getLinesSnapshot().reduce((s, l) => s + l.qty, 0),
+    () => cartItemCount(getLinesSnapshot()),
     () => 0,
   );
 }
 
-export function useIsInCart(slug: string | undefined): boolean {
+export function isInCart(slug: string | undefined, variant?: CartVariant): boolean {
+  return !!slug && getLinesSnapshot().some((line) => matchesLine(line, slug, variant));
+}
+
+export function useIsInCart(slug: string | undefined, variant?: CartVariant): boolean {
   return useSyncExternalStore(
     subscribe,
-    () => (slug ? getLinesSnapshot().some((l) => l.slug === slug) : false),
+    () => isInCart(slug, variant),
     () => false,
   );
 }
