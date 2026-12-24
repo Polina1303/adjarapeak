@@ -81,6 +81,16 @@ function GuideItem({ lang, item }: { lang: Lang; item: GuideProduct }) {
           <Check aria-hidden className="size-4 shrink-0" />
           {text.openCart}
         </Link>
+      ) : item.hasSizes ? (
+        <Link
+          to="/app/$slug"
+          params={{ slug: item.slug }}
+          className={button + " bg-[#102b43] text-white hover:bg-[#125982]"}
+          aria-label={text.chooseSize + " · " + item.title}
+        >
+          {text.chooseSize}
+          <ArrowRight className="size-4 shrink-0" aria-hidden />
+        </Link>
       ) : (
         <button
           className={

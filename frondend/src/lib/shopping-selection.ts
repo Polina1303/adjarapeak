@@ -127,6 +127,7 @@ export type GuideProduct = {
   group: string;
   price: number;
   lengths: string[];
+  hasSizes: boolean;
 };
 
 function productGroup(kind: Kind) {
@@ -185,6 +186,9 @@ export function selectGuideProducts(
         price,
         image: row.image,
         lengths,
+        hasSizes:
+          Array.isArray(row.sizes) &&
+          row.sizes.some((size) => String(size ?? "").trim().length > 0),
       },
     ];
   });

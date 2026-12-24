@@ -211,6 +211,29 @@ test("gifts use valid discounts, respect inclusive budgets and link to the right
   }
 });
 
+test("guide products with sizes require the same selection step as catalog products", () => {
+  const slugs = [
+    "skifree-s1-anorak",
+    "skifree-s3-ski-jacket",
+    "skifree-s8-ski-bib",
+    "quechua-ski100-141-150",
+  ];
+  const rows = slugs.map((slug, i) =>
+    stock(slug, { sizes: [["M", "L"], [], [" ", null], [150]][i] }),
+  );
+  for (const lang of languages) {
+    const items = selectGuideProducts("ski-clothing-batumi", lang, rows);
+    assert.deepEqual(
+      items.map((p) => p.hasSizes),
+      [true, false, false, true],
+    );
+    const [board] = selectGuideProducts("buy-or-rent-snowboard", lang, [
+      stock("terro-echo-snowboard", { sizes: ["160W"] }),
+    ]);
+    assert.equal(board.hasSizes, true);
+  }
+});
+
 test("board filters normalize lengths, distinguish wide boards and skip ambiguous sizes", () => {
   const boards = selectGuideProducts("snowboard-size", "GE", [
     stock("terro-echo-snowboard", {
