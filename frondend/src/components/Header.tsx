@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import logo from "@/assets/logo.png";
 import winterHat from "@/assets/winter-hat.svg";
 import { useState, useRef, useEffect } from "react";
@@ -6,6 +6,9 @@ import { ShoppingBag, Menu, X, ChevronDown, Search } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCartCount } from "@/lib/cart";
 import { useLanguage, type Lang } from "@/lib/i18n";
+import { getSiteText } from "@/lib/site-translations";
+import { blogPath } from "@/lib/blog";
+import { htmlLang } from "@/lib/winter-locale";
 import { MobileSearchOverlay } from "@/components/MobileSearchOverlay";
 
 type MainNavItem = {
@@ -84,6 +87,39 @@ const headerText: Record<
     closeMenu: "მენიუს დახურვა",
   },
 };
+
+function MainNavLinks({ className, onClick }: { className: string; onClick?: () => void }) {
+  const { lang } = useLanguage();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const href = blogPath(lang);
+  const onBlog = path === href || path === href + "/";
+  const onArticle = path.startsWith(`/${htmlLang[lang]}/guides/`);
+
+  return (
+    <>
+      {mainNav.map((item) => (
+        <Link
+          key={item.to}
+          to={item.to}
+          activeProps={{ className: "!text-ember" }}
+          className={className}
+          onClick={onClick}
+        >
+          {headerText[lang][item.labelKey]}
+        </Link>
+      ))}
+      <a
+        href={href}
+        className={onBlog || onArticle ? `${className} !text-ember` : className}
+        aria-current={onBlog ? "page" : onArticle ? "location" : undefined}
+        onClick={onClick}
+        data-no-translate
+      >
+        {getSiteText(lang).footer.nav.blog}
+      </a>
+    </>
+  );
+}
 
 function HeaderLogo() {
   return (
@@ -194,17 +230,8 @@ export function Header({
         </Link>
 
         {/* Desktop nav */}
-        <nav className="flex items-center gap-8 ml-auto mr-6">
-          {mainNav.map((item) => (
-            <Link
-              key={item.to + item.labelKey}
-              to={item.to}
-              activeProps={{ className: "!text-ember" }}
-              className="text-[13px] font-body font-semibold text-foreground/70 hover:text-foreground uppercase tracking-[0.08em] transition-colors whitespace-nowrap"
-            >
-              {t[item.labelKey]}
-            </Link>
-          ))}
+        <nav className="flex items-center gap-4 xl:gap-6 2xl:gap-8 ml-auto mr-5 xl:mr-6">
+          <MainNavLinks className="text-xs xl:text-[13px] font-body font-semibold text-foreground/70 hover:text-foreground uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors whitespace-nowrap" />
         </nav>
 
         {/* Right side: lang switcher + cart */}
@@ -271,17 +298,10 @@ export function Header({
             className="lg:hidden border-t border-border max-h-[70vh] overflow-y-auto"
           >
             <nav className="section-padding py-6 flex flex-col gap-3">
-              {mainNav.map((item) => (
-                <Link
-                  key={item.to + item.labelKey}
-                  to={item.to}
-                  activeProps={{ className: "!text-ember" }}
-                  className="text-sm font-display font-medium text-foreground/70 hover:text-foreground text-left uppercase tracking-[0.06em] py-1"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {t[item.labelKey]}
-                </Link>
-              ))}
+              <MainNavLinks
+                className="text-sm font-display font-medium text-foreground/70 hover:text-foreground text-left uppercase tracking-[0.06em] py-1"
+                onClick={() => setMobileOpen(false)}
+              />
               <div className="border-t border-border pt-4 mt-2 flex gap-3" data-no-translate>
                 {languages.map((lang) => (
                   <button

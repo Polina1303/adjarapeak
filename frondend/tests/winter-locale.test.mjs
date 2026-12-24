@@ -31,6 +31,19 @@ test("winter language switching preserves the guide, campaign parameters and fra
   assert.equal(winterLanguageHref(ge, "RU"), "/ru/winter/snowboard");
 });
 
+test("blog language switching keeps campaign parameters and fragment", () => {
+  const suffix = "?utm_source=maps&item=a%2Bb#sports-gifts";
+  for (const [lang, locale] of Object.entries(htmlLang)) {
+    const path = `/${locale}/blog`;
+    assert.equal(winterLang(path), lang);
+    assert.equal(winterLang(path + "/"), lang);
+    const entry = new URL(path + suffix, "https://www.adjarapeak.ge");
+    for (const [target, code] of Object.entries(htmlLang)) {
+      assert.equal(winterLanguageHref(entry, target), `/${code}/blog${suffix}`);
+    }
+  }
+});
+
 test("catalog and unrelated paths keep the normal language preference flow", () => {
   for (const pathname of [
     "/",
@@ -38,6 +51,10 @@ test("catalog and unrelated paths keep the normal language preference flow", () 
     "/sale/alpinesking",
     "/sale/winterSports",
     "/en/sale",
+    "/blog",
+    "/ge/blog",
+    "/en/blog/extra",
+    "/ru/blogger",
     "/en/winter/",
     "/ge/winter/gear",
     "/ka/winter/gear/extra",

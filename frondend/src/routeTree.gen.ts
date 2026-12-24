@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/_admin'
+import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PriorityGearDotxmlRouteImport } from './routes/priority-gear[.]xml'
@@ -20,6 +21,7 @@ import { Route as SaleRouteImport } from './routes/sale'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ServiceRouteImport } from './routes/service'
 import { Route as TerroSnowboardsDotxmlRouteImport } from './routes/terro-snowboards[.]xml'
+import { Route as LocaleBlogRouteImport } from './routes/$locale.blog'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AppSlugRouteImport } from './routes/app.$slug'
 import { Route as HikesIndexRouteImport } from './routes/hikes.index'
@@ -46,6 +48,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/_admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -91,6 +98,11 @@ const ServiceRoute = ServiceRouteImport.update({
 const TerroSnowboardsDotxmlRoute = TerroSnowboardsDotxmlRouteImport.update({
   id: '/terro-snowboards.xml',
   path: '/terro-snowboards.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleBlogRoute = LocaleBlogRouteImport.update({
+  id: '/$locale/blog',
+  path: '/$locale/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
@@ -188,6 +200,7 @@ const SaleGroupCategorySubcategoryRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/blog': typeof BlogRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/priority-gear.xml': typeof PriorityGearDotxmlRoute
@@ -197,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/service': typeof ServiceRoute
   '/terro-snowboards.xml': typeof TerroSnowboardsDotxmlRoute
+  '/$locale/blog': typeof LocaleBlogRoute
   '/admin/login': typeof AdminLoginRoute
   '/app/$slug': typeof AppSlugRoute
   '/hikes/$slug': typeof HikesSlugRoute
@@ -218,6 +232,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/blog': typeof BlogRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/priority-gear.xml': typeof PriorityGearDotxmlRoute
@@ -227,6 +242,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/service': typeof ServiceRoute
   '/terro-snowboards.xml': typeof TerroSnowboardsDotxmlRoute
+  '/$locale/blog': typeof LocaleBlogRoute
   '/admin/login': typeof AdminLoginRoute
   '/app/$slug': typeof AppSlugRoute
   '/hikes/$slug': typeof HikesSlugRoute
@@ -250,6 +266,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_admin': typeof AdminRouteWithChildren
+  '/blog': typeof BlogRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/priority-gear.xml': typeof PriorityGearDotxmlRoute
@@ -259,6 +276,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/service': typeof ServiceRoute
   '/terro-snowboards.xml': typeof TerroSnowboardsDotxmlRoute
+  '/$locale/blog': typeof LocaleBlogRoute
   '/admin/login': typeof AdminLoginRoute
   '/app/$slug': typeof AppSlugRoute
   '/hikes/$slug': typeof HikesSlugRoute
@@ -282,6 +300,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/blog'
     | '/checkout'
     | '/contact'
     | '/priority-gear.xml'
@@ -291,6 +310,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/service'
     | '/terro-snowboards.xml'
+    | '/$locale/blog'
     | '/admin/login'
     | '/app/$slug'
     | '/hikes/$slug'
@@ -312,6 +332,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/blog'
     | '/checkout'
     | '/contact'
     | '/priority-gear.xml'
@@ -321,6 +342,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/service'
     | '/terro-snowboards.xml'
+    | '/$locale/blog'
     | '/admin/login'
     | '/app/$slug'
     | '/hikes/$slug'
@@ -343,6 +365,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_admin'
+    | '/blog'
     | '/checkout'
     | '/contact'
     | '/priority-gear.xml'
@@ -352,6 +375,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/service'
     | '/terro-snowboards.xml'
+    | '/$locale/blog'
     | '/admin/login'
     | '/app/$slug'
     | '/hikes/$slug'
@@ -375,6 +399,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  BlogRoute: typeof BlogRoute
   CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
   PriorityGearDotxmlRoute: typeof PriorityGearDotxmlRoute
@@ -384,6 +409,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   ServiceRoute: typeof ServiceRoute
   TerroSnowboardsDotxmlRoute: typeof TerroSnowboardsDotxmlRoute
+  LocaleBlogRoute: typeof LocaleBlogRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AppSlugRoute: typeof AppSlugRoute
   HikesSlugRoute: typeof HikesSlugRoute
@@ -407,6 +433,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -470,6 +503,13 @@ declare module '@tanstack/react-router' {
       path: '/terro-snowboards.xml'
       fullPath: '/terro-snowboards.xml'
       preLoaderRoute: typeof TerroSnowboardsDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/blog': {
+      id: '/$locale/blog'
+      path: '/$locale/blog'
+      fullPath: '/$locale/blog'
+      preLoaderRoute: typeof LocaleBlogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/login': {
@@ -688,6 +728,7 @@ const SaleRouteWithChildren = SaleRoute._addFileChildren(SaleRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  BlogRoute: BlogRoute,
   CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
   PriorityGearDotxmlRoute: PriorityGearDotxmlRoute,
@@ -697,6 +738,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   ServiceRoute: ServiceRoute,
   TerroSnowboardsDotxmlRoute: TerroSnowboardsDotxmlRoute,
+  LocaleBlogRoute: LocaleBlogRoute,
   AdminLoginRoute: AdminLoginRoute,
   AppSlugRoute: AppSlugRoute,
   HikesSlugRoute: HikesSlugRoute,

@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { MapPin, Phone, Instagram, Send } from "lucide-react";
 import { useLanguage, type Lang } from "@/lib/i18n";
 import { getSiteText } from "@/lib/site-translations";
+import { blogPath } from "@/lib/blog";
 
 const languages: { code: Lang; label: string }[] = [
   { code: "EN", label: "EN" },
@@ -77,7 +78,13 @@ export function Footer() {
                     {text.nav[item.key]}
                   </Link>
                 ))}
-
+                <a
+                  href={blogPath(currentLang)}
+                  data-no-translate
+                  className="text-xs text-primary-foreground/40 hover:text-primary-foreground/70 transition-colors font-body"
+                >
+                  {text.nav.blog}
+                </a>
               </nav>
               <h4 className="mb-4 mt-6 text-[10px] uppercase tracking-[0.15em] font-body font-medium text-primary-foreground/40">{sales.popular}</h4>
               <nav className="flex flex-col gap-2 text-xs text-primary-foreground/40 font-body" data-no-translate>

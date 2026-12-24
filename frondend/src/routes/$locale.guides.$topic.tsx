@@ -13,7 +13,8 @@ import { GuideSelection } from "@/components/GuideSelection";
 import { ShoppingGuideLinks } from "@/components/ShoppingGuideLinks";
 import { WinterGuideLinks } from "@/components/WinterGuideLinks";
 import { winterCategories } from "@/lib/winter-categories";
-import gift from "@/assets/gift-card-new-year-800.webp";
+import { blogPath } from "@/lib/blog";
+import { guidePhotos } from "@/lib/guide-photos";
 import { absoluteSiteUrl } from "@/lib/seo";
 import { socialMetadata } from "@/lib/seo-content";
 import { getSiteText } from "@/lib/site-translations";
@@ -34,17 +35,7 @@ import { shoppingText } from "@/lib/shopping-text";
 import { compareSetup } from "@/lib/shopping-tools";
 import type { Lang } from "@/lib/i18n";
 
-const photos: Record<ShoppingTopic, string> = {
-  "buy-snowboard-georgia": "/guides/freebird.webp",
-  "snowboard-size": "/guides/echo.webp",
-  "ski-clothing-batumi": "/guides/anorak.webp",
-  "first-ski-trip": "/winter-trips/slopes-group.jpg",
-  "sports-gifts": gift,
-  "buy-or-rent-snowboard": "/guides/anteater.webp",
-};
 const isGifts = (topic: ShoppingTopic) => topic === "sports-gifts";
-const shop = (topic: ShoppingTopic) =>
-  isGifts(topic) ? "/sale" : "/sale/alpinesking";
 
 export const Route = createFileRoute("/$locale/guides/$topic")({
   staleTime: 0,
@@ -83,8 +74,8 @@ export const Route = createFileRoute("/$locale/guides/$topic")({
             {
               "@type": "ListItem",
               position: 2,
-              name: getSiteText(lang).footer.nav.shop,
-              item: absoluteSiteUrl(shop(topic)),
+              name: getSiteText(lang).footer.nav.blog,
+              item: absoluteSiteUrl(blogPath(lang)),
             },
             { "@type": "ListItem", position: 3, name: copy.h1, item: url },
           ],
@@ -95,7 +86,8 @@ export const Route = createFileRoute("/$locale/guides/$topic")({
           headline: copy.h1,
           description: copy.description,
           url,
-          image: absoluteSiteUrl(photos[topic]),
+          image: absoluteSiteUrl(guidePhotos[topic]),
+          isPartOf: { "@type": "Blog", url: absoluteSiteUrl(blogPath(lang)) },
           author: {
             "@type": "Organization",
             name: "Adjara Peak",
@@ -131,6 +123,7 @@ export const Route = createFileRoute("/$locale/guides/$topic")({
     return {
       meta: [
         ...socialMetadata(copy.title, copy.description),
+        { property: "og:type", content: "article" },
         { property: "og:url", content: url },
         {
           property: "og:locale",
@@ -217,8 +210,8 @@ function ShoppingGuide() {
             Adjara Peak
           </a>
           <ChevronRight className="size-4" aria-hidden />
-          <a href={shop(topic)} className="py-3 hover:underline">
-            {site.footer.nav.shop}
+          <a href={blogPath(lang)} className="py-3 hover:underline">
+            {site.footer.nav.blog}
           </a>
         </nav>
         <article>
@@ -267,7 +260,7 @@ function ShoppingGuide() {
               }
             >
               <img
-                src={photos[topic]}
+                src={guidePhotos[topic]}
                 alt=""
                 fetchPriority="high"
                 className={
@@ -287,6 +280,13 @@ function ShoppingGuide() {
             rate={rate}
           />
           <nav className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
+            <a
+              href={isGifts(topic) ? "/sale" : "/sale/alpinesking"}
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[#125982] underline-offset-4 hover:underline"
+            >
+              {site.footer.nav.shop}
+              <ArrowUpRight className="size-4 shrink-0" aria-hidden />
+            </a>
             {links.map(([label, path]) => (
               <a
                 key={path}
