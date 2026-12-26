@@ -1,0 +1,159 @@
+diff --git a/frondend/src/routes/app.$slug.tsx b/frondend/src/routes/app.$slug.tsx
+--- a/frondend/src/routes/app.$slug.tsx
++++ b/frondend/src/routes/app.$slug.tsx
+@@ -7,6 +7,7 @@
+ import { ItemComparison } from "@/components/CatalogComparison";
+ import { DeliveryTermsDisclosure } from "@/components/DeliveryTermsDisclosure";
+ import { SALES_TEXT } from "@/lib/sales-text";
++import { getSiteText } from "@/lib/site-translations";
+ import { formatPrice } from "@/lib/price";
+ import {
+   createFileRoute,
+@@ -743,6 +744,21 @@
+   );
+ }
+ 
++const RENTAL_CART_TEXT: Record<Lang, { next: string; error: string }> = {
++  RU: {
++    next: "Можно добавить ещё снаряжение. Чтобы отправить заявку, укажите в корзине даты проката, имя и телефон.",
++    error: "Не удалось подтвердить добавление. Проверьте корзину и при необходимости повторите попытку.",
++  },
++  EN: {
++    next: "You can add more gear. To send your request, enter your rental dates, name and phone number in the cart.",
++    error: "Couldn’t confirm that the item was added. Check your cart and try again if needed.",
++  },
++  GE: {
++    next: "შეგიძლიათ სხვა აღჭურვილობაც დაამატოთ. განაცხადის გასაგზავნად კალათაში მიუთითეთ ქირაობის თარიღები, სახელი და ტელეფონის ნომერი.",
++    error: "დამატება ვერ დადასტურდა. შეამოწმეთ კალათა და საჭიროების შემთხვევაში ხელახლა სცადეთ.",
++  },
++};
++
+ function RentalView({
+   data,
+ }: {
+@@ -758,7 +774,9 @@
+   );
+   const navigate = useNavigate();
+   const { picker, viewer, variant } = useItemPhotos(item);
+-  const booked = useIsInCart(item.slug);
++  const inCart = useIsInCart(item.slug);
++  const { common } = getSiteText(lang);
++  const cartText = RENTAL_CART_TEXT[lang];
+   const salePrice = getSalePrice(item.price_per_day, item.sale_price_per_day);
+   const displayPrice = getDisplayPrice(
+     item.price_per_day,
+@@ -769,22 +787,54 @@
+     item.sale_price_per_day
+   );
+ 
+-  const handleBook = () => {
+-    if (booked) {
++  const handleRentalCart = () => {
++    if (inCart) {
+       navigate({ to: "/checkout" });
+       return;
+     }
+-    addToCart(1, item.slug, {
+-      title: item.title,
+-      category: category?.slug??item.category_id,
+-      image: item.image,
+-      price: displayPrice,
+-      kind: "rental",
+-      unit: "/сутки",
+-      ...variant,
+-    });
+-    toast.success(`Заявка на бронирование отправлена: ${item.title}`);
++    if (!item.slug) {
++      toast.error(cartText.error);
++      return;
++    }
++    try {
++      addToCart(1, item.slug, {
++        title: item.title,
++        category: category?.slug ?? item.category_id,
++        image: item.image,
++        price: displayPrice,
++        kind: "rental",
++        unit: "/сутки",
++        ...variant,
++      });
++    } catch {
++      toast.error(cartText.error);
++      return;
++    }
++    toast.success(common.addedToCart(item.title));
+   };
++
++  const rentalCartAction = (
++    <div data-no-translate>
++      <Button
++        type="button"
++        size="lg"
++        className={
++          inCart
++            ? "w-full font-body h-12 bg-foreground text-background hover:bg-foreground/90"
++            : "w-full font-body h-12 bg-ember text-primary-foreground hover:bg-ember/90"
++        }
++        disabled={!item.available}
++        onClick={handleRentalCart}
++      >
++        {!item.available ? common.occupied : inCart ? common.openCart : common.addToCart}
++      </Button>
++      {inCart && item.available && (
++        <p className="mt-2 text-sm leading-relaxed text-foreground/80">
++          {cartText.next}
++        </p>
++      )}
++    </div>
++  );
+ 
+   return (
+     <div className="min-h-screen bg-background">
+@@ -867,22 +917,7 @@
+                   </span>
+                 </div>
+                 <CatalogColorPicker {...picker} />
+-                <Button
+-                  size="lg"
+-                  className={
+-                    booked
+-                      ? "w-full font-body h-12 bg-foreground text-background hover:bg-foreground/90"
+-                      : "w-full font-body h-12 bg-ember text-primary-foreground hover:bg-ember/90"
+-                  }
+-                  disabled={!item.available}
+-                  onClick={handleBook}
+-                >
+-                  {!item.available
+-                    ? "Сейчас занято"
+-                    : booked
+-                      ? "Открыть корзину"
+-                      : "Забронировать"}
+-                </Button>
++                {rentalCartAction}
+                 {isBikeRental && (
+                   <BikeRentalExtrasNote text={bikeRentalExtras} />
+                 )}
+@@ -959,22 +994,7 @@
+                 </div>
+ 
+                 <CatalogColorPicker {...picker} />
+-                <Button
+-                  size="lg"
+-                  className={
+-                    booked
+-                      ? "font-body h-12 bg-foreground text-background hover:bg-foreground/90"
+-                      : "font-body h-12 bg-ember text-primary-foreground hover:bg-ember/90"
+-                  }
+-                  disabled={!item.available}
+-                  onClick={handleBook}
+-                >
+-                  {!item.available
+-                    ? "Сейчас занято"
+-                    : booked
+-                      ? "Открыть корзину"
+-                      : "Забронировать"}
+-                </Button>
++                {rentalCartAction}
+                 {isBikeRental && <BikeRentalExtrasNote text={bikeRentalExtras} />}
+                 <RentalRulesDisclosure variant="card" />
+                 {hasEveningRate && (

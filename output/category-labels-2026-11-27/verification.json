@@ -1,0 +1,23 @@
+{
+  "shop_groups": {
+    "before": 12,
+    "after": 12,
+    "passed": true,
+    "unexpected": [],
+    "missing": []
+  },
+  "shop_categories": {
+    "before": 131,
+    "after": 131,
+    "passed": true,
+    "unexpected": [],
+    "missing": []
+  },
+  "shop_subcategories": {
+    "before": 121,
+    "after": 121,
+    "passed": true,
+    "unexpected": [],
+    "missing": []
+  }
+}

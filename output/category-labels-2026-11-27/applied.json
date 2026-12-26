@@ -1,0 +1,854 @@
+[
+  {
+    "table": "shop_groups",
+    "groupSlug": "cyclingRoller",
+    "slug": "cyclingRoller",
+    "before": "Велосипеды и ролики",
+    "after": "Велоспорт, ролики и самокаты",
+    "status": "saved"
+  },
+  {
+    "table": "shop_groups",
+    "groupSlug": "sports",
+    "slug": "sports",
+    "before": "Спорт",
+    "after": "Игровой спорт",
+    "status": "saved"
+  },
+  {
+    "table": "shop_groups",
+    "groupSlug": "fitness",
+    "slug": "fitness",
+    "before": "Фитнес",
+    "after": "Фитнес и йога",
+    "status": "saved"
+  },
+  {
+    "table": "shop_groups",
+    "groupSlug": "swimmingSup",
+    "slug": "swimmingSup",
+    "before": "Плавание и SUP",
+    "after": "Плавание и сапы",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "alpinesking",
+    "parent": "Горнолыжный спорт",
+    "slug": "snowboardsky",
+    "before": "Сноуборды и лыжи",
+    "after": "СНОУБОРДЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "alpinesking",
+    "parent": "Горнолыжный спорт",
+    "slug": "snowboardsky_boots",
+    "before": "Ботинки для лыж и сноуборда",
+    "after": "СНОУБОРДИЧЕСКИЕ БОТИНКИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "alpinesking",
+    "parent": "Горнолыжный спорт",
+    "slug": "fasteners_sky",
+    "before": "Лыжные крепления",
+    "after": "КРЕПЛЕНИЯ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "alpinesking",
+    "parent": "Горнолыжный спорт",
+    "slug": "closes_ski",
+    "before": "Лыжная одежда",
+    "after": "ОДЕЖДА",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "alpinesking",
+    "parent": "Горнолыжный спорт",
+    "slug": "buff",
+    "before": "Баффы",
+    "after": "БАФФЫ И БАЛАКЛАВЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "alpinesking",
+    "parent": "Горнолыжный спорт",
+    "slug": "helmet_sky",
+    "before": "Лыжные шлемы",
+    "after": "ШЛЕМЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "alpinesking",
+    "parent": "Горнолыжный спорт",
+    "slug": "skigoggles",
+    "before": "Горнолыжные очки",
+    "after": "МАСКИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "alpinesking",
+    "parent": "Горнолыжный спорт",
+    "slug": "sky_care",
+    "before": "Уход за лыжами",
+    "after": "ЗАЩИТА",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "alpinesking",
+    "parent": "Горнолыжный спорт",
+    "slug": "gloves_sky",
+    "before": "Лыжные перчатки",
+    "after": "ПЕРЧАТКИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "alpinesking",
+    "parent": "Горнолыжный спорт",
+    "slug": "socks_sky",
+    "before": "Лыжные носки",
+    "after": "НОСКИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "alpinesking",
+    "parent": "Горнолыжный спорт",
+    "slug": "bag_sky",
+    "before": "Лыжные сумки",
+    "after": "РЮКЗАКИ И ЧЕХЛЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "alpinesking",
+    "parent": "Горнолыжный спорт",
+    "slug": "sunscreen",
+    "before": "Солнцезащитные средства",
+    "after": "СОЛНЦЕЗАЩИТНЫЙ КРЕМ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "winterSports",
+    "parent": "Зимние виды спорта",
+    "slug": "air_sky",
+    "before": "Тюбинги и санки",
+    "after": "ТЮБИНГИ/САНКИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "cyclingRoller",
+    "parent": "Велосипеды и ролики",
+    "slug": "bike_accessories",
+    "before": "Велосипедные аксессуары",
+    "after": "АКСЕССУАРЫ ДЛЯ ВЕЛОСИПЕДА",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "boards",
+    "parent": "Баланс и доски",
+    "slug": "balance_board",
+    "before": "Балансборды",
+    "after": "БАЛАНС-БОРДЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "clothesAndShoes",
+    "parent": "Одежда и обувь",
+    "slug": "fleece_jacket",
+    "before": "Флисовые куртки",
+    "after": "ФЛИСОВЫЕ КОФТЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "clothesAndShoes",
+    "parent": "Одежда и обувь",
+    "slug": "pants",
+    "before": "Брюки",
+    "after": "ШТАНЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "clothesAndShoes",
+    "parent": "Одежда и обувь",
+    "slug": "buff",
+    "before": "Баффы",
+    "after": "БАФФЫ И БАЛАКЛАВЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "clothesAndShoes",
+    "parent": "Одежда и обувь",
+    "slug": "care",
+    "before": "Уход",
+    "after": "УХОД ЗА ОБУВЬЮ И ОДЕЖДОЙ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "clothesAndShoes",
+    "parent": "Одежда и обувь",
+    "slug": "underwear",
+    "before": "Белье",
+    "after": "НИЖНЕЕ БЕЛЬЕ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "martial",
+    "parent": "Единоборства",
+    "slug": "boxing_gloves",
+    "before": "Боксерские перчатки",
+    "after": "ПЕРЧАТКИ ДЛЯ БОКСА",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "martial",
+    "parent": "Единоборства",
+    "slug": "martialart_helmet",
+    "before": "Шлемы для единоборств",
+    "after": "ШЛЕМЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "martial",
+    "parent": "Единоборства",
+    "slug": "martialart_protection",
+    "before": "Защита для единоборств",
+    "after": "ЗАЩИТА",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "martial",
+    "parent": "Единоборства",
+    "slug": "bandages",
+    "before": "Бинты для единоборств",
+    "after": "БОКСЕРСКИЕ БИНТЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "martial",
+    "parent": "Единоборства",
+    "slug": "martialart_rubber",
+    "before": "Резина для единоборств",
+    "after": "РЕЗИНА И ЖГУТЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "martial",
+    "parent": "Единоборства",
+    "slug": "martialart_mma",
+    "before": "MMA",
+    "after": "ПЕРЧАТКИ ММА",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "martial",
+    "parent": "Единоборства",
+    "slug": "martialart_exercise",
+    "before": "Тренажеры для единоборств",
+    "after": "ТРЕНАЖЕРЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "tourismCamping",
+    "parent": "Туризм и кемпинг",
+    "slug": "mat",
+    "before": "Коврики",
+    "after": "КОВРИКИ И СИДУШКИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "tourismCamping",
+    "parent": "Туризм и кемпинг",
+    "slug": "trekkingsticks",
+    "before": "Треккинговые палки",
+    "after": "ПАЛКИ ДЛЯ ТРЕКИНГА",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "tourismCamping",
+    "parent": "Туризм и кемпинг",
+    "slug": "barbecue",
+    "before": "Барбекю",
+    "after": "МАНГАЛЫ, ШАМПУРЫ, РЕШЕТКИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "tourismCamping",
+    "parent": "Туризм и кемпинг",
+    "slug": "knife",
+    "before": "Ножи",
+    "after": "ИНСТРУМЕНТЫ И НОЖИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "tourismCamping",
+    "parent": "Туризм и кемпинг",
+    "slug": "binoculars",
+    "before": "Бинокли",
+    "after": "ОПТИКА",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "tourismCamping",
+    "parent": "Туризм и кемпинг",
+    "slug": "chair",
+    "before": "Стулья",
+    "after": "МЕБЕЛЬ ДЛЯ КЕМПИНГА",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "tourismCamping",
+    "parent": "Туризм и кемпинг",
+    "slug": "rope",
+    "before": "Веревки",
+    "after": "ВЕРЕВКА И КАРАБИНЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "tourismCamping",
+    "parent": "Туризм и кемпинг",
+    "slug": "air",
+    "before": "Надувное снаряжение",
+    "after": "НАДУВНАЯ ПРОДУКЦИЯ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "tourismCamping",
+    "parent": "Туризм и кемпинг",
+    "slug": "medal",
+    "before": "Медали",
+    "after": "БРЕЛКИ, ПОПЛАВКИ, МЕДАЛИ, КАРТЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "sports",
+    "parent": "Спорт",
+    "slug": "padel",
+    "before": "Падел",
+    "after": "ПАДДЕЛ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "sports",
+    "parent": "Спорт",
+    "slug": "mini",
+    "before": "Настольный теннис",
+    "after": "МИНИ-ТЕННИС",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "sports",
+    "parent": "Спорт",
+    "slug": "frisbee",
+    "before": "Фрисби",
+    "after": "ФРИЗБИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "sports",
+    "parent": "Спорт",
+    "slug": "rugby",
+    "before": "Регби",
+    "after": "РЕГБИ И АМЕРИКАНСКИЙ ФУТБОЛ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "sports",
+    "parent": "Спорт",
+    "slug": "kneePads",
+    "before": "Наколенники",
+    "after": "Защита",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "sports",
+    "parent": "Спорт",
+    "slug": "air",
+    "before": "Надувное снаряжение",
+    "after": "НАСОСЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "sports",
+    "parent": "Спорт",
+    "slug": "isotonic",
+    "before": "Изотоники",
+    "after": "Изотоник",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "fitness",
+    "parent": "Фитнес",
+    "slug": "fitness_gloves",
+    "before": "Фитнес-перчатки",
+    "after": "Перчатки для фитнеса",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "fitness",
+    "parent": "Фитнес",
+    "slug": "accessories_fitnes",
+    "before": "Аксессуары для фитнеса",
+    "after": "Спортивные аксессуары",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "fitness",
+    "parent": "Фитнес",
+    "slug": "shaker",
+    "before": "Шейкеры",
+    "after": "ШЕЙКЕР",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "fitness",
+    "parent": "Фитнес",
+    "slug": "extender",
+    "before": "Эспандеры",
+    "after": "ЭСПАНДЕР",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "fitness",
+    "parent": "Фитнес",
+    "slug": "elasticbands",
+    "before": "Фитнес-резинки",
+    "after": "ФИТНЕС РЕЗИНКИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "fitness",
+    "parent": "Фитнес",
+    "slug": "mats",
+    "before": "Маты",
+    "after": "КОВРИКИ ДЛЯ СПОРТА И ЙОГИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "fitness",
+    "parent": "Фитнес",
+    "slug": "hoop",
+    "before": "Обручи",
+    "after": "МАССАЖНЫЕ МЯЧИ И РОЛЛЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "fitness",
+    "parent": "Фитнес",
+    "slug": "gymnastic",
+    "before": "Гимнастика",
+    "after": "Обруч / хулахуп",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "swimmingSup",
+    "parent": "Плавание и SUP",
+    "slug": "supboard",
+    "before": "SUP-доски",
+    "after": "САПБОРДЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "swimmingSup",
+    "parent": "Плавание и SUP",
+    "slug": "vest",
+    "before": "Жилеты",
+    "after": "СПАСАТЕЛЬНЫЕ АКСЕССУАРЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "swimmingSup",
+    "parent": "Плавание и SUP",
+    "slug": "sup_accessories",
+    "before": "Аксессуары для SUP",
+    "after": "КОМПЛЕКТУЮЩИЕ САПБОРД",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "swimmingSup",
+    "parent": "Плавание и SUP",
+    "slug": "mask",
+    "before": "Маски",
+    "after": "МАСКИ и трубки ДЛЯ НЫРЯНИЯ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "swimmingSup",
+    "parent": "Плавание и SUP",
+    "slug": "goggles",
+    "before": "Очки",
+    "after": "ОЧКИ И БЕРУШИ ДЛЯ ПЛАВАНИЯ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "swimmingSup",
+    "parent": "Плавание и SUP",
+    "slug": "hat_sea",
+    "before": "Головные уборы для воды",
+    "after": "ШАПКА ДЛЯ ПЛАВАНИЯ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "swimmingSup",
+    "parent": "Плавание и SUP",
+    "slug": "flippers",
+    "before": "Ласты",
+    "after": "ЛАСТЫ И ЛОПАТКИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "swimmingSup",
+    "parent": "Плавание и SUP",
+    "slug": "beach",
+    "before": "Пляж",
+    "after": "МЕБЕЛЬ ДЛЯ ПЛЯЖА",
+    "status": "saved"
+  },
+  {
+    "table": "shop_categories",
+    "groupSlug": "swimmingSup",
+    "parent": "Плавание и SUP",
+    "slug": "towel",
+    "before": "Полотенца",
+    "after": "ПОЛОТЕНЦЕ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "alpinesking",
+    "categorySlug": "closes_ski",
+    "parent": "Горнолыжный спорт / Лыжная одежда",
+    "slug": "pants_ski",
+    "before": "Лыжные брюки",
+    "after": "ШТАНЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "alpinesking",
+    "categorySlug": "closes_ski",
+    "parent": "Горнолыжный спорт / Лыжная одежда",
+    "slug": "jackets_ski",
+    "before": "Лыжные куртки",
+    "after": "КУРТКИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "alpinesking",
+    "categorySlug": "closes_ski",
+    "parent": "Горнолыжный спорт / Лыжная одежда",
+    "slug": "set_ski",
+    "before": "Лыжные комплекты",
+    "after": "КОМПЛЕКТЫ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "cyclingRoller",
+    "categorySlug": "roller",
+    "parent": "Велосипеды и ролики / Ролики",
+    "slug": "roller_bags",
+    "before": "Сумки для роликов",
+    "after": "СУМКА ДЛЯ РОЛИКОВ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "clothesAndShoes",
+    "categorySlug": "shoes",
+    "parent": "Одежда и обувь / Обувь",
+    "slug": "waterprouf",
+    "before": "Водонепроницаемые товары",
+    "after": "Непромокаемая обувь",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "clothesAndShoes",
+    "categorySlug": "shoes",
+    "parent": "Одежда и обувь / Обувь",
+    "slug": "sandals",
+    "before": "Сандалии",
+    "after": "Сандали",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "clothesAndShoes",
+    "categorySlug": "shoes",
+    "parent": "Одежда и обувь / Обувь",
+    "slug": "shoes_accessories",
+    "before": "Аксессуары",
+    "after": "АКСЕССУАРЫ ДЛЯ ОБУВИ",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "clothesAndShoes",
+    "categorySlug": "shoes",
+    "parent": "Одежда и обувь / Обувь",
+    "slug": "shoes_covers",
+    "before": "Бахилы",
+    "after": "Чехлы для обуви",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "tent",
+    "parent": "Туризм и кемпинг / Палатки",
+    "slug": "tent_accessories",
+    "before": "Аксессуары",
+    "after": "Аксессуары для палаток",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "mat",
+    "parent": "Туризм и кемпинг / Коврики",
+    "slug": "mat",
+    "before": "Коврики",
+    "after": "Пенки",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "mat",
+    "parent": "Туризм и кемпинг / Коврики",
+    "slug": "inflatable",
+    "before": "Надувное снаряжение",
+    "after": "Надувные",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "mat",
+    "parent": "Туризм и кемпинг / Коврики",
+    "slug": "seats",
+    "before": "Сиденья",
+    "after": "Сидушки",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "trekkingsticks",
+    "parent": "Туризм и кемпинг / Треккинговые палки",
+    "slug": "trekkingsticks",
+    "before": "Треккинговые палки",
+    "after": "Палки",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "hermo",
+    "parent": "Туризм и кемпинг / Дождевики",
+    "slug": "hermo",
+    "before": "Плащи и пончо",
+    "after": "Дождевики и пончо",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "hermo",
+    "parent": "Туризм и кемпинг / Дождевики",
+    "slug": "raincoat",
+    "before": "Чехлы от дождя для рюкзаков",
+    "after": "Дождевики на рюкзак",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "lantern",
+    "parent": "Туризм и кемпинг / Фонари",
+    "slug": "headlamp",
+    "before": "Налобные фонари",
+    "after": "Фонари налобные",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "lantern",
+    "parent": "Туризм и кемпинг / Фонари",
+    "slug": "lamps",
+    "before": "Лампы",
+    "after": "Фонари ручные и лампы",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "sunglasses",
+    "parent": "Туризм и кемпинг / Солнцезащитные очки",
+    "slug": "sunglasses",
+    "before": "Солнцезащитные очки",
+    "after": "Очки",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "dishes",
+    "parent": "Туризм и кемпинг / Посуда",
+    "slug": "plate",
+    "before": "Тарелки и миски",
+    "after": "Тарелки",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "dishes",
+    "parent": "Туризм и кемпинг / Посуда",
+    "slug": "pot",
+    "before": "Котелки",
+    "after": "Кастрюли и котелки",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "dishes",
+    "parent": "Туризм и кемпинг / Посуда",
+    "slug": "cutlery",
+    "before": "Столовые приборы",
+    "after": "Столовые приборы и аксессуары",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "safety",
+    "parent": "Туризм и кемпинг / Безопасность",
+    "slug": "thermalblanket",
+    "before": "Термоодеяла",
+    "after": "Спасодеяло",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "tourismCamping",
+    "categorySlug": "safety",
+    "parent": "Туризм и кемпинг / Безопасность",
+    "slug": "compass",
+    "before": "Компасы",
+    "after": "Компасы и свистки",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "food",
+    "categorySlug": "food",
+    "parent": "Еда / Еда",
+    "slug": "lazy",
+    "before": "Лежаки",
+    "after": "Сушёная походная еда (Lazy Snark)",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "food",
+    "categorySlug": "food",
+    "parent": "Еда / Еда",
+    "slug": "izy",
+    "before": "Изи",
+    "after": "Сушёная походная еда (IZY)",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "food",
+    "categorySlug": "food",
+    "parent": "Еда / Еда",
+    "slug": "coffe",
+    "before": "Кофе",
+    "after": "Кофе в дрип-пакетах",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "food",
+    "categorySlug": "food",
+    "parent": "Еда / Еда",
+    "slug": "bars",
+    "before": "Брусья",
+    "after": "Батончики",
+    "status": "saved"
+  },
+  {
+    "table": "shop_subcategories",
+    "groupSlug": "swimmingSup",
+    "categorySlug": "vest",
+    "parent": "Плавание и SUP / Жилеты",
+    "slug": "pool",
+    "before": "Бассейны",
+    "after": "КРУГИ",
+    "status": "saved"
+  }
+]

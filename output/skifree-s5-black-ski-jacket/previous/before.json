@@ -1,0 +1,30 @@
+{
+  "id": "8b843d39-6692-46d6-b6f3-8a22d9f1aa16",
+  "legacy_id": null,
+  "slug": "skifree-s5-black-ski-jacket",
+  "title": "Горнолыжная куртка SKIFREE S5 BLACK",
+  "description": "Чёрная горнолыжная куртка SKIFREE S5 из утеплённого мембранного Softshell. Удлинённый свободный крой, капюшон, нагрудный карман и регулируемые манжеты.",
+  "price": 389,
+  "image": "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797579063423-rnbczt.png",
+  "category_id": "d781109e-9827-4a98-b258-0457f73dcf33",
+  "subcategory_id": "c1553aa1-0f4f-47f4-971f-0233d203ec69",
+  "features": [
+    "Верх: 100% нейлон (полиамид)",
+    "Мембрана: полиуретан",
+    "Утепление: микрофлис (100% полиэстер)",
+    "Водоупорность: 10 000 мм водного столба",
+    "Цвет: чёрный"
+  ],
+  "in_stock": true,
+  "created_at": "2026-12-18T07:31:15.801687+00:00",
+  "hidden": false,
+  "sale_price": null,
+  "colors": [
+    {
+      "color": "#171717",
+      "image": "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797579063423-rnbczt.png"
+    }
+  ],
+  "sizes": [],
+  "gallery": []
+}

@@ -1,0 +1,84 @@
+{
+  "checked": "2026-12-23T19:50:21.118Z",
+  "status": 200,
+  "ct": "application/xml; charset=utf-8",
+  "final": "https://www.adjarapeak.ge/priority-gear.xml",
+  "n": 19,
+  "excluded": [],
+  "unexpected": [],
+  "webp": "https://www.adjarapeak.ge/media/optimized/2b8bfd646e9e02dbfd34-800.webp",
+  "images": {
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797533889521-9vnt1v.png": [
+      200,
+      "image/png"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797855637559-2bfhzp.jpg": [
+      200,
+      "image/jpeg"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797854316046-8vjx6c.jpg": [
+      200,
+      "image/jpeg"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797854648921-boio1o.jpg": [
+      200,
+      "image/jpeg"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797854591465-3em5pq.jpg": [
+      200,
+      "image/jpeg"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1798053530346-3jvtml.jpg": [
+      200,
+      "image/jpeg"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1798053584425-um663p.jpg": [
+      200,
+      "image/jpeg"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797855460610-r0eqho.jpg": [
+      200,
+      "image/jpeg"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797601122267-wsv2ec.png": [
+      200,
+      "image/png"
+    ],
+    "https://www.adjarapeak.ge/media/optimized/2b8bfd646e9e02dbfd34-800.webp": [
+      200,
+      "image/webp"
+    ],
+    "https://c--1635060b-3fa6-4341-ae8c-b23ed68f4744-prod.lovable.cloud/storage/v1/object/public/catalog-images/1798052607135-7tcsy8.png": [
+      200,
+      "image/png"
+    ],
+    "https://c--1635060b-3fa6-4341-ae8c-b23ed68f4744-prod.lovable.cloud/storage/v1/object/public/catalog-images/1798051463124-oide05.png": [
+      200,
+      "image/png"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797669076264-qzne34.png": [
+      200,
+      "image/png"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797669799175-a3d2h9.png": [
+      200,
+      "image/png"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797853200669-z98au3.webp": [
+      200,
+      "image/webp"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797669820208-ip56ov.png": [
+      200,
+      "image/png"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797597242342-xm3i9v.jpg": [
+      200,
+      "image/jpeg"
+    ],
+    "https://oesqpzetyywoqectaovz.supabase.co/storage/v1/object/public/catalog-images/1797597291944-nznlx1.png": [
+      200,
+      "image/png"
+    ]
+  }
+}

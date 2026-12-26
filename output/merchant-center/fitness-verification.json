@@ -1,0 +1,162 @@
+[
+  {
+    "id": "joinfit-pro-adjustable-step-platform",
+    "title": "Степ-платформа JOINFIT PRO регулируемая",
+    "expectedPrice": "249.00 GEL",
+    "actualPrice": "249,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-suspension-straps",
+    "title": "Подвесные тренировочные ремни JOINFIT Suspension straps",
+    "expectedPrice": "179.00 GEL",
+    "actualPrice": "179,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pro-yoga-ball-55-65-75",
+    "title": "Фитбол 55/65/75 см JOINFIT PRO",
+    "expectedPrice": "109.00 GEL",
+    "actualPrice": "109,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-women-fitness-gloves-s-m",
+    "title": "Перчатки женские S/M Fitness Gloves JOINFIT",
+    "expectedPrice": "49.00 GEL",
+    "actualPrice": "49,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pro-fitness-gloves-s-m-l",
+    "title": "Перчатки S/M/L Fitness Gloves JOINFIT PRO",
+    "expectedPrice": "45.00 GEL",
+    "actualPrice": "45,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pro-aluminum-jump-rope-3m",
+    "title": "Скакалка скоростная 3 м Aluminum Jump Rope JOINFIT PRO",
+    "expectedPrice": "49.00 GEL",
+    "actualPrice": "49,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pull-up-assist-band-blue-29mm",
+    "title": "Резина силовая голубая 29 мм Pull Up Assist Band JOINFIT",
+    "expectedPrice": "42.00 GEL",
+    "actualPrice": "42,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-wide-ab-wheel",
+    "title": "Ролик для пресса широкий AB Wheel JOINFIT",
+    "expectedPrice": "55.00 GEL",
+    "actualPrice": "55,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pro-massage-ball-set",
+    "title": "Мячи массажные Massage Ball Set JOINFIT PRO",
+    "expectedPrice": "38.00 GEL",
+    "actualPrice": "38,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pro-pvc-yoga-mat-180-60-06",
+    "title": "Йога мат JOINFIT PRO 180 × 60 × 0,6 см PVC Yoga Mat",
+    "expectedPrice": "99.00 GEL",
+    "actualPrice": "99,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-standard-ab-wheel",
+    "title": "Ролик для пресса стандарт AB Wheel JOINFIT",
+    "expectedPrice": "45.00 GEL",
+    "actualPrice": "45,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pro-power-chute",
+    "title": "Парашют тренировочный Pro Power Chute JOINFIT PRO",
+    "expectedPrice": "95.00 GEL",
+    "actualPrice": "95,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pull-up-assist-band-yellow-22mm",
+    "title": "Резина силовая желтая 22 мм Pull Up Assist Band JOINFIT",
+    "expectedPrice": "33.00 GEL",
+    "actualPrice": "33,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pull-up-assist-band-purple-19mm",
+    "title": "Резина силовая фиолетовая 19 мм Pull Up Assist Band JOINFIT",
+    "expectedPrice": "27.00 GEL",
+    "actualPrice": "27,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pull-up-assist-band-green-13mm",
+    "title": "Резина силовая зеленая 13 мм Pull Up Assist Band JOINFIT",
+    "expectedPrice": "19.00 GEL",
+    "actualPrice": "19,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pro-pull-up-assist-band-green",
+    "title": "Резина силовая зеленая Pull Up Assist Band JOINFIT PRO",
+    "expectedPrice": "49.00 GEL",
+    "actualPrice": "49,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pro-pull-up-assist-band-yellow",
+    "title": "Резина силовая желтая Pull Up Assist Band JOINFIT PRO",
+    "expectedPrice": "39.00 GEL",
+    "actualPrice": "39,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pro-pull-up-assist-band-red",
+    "title": "Резина силовая красная Pull Up Assist Band JOINFIT PRO",
+    "expectedPrice": "29.00 GEL",
+    "actualPrice": "29,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pro-pvc-jump-rope-27m",
+    "title": "Скакалка ПВХ 2,7 м PVC Jump Rope JOINFIT PRO",
+    "expectedPrice": "23.00 GEL",
+    "actualPrice": "23,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  },
+  {
+    "id": "joinfit-pro-weightlifting-belt-s-m-l",
+    "title": "Пояс S/M/L Weightlifting Belt JOINFIT PRO",
+    "expectedPrice": "299.00 GEL",
+    "actualPrice": "299,00 GEL",
+    "priceMatches": true,
+    "inStock": true
+  }
+]
