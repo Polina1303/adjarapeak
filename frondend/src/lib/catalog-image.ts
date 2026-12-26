@@ -11,6 +11,7 @@ import heroCamping from "@/assets/hero-camping.jpg";
 import heroMountains from "@/assets/hero-mountains.jpg";
 import catalogEquipment from "@/assets/catalog/equipment.webp";
 import catalogClimbingHarness from "@/assets/catalog/climbing-harness.webp";
+import catalogOrangeJacket from "@/assets/catalog/skifree-s4-orange.webp";
 import catalogCamping from "@/assets/catalog/camping.webp";
 import catalogTrail from "@/assets/catalog/trail.webp";
 import catalogHikingTour from "@/assets/catalog/hiking-tour.webp";
@@ -54,6 +55,7 @@ const CATALOG_POOL = [
 
 const CATALOG_IMAGE_ALIASES: Record<string, string> = {
   "climbing-harness.webp": catalogClimbingHarness,
+  "skifree-s4-orange.webp": catalogOrangeJacket,
   "i-can-play-longboard-1-850429808748.png": "IMG_8857.PNG",
   "i-can-play-longboard-2-850429808748.png": "IMG_8860.JPEG",
 };

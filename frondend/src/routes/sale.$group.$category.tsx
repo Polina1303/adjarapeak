@@ -1,5 +1,6 @@
 import { socialMetadata } from "@/lib/seo-content";
 import { catalogPath } from "@/lib/catalog-seo";
+import { alpineCategoryTitle } from "@/lib/alpine-catalog";
 import { createFileRoute, Link, notFound, Outlet, useChildMatches } from "@tanstack/react-router";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -22,7 +23,8 @@ export const Route = createFileRoute("/sale/$group/$category")({
   head: ({ loaderData, matches, match }) => {
     if (matches.at(-1)?.routeId !== match.routeId) return {};
     if (!loaderData) return { meta: [{ title: "Магазин — Adjara Peak" }] };
-    const cat = loaderData.activeCategory?.title ?? "";
+    const cat = alpineCategoryTitle(loaderData.group.slug, loaderData.activeCategory?.slug ?? "")
+      ?? loaderData.activeCategory?.title ?? "";
     const snowboards = loaderData.group.slug === "alpinesking" &&
       loaderData.activeCategory?.slug === "snowboardsky";
     const title = snowboards ? "Купить сноуборд в Батуми — Adjara Peak" : `${cat} — купить в Батуми | Adjara Peak`;

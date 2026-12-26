@@ -50,6 +50,12 @@ export const trips = {
 
 export type TripId = keyof typeof trips;
 
+export function tripFares(id: TripId, returnOnly = false) {
+  return Object.entries(trips[id].fares).filter(
+    ([key]) => !returnOnly || key !== "roundTrip",
+  );
+}
+
 export const privateTransfers = {
   jeep: {
     name: "Jeep Wrangler",
@@ -126,14 +132,9 @@ export function transferQuotes(
   return quotes;
 }
 
-export const snowboardLessons = {
+export const winterLessons = {
   contact: stasContact,
   hourlyRate: 120,
-  dates: [
-    { date: "2026-12-20", available: null },
-    { date: "2026-12-26", available: { start: "11:00", end: "16:00" } },
-    { date: "2026-12-27", available: { start: "11:00", end: "16:00" } },
-  ],
 } as const;
 
 const georgia = new Intl.DateTimeFormat("sv-SE", {
@@ -143,20 +144,20 @@ const georgia = new Intl.DateTimeFormat("sv-SE", {
   day: "2-digit",
 });
 
+export function todayInGeorgia(now = new Date()) {
+  return georgia.format(now);
+}
+
 export function winterSchedule(now = new Date()) {
-  const today = georgia.format(now);
+  const today = todayInGeorgia(now);
   const departures = goderdziDates.filter(({ date }) => date >= today);
-  const lessons = snowboardLessons.dates.filter(({ date, available }) =>
-    available
-      ? now.getTime() < Date.parse(`${date}T${available.end}:00+04:00`)
-      : date >= today,
-  );
   // Only the outbound Gudauri ride has a fixed departure time.
   const { outbound, inbound } = trips.gudauri;
   return {
     departures,
-    lessons,
-    showTour: today <= trips.forestvilla.start,
+    // ForestVilla overnight tour is paused across cards and navigation.
+    // showTour: today <= trips.forestvilla.start,
+    showTour: false,
     showGudauri: today <= inbound.date,
     showOutbound:
       now.getTime() < Date.parse(`${outbound.date}T${outbound.time}:00+04:00`),

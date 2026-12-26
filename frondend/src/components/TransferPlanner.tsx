@@ -46,10 +46,12 @@ export function TransferPlanner({
   initialResort = "goderdzi",
   fixedGoderdzi = false,
   showGudauri,
+  showOutbound,
 }: {
   initialResort?: Resort;
   fixedGoderdzi?: boolean;
   showGudauri?: boolean;
+  showOutbound?: boolean;
 }) {
   const { lang } = useLanguage();
   const t = WINTER_TRIP_TEXT[lang];
@@ -191,7 +193,7 @@ export function TransferPlanner({
           href="#gudauri"
           className="mt-2 inline-flex items-center gap-2 font-semibold text-[#125982] hover:underline"
         >
-          {t.gudauriTitle} · {t.schedule}
+          {showOutbound ? t.gudauriTitle : t.inbound} · {t.schedule}
           <ChevronDown aria-hidden className="size-4" />
         </a>
       )}

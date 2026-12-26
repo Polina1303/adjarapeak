@@ -3,7 +3,7 @@ import type { Lang } from "./i18n";
 const ru = {
   metaTitle: "Трансферы из Батуми на горнолыжные курорты — Adjara Peak",
   metaDescription:
-    "Групповые выезды и индивидуальные трансферы из Батуми на Jeep Wrangler и Mitsubishi Delica в Годердзи, Бакуриани, Сванети и Гудаури. Туры и уроки сноуборда.",
+    "Расписание и цены на трансферы из Батуми в Годердзи и Гудаури. Индивидуальные поездки в Бакуриани и Сванети, прокат лыж и сноубордов, занятия с инструктором.",
   title: "Трансферы из Батуми",
   groupAlt: "Лыжник и трое сноубордистов на фоне заснеженных гор",
   season: "Зима 2026/27",
@@ -48,26 +48,126 @@ const ru = {
   instructor: {
     link: "Инструкторы",
     title: "Инструкторы в Годердзи",
-    name: "Даниил Колесников",
-    intro: "Даня — наш чемпион и штатный инструктор по сноуборду.",
-    school:
-      "В 2022 году окончил школу инструкторов при Университете им. П. Ф. Лесгафта.",
-    licence:
-      "Лицензия инструктора по сноуборду APUL D от Чешской ассоциации профессиональных горнолыжных инструкторов и горнолыжных школ.",
-    permit: "Имеет разрешение на работу в сфере спортивного обучения в Грузии.",
-    lessons: "Индивидуальные занятия",
-    audience: "Для взрослых и детей",
-    dates: "Ближайшие даты",
-    booked: "Всё занято",
-    nextDates: "Ближайшие даты можно уточнить у Стаса.",
-    perHour: "Стоимость за час",
-    booking: "Записаться у Стаса",
+    video: "Видео со склона",
+    videoTitle: "Спуск на горных лыжах",
+    videoDescription:
+      "Лыжник спускается по трассе широкими дугами и проходит поворот у камеры.",
+    lasha: {
+      name: "Лаша",
+      intro: "Инструктор по горным лыжам и сноуборду",
+      experience: [
+        { label: "Опыт катания", value: "15 лет" },
+        { label: "Стаж инструктора", value: "4 года" },
+      ],
+      lessons:
+        "Учит детей и взрослых кататься с нуля. Помогает улучшить технику и освоить карвинг.",
+      training: "Прошёл курсы первой помощи и лавинной безопасности.",
+    },
+    jimi: {
+      name: "Джими",
+      intro: "Инструктор по горным лыжам и сноуборду",
+      experience: [
+        { label: "Опыт катания", value: "16 лет" },
+        { label: "Стаж инструктора", value: "13 лет" },
+      ],
+      lessons:
+        "Помогает детям и взрослым освоить первые спуски, а опытным лыжникам и сноубордистам — отточить технику.",
+      training:
+        "Подбирает темп занятий и следит за безопасностью на склоне.",
+    },
+    redi: {
+      name: "Реди",
+      intro: "Инструктор по горным лыжам и гид по фрирайду",
+      experience: [
+        { label: "Стаж инструктора", value: "7 лет" },
+        { label: "Стаж гида", value: "3 года" },
+      ],
+      lessons:
+        "Катается на лыжах с 10 лет. Обучает детей и взрослых с любым уровнем подготовки.",
+      training: "Окончил факультет туризма Батумского университета.",
+    },
+    nika: {
+      name: "Ника",
+      intro: "Инструктор по горным лыжам и сноуборду",
+      experience: [
+        { label: "Опыт катания", value: "С детства" },
+        { label: "Стаж инструктора", value: "5 лет" },
+      ],
+      lessons:
+        "Учит детей и взрослых с нуля и помогает совершенствовать технику катания.",
+      training: "Проводит индивидуальные и групповые занятия.",
+    },
+    sozar: {
+      name: "Созар",
+      intro: "Инструктор по горным лыжам и сноуборду",
+      experience: [
+        { label: "Опыт катания", value: "15 лет" },
+        { label: "Стаж инструктора", value: "5 лет" },
+      ],
+      lessons:
+        "Обучает детей и взрослых с нуля. С опытными учениками разбирает ошибки в технике и показывает, как их исправить.",
+      training:
+        "Подбирает упражнения с учётом целей и физической формы ученика. Следит за безопасностью на трассе.",
+    },
+    daniil: {
+      name: "Даниил Колесников",
+      intro: "Даня — наш чемпион и штатный инструктор по сноуборду.",
+      school:
+        "В 2022 году окончил школу инструкторов при Университете им. П. Ф. Лесгафта.",
+      licence:
+        "Лицензия инструктора по сноуборду APUL D от Чешской ассоциации профессиональных горнолыжных инструкторов и горнолыжных школ.",
+      permit: "Имеет разрешение на работу в сфере спортивного обучения в Грузии.",
+    },
+    languagesTitle: "Языки обучения",
+    languageNames: {
+      ka: "Грузинский",
+      ru: "Русский",
+      en: "Английский",
+      tr: "Турецкий",
+    },
+    levels: {
+      native: "Родной",
+      good: "Хороший",
+      intermediate: "Средний",
+      basic: "Базовый",
+      unknown: "Уровень не указан",
+    },
+    daily: "7 дней в неделю",
+    perHour: "в час",
+    choose: "Выбрать инструктора",
+    book: "Забронировать",
+    bookingTitle: "Бронирование занятия",
+    instructorLabel: "Инструктор",
+    sport: "Дисциплина",
+    sports: {
+      ski: "Горные лыжи",
+      snowboard: "Сноуборд",
+      freeride: "Фрирайд на лыжах",
+    },
+    language: "Язык занятия",
+    discuss: "По договорённости",
+    date: "Желаемая дата",
+    hours: "Часов",
+    less: "Уменьшить длительность",
+    more: "Увеличить длительность",
+    total: "Итого",
+    send: "Перейти в Telegram",
+    hint:
+      "Отправьте готовую заявку Стасу в Telegram. Он подтвердит дату и время.",
+    message: "Здравствуйте! Хочу забронировать занятие в Годердзи.",
+    change: "Изменить",
+    privateLessons: "Индивидуальные занятия для детей и взрослых.",
   },
   goderdzi: "Годердзи",
   bakuriani: "Бакуриани",
   svaneti: "Сванети",
   gudauri: "Гудаури",
   transfer: "Трансфер",
+  goderdziRoute: "Батуми → Годердзи",
+  seats: "Уточнить места в Telegram",
+  fromBatumi: "Из Батуми",
+  fromGudauri: "Из Гудаури",
+  routeInfo: "О маршруте",
   tour: "Тур на 2 дня",
   group: "Групповой трансфер",
   overnight: "Тур с ночёвкой",
@@ -76,13 +176,20 @@ const ru = {
   tourTitle: "Предновогодний тур в Годердзи",
   gudauriTitle: "Новогодний трансфер в Гудаури",
   perPerson: "Цена за человека",
-  details: "Расписание и условия",
+  details: "Даты и условия",
   tourDetails: "О туре, отеле и прокате",
   map: "Место сбора на карте",
   close: "Закрыть",
   photos: "фото",
   openPhotos: "Открыть фото",
   captions: {
+    "lasha-snowboard": "Лаша на сноуборде на заснеженном склоне",
+    "lasha-ski": "Лаша на горных лыжах под стартовой аркой",
+    jimi: "Джими на сноуборде в ярко-жёлтой куртке",
+    redi: "Реди в красной куртке и шлеме на фоне заснеженных гор",
+    nika: "Ника в красной куртке и горнолыжной маске на фоне гор",
+    sozar: "Созар в чёрном шлеме и горнолыжной маске на заснеженном склоне",
+    daniil: "Даниил Колесников со сноубордом",
     goderdzi: "Группа у микроавтобусов во время выезда в Годердзи",
     forestvilla: "Отель ForestVilla в Годердзи",
     balcony: "Вид с балкона на заснеженный лес",
@@ -166,7 +273,7 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
   EN: {
     metaTitle: "Ski resort transfers from Batumi — Adjara Peak",
     metaDescription:
-      "Group trips and private transfers from Batumi to Goderdzi, Bakuriani, Svaneti and Gudauri by Jeep Wrangler or Mitsubishi Delica. Overnight trips and snowboard lessons.",
+      "Transfer schedules and fares from Batumi to Goderdzi and Gudauri. Private rides to Bakuriani and Svaneti, ski and snowboard rentals and lessons.",
     title: "Ski transfers from Batumi",
     groupAlt: "A skier and three snowboarders in front of snow-covered mountains",
     season: "Winter 2026/27",
@@ -213,27 +320,126 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
     instructor: {
       link: "Instructors",
       title: "Instructors in Goderdzi",
-      name: "Daniil Kolesnikov",
-      intro:
-        "Many of you already know Daniil, our champion and in-house snowboard instructor.",
-      school:
-        "Graduated from the instructor school at Lesgaft University in 2022.",
-      licence:
-        "Certified APUL D snowboard instructor, licensed by the Association of Professional Ski Instructors and Ski Schools of the Czech Republic.",
-      permit: "Authorised to work in sports education in Georgia.",
-      lessons: "Private lessons",
-      audience: "One-on-one for adults and children",
-      dates: "Upcoming dates",
-      booked: "Fully booked",
-      nextDates: "Ask Stas about upcoming lesson dates.",
-      perHour: "Hourly rate",
-      booking: "Book with Stas",
+      video: "Watch the ski run",
+      videoTitle: "Downhill skiing",
+      videoDescription:
+        "A skier makes wide turns down the slope and carves past the camera.",
+      lasha: {
+        name: "Lasha",
+        intro: "Ski and snowboard instructor",
+        experience: [
+          { label: "On the slopes", value: "15 years" },
+          { label: "Teaching", value: "4 years" },
+        ],
+        lessons:
+          "Helps children and adults learn the basics, refine their technique and master carving.",
+        training: "Trained in first aid and avalanche safety.",
+      },
+      jimi: {
+        name: "Jimi",
+        intro: "Ski and snowboard instructor",
+        experience: [
+          { label: "On the slopes", value: "16 years" },
+          { label: "Teaching", value: "13 years" },
+        ],
+        lessons:
+          "Guides children and adults through their first runs and helps experienced skiers and snowboarders refine their technique.",
+        training: "Sets the pace for each student and puts safety first.",
+      },
+      redi: {
+        name: "Redi",
+        intro: "Ski instructor and freeride guide",
+        experience: [
+          { label: "Teaching", value: "7 years" },
+          { label: "Guiding", value: "3 years" },
+        ],
+        lessons:
+          "Redi has been skiing since he was 10. He teaches skiers of all ages and skill levels.",
+        training: "Graduated from the Faculty of Tourism at Batumi University.",
+      },
+      nika: {
+        name: "Nika",
+        intro: "Ski and snowboard instructor",
+        experience: [
+          { label: "On the slopes", value: "Since childhood" },
+          { label: "Teaching", value: "5 years" },
+        ],
+        lessons:
+          "Teaches children and adults the basics and helps more experienced skiers and snowboarders improve their technique.",
+        training: "Offers private and group lessons.",
+      },
+      sozar: {
+        name: "Sozar",
+        intro: "Ski and snowboard instructor",
+        experience: [
+          { label: "On the slopes", value: "15 years" },
+          { label: "Teaching", value: "5 years" },
+        ],
+        lessons:
+          "Teaches children and adults the basics. Helps experienced skiers and snowboarders spot and correct mistakes in their technique.",
+        training:
+          "Tailors exercises to each student's goals and fitness level, with a focus on safety on the slopes.",
+      },
+      daniil: {
+        name: "Daniil Kolesnikov",
+        intro:
+          "Many of you already know Daniil, our champion and in-house snowboard instructor.",
+        school:
+          "Graduated from the instructor school at Lesgaft University in 2022.",
+        licence:
+          "Certified APUL D snowboard instructor, licensed by the Association of Professional Ski Instructors and Ski Schools of the Czech Republic.",
+        permit: "Authorised to work in sports education in Georgia.",
+      },
+      languagesTitle: "Teaching languages",
+      languageNames: {
+        ka: "Georgian",
+        ru: "Russian",
+        en: "English",
+        tr: "Turkish",
+      },
+      levels: {
+        native: "Native",
+        good: "Good",
+        intermediate: "Intermediate",
+        basic: "Basic",
+        unknown: "Level not specified",
+      },
+      daily: "7 days a week",
+      perHour: "per hour",
+      choose: "Choose an instructor",
+      book: "Book a lesson",
+      bookingTitle: "Book a lesson",
+      instructorLabel: "Instructor",
+      sport: "Sport",
+      sports: {
+        ski: "Skiing",
+        snowboard: "Snowboarding",
+        freeride: "Freeride skiing",
+      },
+      language: "Lesson language",
+      discuss: "To be arranged",
+      date: "Preferred date",
+      hours: "Hours",
+      less: "Shorten the lesson",
+      more: "Extend the lesson",
+      total: "Total",
+      send: "Open Telegram",
+      hint:
+        "Send the prepared message to Stas on Telegram. He’ll confirm the date and time.",
+      message: "Hi! I’d like to book a lesson in Goderdzi.",
+      change: "Change",
+      privateLessons: "Private lessons for children and adults.",
     },
     goderdzi: "Goderdzi",
     bakuriani: "Bakuriani",
     svaneti: "Svaneti",
     gudauri: "Gudauri",
     transfer: "Transfer",
+    goderdziRoute: "Batumi → Goderdzi",
+    seats: "Check seats on Telegram",
+    fromBatumi: "From Batumi",
+    fromGudauri: "From Gudauri",
+    routeInfo: "Route details",
     tour: "2-day trip",
     group: "Group transfer",
     overnight: "Overnight trip",
@@ -242,13 +448,20 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
     tourTitle: "Pre-New Year trip to Goderdzi",
     gudauriTitle: "New Year transfer to Gudauri",
     perPerson: "Per person",
-    details: "Schedule and booking terms",
+    details: "Dates and terms",
     tourDetails: "Trip details and inclusions",
     map: "View meeting point",
     close: "Close",
     photos: "photos",
     openPhotos: "Open photos",
     captions: {
+      "lasha-snowboard": "Lasha on his snowboard on a sunny slope",
+      "lasha-ski": "Lasha on skis under the start arch",
+      jimi: "Jimi snowboarding in a bright yellow jacket",
+      redi: "Redi in a red jacket and helmet with snowy mountains behind him",
+      nika: "Nika in a red jacket and ski goggles against a mountain backdrop",
+      sozar: "Sozar wearing a black helmet and ski goggles on a snowy slope",
+      daniil: "Daniil Kolesnikov with his snowboard",
       goderdzi: "The group by the vans on a trip to Goderdzi",
       forestvilla: "ForestVilla hotel in Goderdzi",
       balcony: "Snowy forest viewed from the balcony",
@@ -330,7 +543,7 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
   GE: {
     metaTitle: "ტრანსფერები ბათუმიდან სათხილამურო კურორტებზე — Adjara Peak",
     metaDescription:
-      "ჯგუფური გასვლები ბათუმიდან და ინდივიდუალური ტრანსფერები Jeep Wrangler-ით ან Mitsubishi Delica-თი გოდერძიზე, ბაკურიანში, სვანეთსა და გუდაურში. ტური ღამისთევით და სნოუბორდის გაკვეთილები გოდერძიზე.",
+      "ბათუმიდან გოდერძისა და გუდაურის მიმართულებით ტრანსფერების განრიგი და ფასები. ინდივიდუალური ტრანსფერები ბაკურიანსა და სვანეთში, თხილამურებისა და სნოუბორდის ქირაობა და გაკვეთილები.",
     title: "ტრანსფერები ბათუმიდან",
     groupAlt: "მოთხილამურე და სამი სნოუბორდისტი დათოვლილი მთების ფონზე",
     season: "ზამთარი 2026/27",
@@ -378,28 +591,130 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
     instructor: {
       link: "ინსტრუქტორები",
       title: "ინსტრუქტორები გოდერძიზე",
-      name: "დანიილ კოლესნიკოვი",
-      intro:
-        "ბევრი თქვენგანი უკვე იცნობს დანიილს, ჩვენს ჩემპიონსა და გუნდის სნოუბორდის ინსტრუქტორს.",
-      school:
-        "2022 წელს დაამთავრა პ. ფ. ლესგაფტის სახელობის უნივერსიტეტთან არსებული ინსტრუქტორთა სკოლა.",
-      licence:
-        "სნოუბორდის სერტიფიცირებული ინსტრუქტორი. APUL D კატეგორიის ლიცენზია ჩეხეთის პროფესიონალ სათხილამურო ინსტრუქტორთა და სათხილამურო სკოლების ასოციაციამ გასცა.",
-      permit:
-        "აქვს საქართველოში სპორტული განათლების სფეროში მუშაობის ოფიციალური ნებართვა.",
-      lessons: "ინდივიდუალური გაკვეთილები",
-      audience: "ზრდასრულებისა და ბავშვებისთვის",
-      dates: "უახლოესი თარიღები",
-      booked: "ადგილები აღარ არის",
-      nextDates: "უახლოესი თარიღების გასაგებად მისწერეთ სტასს.",
-      perHour: "ერთი საათის ფასი",
-      booking: "დაჯავშნეთ სტასთან",
+      video: "ვიდეო ფერდობიდან",
+      videoTitle: "თხილამურებით დაშვება",
+      videoDescription:
+        "მოთხილამურე ფართო მოხვევებით ეშვება ფერდობზე და კამერასთან უხვევს.",
+      lasha: {
+        name: "ლაშა",
+        intro: "სამთო თხილამურებისა და სნოუბორდის ინსტრუქტორი",
+        experience: [
+          { label: "სრიალის გამოცდილება", value: "15 წელი" },
+          { label: "ინსტრუქტორის სტაჟი", value: "4 წელი" },
+        ],
+        lessons:
+          "ბავშვებსა და ზრდასრულებს სრიალს ნულიდან ასწავლის. ეხმარება მათ ტექნიკის დახვეწასა და კარვინგის ათვისებაში.",
+        training:
+          "გავლილი აქვს პირველადი დახმარებისა და ზვავსაწინააღმდეგო უსაფრთხოების კურსები.",
+      },
+      jimi: {
+        name: "ჯიმი",
+        intro: "სამთო თხილამურებისა და სნოუბორდის ინსტრუქტორი",
+        experience: [
+          { label: "სრიალის გამოცდილება", value: "16 წელი" },
+          { label: "ინსტრუქტორის სტაჟი", value: "13 წელი" },
+        ],
+        lessons:
+          "დამწყებ ბავშვებსა და ზრდასრულებს სრიალს ასწავლის. გამოცდილ მოთხილამურეებსა და სნოუბორდისტებს ტექნიკის დახვეწაში ეხმარება.",
+        training:
+          "სწავლების ტემპს მოსწავლეს არგებს და ფერდობზე უსაფრთხოებაზე ზრუნავს.",
+      },
+      redi: {
+        name: "რედი",
+        intro: "სამთო თხილამურების ინსტრუქტორი და ფრირაიდის გიდი",
+        experience: [
+          { label: "ინსტრუქტორის სტაჟი", value: "7 წელი" },
+          { label: "გიდის სტაჟი", value: "3 წელი" },
+        ],
+        lessons:
+          "თხილამურებით 10 წლიდან სრიალებს. ასწავლის ნებისმიერი ასაკისა და დონის მსურველებს.",
+        training: "დაამთავრა ბათუმის უნივერსიტეტის ტურიზმის ფაკულტეტი.",
+      },
+      nika: {
+        name: "ნიკა",
+        intro: "სამთო თხილამურებისა და სნოუბორდის ინსტრუქტორი",
+        experience: [
+          { label: "სრიალის გამოცდილება", value: "ბავშვობიდან" },
+          { label: "ინსტრუქტორის სტაჟი", value: "5 წელი" },
+        ],
+        lessons:
+          "ბავშვებსა და ზრდასრულებს სრიალს ნულიდან ასწავლის და ტექნიკის დახვეწაში ეხმარება.",
+        training: "ატარებს ინდივიდუალურ და ჯგუფურ გაკვეთილებს.",
+      },
+      sozar: {
+        name: "სოზარ",
+        intro: "სამთო თხილამურებისა და სნოუბორდის ინსტრუქტორი",
+        experience: [
+          { label: "სრიალის გამოცდილება", value: "15 წელი" },
+          { label: "ინსტრუქტორის სტაჟი", value: "5 წელი" },
+        ],
+        lessons:
+          "ბავშვებსა და ზრდასრულებს სრიალს ნულიდან ასწავლის. გამოცდილ მოსწავლეებს ტექნიკური შეცდომების გამოსწორებაში ეხმარება.",
+        training:
+          "ვარჯიშებს მოსწავლის მიზნებისა და ფიზიკური მომზადების მიხედვით არჩევს. ზრუნავს ტრასაზე უსაფრთხოებაზე.",
+      },
+      daniil: {
+        name: "დანიილ კოლესნიკოვი",
+        intro:
+          "ბევრი თქვენგანი უკვე იცნობს დანიილს, ჩვენს ჩემპიონსა და გუნდის სნოუბორდის ინსტრუქტორს.",
+        school:
+          "2022 წელს დაამთავრა პ. ფ. ლესგაფტის სახელობის უნივერსიტეტთან არსებული ინსტრუქტორთა სკოლა.",
+        licence:
+          "სნოუბორდის სერტიფიცირებული ინსტრუქტორი. APUL D კატეგორიის ლიცენზია ჩეხეთის პროფესიონალ სათხილამურო ინსტრუქტორთა და სათხილამურო სკოლების ასოციაციამ გასცა.",
+        permit:
+          "აქვს საქართველოში სპორტული განათლების სფეროში მუშაობის ოფიციალური ნებართვა.",
+      },
+      languagesTitle: "სწავლების ენები",
+      languageNames: {
+        ka: "ქართული",
+        ru: "რუსული",
+        en: "ინგლისური",
+        tr: "თურქული",
+      },
+      levels: {
+        native: "მშობლიური",
+        good: "კარგი",
+        intermediate: "საშუალო",
+        basic: "საბაზისო",
+        unknown: "დონე უცნობია",
+      },
+      daily: "კვირაში 7 დღე",
+      perHour: "საათში",
+      choose: "ინსტრუქტორის არჩევა",
+      book: "დაჯავშნა",
+      bookingTitle: "გაკვეთილის დაჯავშნა",
+      instructorLabel: "ინსტრუქტორი",
+      sport: "დისციპლინა",
+      sports: {
+        ski: "სამთო თხილამურები",
+        snowboard: "სნოუბორდი",
+        freeride: "ფრირაიდი თხილამურებით",
+      },
+      language: "გაკვეთილის ენა",
+      discuss: "შეთანხმებით",
+      date: "სასურველი თარიღი",
+      hours: "საათები",
+      less: "გაკვეთილის ხანგრძლივობის შემცირება",
+      more: "გაკვეთილის ხანგრძლივობის გაზრდა",
+      total: "სულ",
+      send: "Telegram-ში გადასვლა",
+      hint:
+        "მზა განაცხადი სტასს Telegram-ში გაუგზავნეთ. ის თარიღსა და დროს დაგიდასტურებთ.",
+      message: "გამარჯობა! გოდერძიზე გაკვეთილის დაჯავშნა მინდა.",
+      change: "შეცვლა",
+      privateLessons:
+        "ინდივიდუალური გაკვეთილები ბავშვებისა და ზრდასრულებისთვის.",
     },
     goderdzi: "გოდერძი",
     bakuriani: "ბაკურიანი",
     svaneti: "სვანეთი",
     gudauri: "გუდაური",
     transfer: "ტრანსფერი",
+    goderdziRoute: "ბათუმი → გოდერძი",
+    seats: "ადგილების დაზუსტება Telegram-ში",
+    fromBatumi: "ბათუმიდან",
+    fromGudauri: "გუდაურიდან",
+    routeInfo: "მარშრუტის შესახებ",
     tour: "2 დღე",
     group: "ჯგუფური ტრანსფერი",
     overnight: "ტური ღამისთევით",
@@ -408,13 +723,20 @@ export const WINTER_TRIP_TEXT: Record<Lang, typeof ru> = {
     tourTitle: "წინასაახალწლო ტური გოდერძიზე",
     gudauriTitle: "საახალწლო ტრანსფერი გუდაურში",
     perPerson: "ფასი ერთ ადამიანზე",
-    details: "განრიგი და პირობები",
+    details: "თარიღები და პირობები",
     tourDetails: "ტურის პროგრამა და პირობები",
     map: "გასვლის ადგილი რუკაზე",
     close: "დახურვა",
     photos: "ფოტო",
     openPhotos: "ფოტოების ნახვა",
     captions: {
+      "lasha-snowboard": "ლაშა სნოუბორდით თოვლიან ფერდობზე",
+      "lasha-ski": "ლაშა თხილამურებით სტარტის თაღის ქვეშ",
+      jimi: "ჯიმი სნოუბორდზე, მკვეთრი ყვითელი ქურთუკით",
+      redi: "რედი წითელ ქურთუკსა და ჩაფხუტში, თოვლიანი მთების ფონზე",
+      nika: "ნიკა წითელ ქურთუკსა და სათხილამურო სათვალეში, თოვლიანი მთების ფონზე",
+      sozar: "სოზარ შავი ჩაფხუტითა და სათხილამურო სათვალით თოვლიან ფერდობზე",
+      daniil: "დანიილ კოლესნიკოვი სნოუბორდით",
       goderdzi: "ჯგუფი მანქანებთან გოდერძისკენ მიმავალ გზაზე",
       forestvilla: "სასტუმრო ForestVilla გოდერძიზე",
       balcony: "დათოვლილი ტყის ხედი აივნიდან",

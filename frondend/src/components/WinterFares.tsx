@@ -9,6 +9,7 @@ import {
   telegramDraft,
   transferDates,
   tripDate,
+  tripFares,
   tripLengths,
   trips,
   vehicles,
@@ -109,7 +110,6 @@ export function GroupFares({
     ? schedule.showGudauri
     : schedule.departures.length > 0;
   const { meetingTime, departureTime } = trips.goderdzi;
-  const { fares } = trips[resort];
   return (
     <section>
       <h2 className="flex items-center gap-2 text-xl font-bold">
@@ -159,20 +159,21 @@ export function GroupFares({
         <div className="mt-4 border-t border-slate-200 pt-3">
           <h3 className="font-sans font-bold">{t.perPerson}</h3>
           <dl className="mt-2 space-y-2">
-            {Object.entries(fares).map(([name, value]) => {
-              if (name === "roundTrip" && !schedule.showOutbound) return null;
-              return (
-                <div
-                  className="flex items-baseline justify-between gap-3"
-                  key={name}
-                >
-                  <dt>{t.fares[name as keyof typeof t.fares]}</dt>
-                  <dd className="shrink-0 text-lg font-bold tabular-nums">
-                    {formatPrice(value)}
-                  </dd>
-                </div>
-              );
-            })}
+            {tripFares(resort, isGudauri && !schedule.showOutbound).map(
+              ([name, value]) => {
+                return (
+                  <div
+                    className="flex items-baseline justify-between gap-3"
+                    key={name}
+                  >
+                    <dt>{t.fares[name as keyof typeof t.fares]}</dt>
+                    <dd className="shrink-0 text-lg font-bold tabular-nums">
+                      {formatPrice(value)}
+                    </dd>
+                  </div>
+                );
+              },
+            )}
           </dl>
         </div>
       )}

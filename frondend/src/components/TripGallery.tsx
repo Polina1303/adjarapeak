@@ -11,9 +11,12 @@ import {
 import { useLanguage } from "@/lib/i18n";
 import { getSiteText } from "@/lib/site-translations";
 import { WINTER_TRIP_TEXT } from "@/lib/winter-trip-text";
+import { instructorPhotos } from "@/lib/winter-lessons";
 
 const galleries = {
+  ...instructorPhotos,
   goderdzi: ["goderdzi"],
+  gudauri: ["slopes-group"],
   forestvilla: [
     "forestvilla",
     "balcony",
@@ -28,14 +31,31 @@ const galleries = {
 
 type GalleryId = keyof typeof galleries;
 
+const isPortrait = (id: GalleryId): id is keyof typeof instructorPhotos =>
+  id in instructorPhotos;
 const path = (name: string) => `/winter-trips/${name}.jpg`;
+const focus = {
+  goderdzi: "object-[50%_66%]",
+  gudauri: "object-[50%_79%]",
+  forestvilla: "object-[50%_54%]",
+};
+
+function galleryCaptions(t: (typeof WINTER_TRIP_TEXT)["RU"]) {
+  return { ...t.captions, "slopes-group": t.groupAlt };
+}
 
 function Viewer({ id }: { id: GalleryId }) {
   const { lang } = useLanguage();
   const t = WINTER_TRIP_TEXT[lang];
   const text = getSiteText(lang).hikes;
+  const captions = galleryCaptions(t);
   const photos = galleries[id];
   const multiple = photos.length > 1;
+  const tripTitles = {
+    goderdzi: t.transferTitle,
+    gudauri: t.gudauri,
+    forestvilla: t.hotel,
+  };
   const [viewport, api] = useEmblaCarousel({
     loop: multiple,
     watchDrag: multiple,
@@ -57,7 +77,7 @@ function Viewer({ id }: { id: GalleryId }) {
     <DialogContent
       data-no-translate
       closeLabel={t.close}
-      className="block w-[96vw] max-w-5xl overflow-hidden rounded-xl border-0 bg-slate-950 p-0 font-body text-white [&>button:last-child]:grid [&>button:last-child]:size-10 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-white [&>button:last-child]:text-slate-950 [&>button:last-child]:opacity-100"
+      className={`block w-[96vw] ${isPortrait(id) ? "max-w-[600px]" : "max-w-5xl"} overflow-hidden rounded-xl border-0 bg-slate-950 p-0 font-body text-white [&>button:last-child]:grid [&>button:last-child]:size-10 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-white [&>button:last-child]:text-slate-950 [&>button:last-child]:opacity-100`}
       onKeyDown={(event) => {
         if (!multiple) return;
         if (event.key === "ArrowLeft") api?.scrollPrev();
@@ -65,7 +85,7 @@ function Viewer({ id }: { id: GalleryId }) {
       }}
     >
       <DialogTitle className="sr-only">
-        {id === "forestvilla" ? t.hotel : t.transferTitle}
+        {isPortrait(id) ? t.instructor[id].name : tripTitles[id]}
       </DialogTitle>
       <div className="touch-pan-y overflow-hidden" ref={viewport}>
         <div className="flex">
@@ -73,9 +93,9 @@ function Viewer({ id }: { id: GalleryId }) {
             <img
               key={name}
               src={path(name)}
-              alt={t.captions[name]}
+              alt={captions[name]}
               aria-hidden={active !== i}
-              className={`max-h-[min(78dvh,calc(100dvh-7rem))] min-w-0 flex-[0_0_100%] object-contain ${multiple ? "aspect-3/2" : "aspect-4/3"}`}
+              className={`max-h-[min(78dvh,calc(100dvh-7rem))] min-w-0 flex-[0_0_100%] object-contain ${isPortrait(id) ? "aspect-4/5" : multiple ? "aspect-3/2" : "aspect-4/3"}`}
               draggable={false}
             />
           ))}
@@ -95,7 +115,7 @@ function Viewer({ id }: { id: GalleryId }) {
           className="flex-1 text-center text-base text-white"
           aria-live="polite"
         >
-          {t.captions[photos[active]]}
+          {captions[photos[active]]}
           {multiple && (
             <span className="block text-sm text-slate-300">
               {active + 1} / {photos.length}
@@ -120,23 +140,35 @@ export function TripGallery({ id }: { id: GalleryId }) {
   const { lang } = useLanguage();
   const t = WINTER_TRIP_TEXT[lang];
   const photos = galleries[id];
+  const caption = galleryCaptions(t)[photos[0]];
   return (
     <Dialog>
       <DialogTrigger asChild>
         <button
-          aria-label={`${t.openPhotos} · ${t.captions[photos[0]]}${photos.length > 1 ? ` · ${photos.length} ${t.photos}` : ""}`}
+          aria-label={`${t.openPhotos} · ${caption}${photos.length > 1 ? ` · ${photos.length} ${t.photos}` : ""}`}
           className="group relative block size-full cursor-zoom-in overflow-hidden bg-slate-100 focus-visible:outline-offset-[-4px]"
         >
           <img
             src={path(photos[0])}
-            className={`size-full object-cover motion-safe:transition-transform motion-safe:group-hover:scale-[1.03] ${id === "goderdzi" ? "object-[50%_66%]" : "object-[50%_54%]"}`}
-            alt={t.captions[photos[0]]}
+            loading={isPortrait(id) ? "lazy" : undefined}
+            className={`size-full object-cover motion-safe:transition-transform motion-safe:group-hover:scale-[1.03] ${isPortrait(id) ? "object-[50%_54%]" : focus[id]}`}
+            alt={caption}
           />
-          <span className="absolute top-3 right-3 flex items-center gap-2 rounded-lg bg-slate-950/80 px-3 py-2 text-sm font-semibold text-white">
+          <span
+            className={`absolute flex items-center rounded-lg bg-slate-950/80 text-sm font-semibold text-white ${isPortrait(id) ? "top-1.5 left-1.5 gap-1 px-1.5 py-1 sm:top-2 sm:left-2 sm:gap-2 sm:p-2" : "top-3 right-3 gap-2 px-3 py-2 max-lg:top-0 max-lg:right-0 max-lg:p-1 max-lg:[&_svg]:size-3"}`}
+          >
             {photos.length > 1 ? (
               <>
                 <Images className="size-4" aria-hidden />
-                {photos.length} {t.photos}
+                <span>
+                  {photos.length}
+                  <span
+                    className={isPortrait(id) ? "max-sm:hidden" : undefined}
+                  >
+                    {" "}
+                    {t.photos}
+                  </span>
+                </span>
               </>
             ) : (
               <Expand className="size-4" aria-hidden />

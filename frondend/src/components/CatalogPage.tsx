@@ -5,6 +5,7 @@ import { WinterGuideLinks } from "@/components/WinterGuideLinks";
 import { ShoppingGuideLinks } from "@/components/ShoppingGuideLinks";
 import { catalogShoppingTopics } from "@/lib/shopping-pages";
 import { getCategorySeo } from "@/lib/category-seo";
+import { alpineCategoryTitle } from "@/lib/alpine-catalog";
 import { breadcrumbSchema, jsonLd } from "@/lib/seo-content";
 import { absoluteSiteUrl } from "@/lib/seo";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -358,6 +359,9 @@ export function CatalogPage(props: ShopProps | RentalProps) {
   const activeCategoryTitle = props.activeCategory
     ? translateCategoryTitle(props.activeCategory)
     : null;
+  const categoryHeading = isShop && lang === "RU" && props.activeCategory
+    ? alpineCategoryTitle(props.group.slug, props.activeCategory.slug) ?? activeCategoryTitle
+    : activeCategoryTitle;
   const activeSubcategoryTitle =
     props.activeCategory && props.activeSubcategory
       ? translateSubcategoryTitle(props.activeCategory, props.activeSubcategory)
@@ -626,15 +630,10 @@ export function CatalogPage(props: ShopProps | RentalProps) {
             <div className="flex-1 min-w-0 flex flex-col gap-6">
               <div>
               <h1 className="font-display text-2xl md:text-3xl font-bold text-foreground uppercase tracking-wide">
-                {skiSeo?.h1 ?? groupSeo?.h1 ?? activeSubcategoryTitle ?? activeCategoryTitle ?? groupTitle}
+                {skiSeo?.h1 ?? groupSeo?.h1 ?? activeSubcategoryTitle ?? categoryHeading ?? groupTitle}
               </h1>
               {skiSeo && (
-                <>
-                  <LocalizedSeo title={`${skiSeo.h1} — Adjara Peak`} description={skiSeo.description} />
-                  <p data-no-translate className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                    {skiSeo.description}
-                  </p>
-                </>
+                <LocalizedSeo title={`${skiSeo.h1} — Adjara Peak`} description={skiSeo.description} />
               )}
               <p className="mt-2 text-xs font-body text-muted-foreground">
                 {isWholeCatalogSearchActive && globalSearchLoading ? (

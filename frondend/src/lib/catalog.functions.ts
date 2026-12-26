@@ -6,6 +6,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { CATALOG_IMAGE_FILES } from "@/lib/catalog-images.generated";
 import { sortShopGroups } from "@/lib/shop-group-order";
+import { orderAlpineCategories } from "./alpine-catalog";
 import { getDisplayPrice, hasManualDiscount } from "@/lib/discount";
 import { SHOP_COMPLEMENT_MAP } from "./recommendations";
 import { SHOP_CARD_COLUMNS, RENTAL_CARD_COLUMNS } from "./catalog-columns";
@@ -89,6 +90,7 @@ const FEATURED_COMPLEMENT_CATEGORY_SLUGS = new Set([
 ]);
 const SHOP_GROUP_IMAGE_OVERRIDES: Record<string, string> = {
   climbing: "climbing-harness.webp",
+  clothesAndShoes: "skifree-s4-orange.webp",
   cyclingRoller: "b1f2b627383337af48f04d809f5c9453.webp",
 };
 const RENTAL_GROUP_IMAGE_OVERRIDES: Record<string, string> = {
@@ -364,17 +366,13 @@ function normalizeShopCategory(category: ShopCategory): ShopCategory {
   };
 }
 
-function normalizeShopCategories(categories: ShopCategory[]): ShopCategory[] {
-  const normalized = categories.map(normalizeShopCategory);
-  const skis = normalized.find((category) => category.slug === "skis");
-  if (!skis) return normalized;
-
-  const following = ["kids_skis", "ski_poles"].flatMap((slug) =>
-    normalized.filter((category) => category.slug === slug && category.group_id === skis.group_id),
-  );
-  const ordered = normalized.filter((category) => !following.includes(category));
-  ordered.splice(ordered.indexOf(skis) + 1, 0, ...following);
-  return ordered;
+function normalizeShopCategories(categories: ShopCategory[], groups: ShopGroup[]): ShopCategory[] {
+  const fitnessId = groups.find((group) => group.slug === FITNESS_GROUP_SLUG)?.id;
+  const alpineId = groups.find((group) => group.slug === "alpinesking")?.id;
+  const visible = categories
+    .filter((category) => category.group_id !== fitnessId || category.slug !== BALANCE_BOARD_CATEGORY_SLUG)
+    .map(normalizeShopCategory);
+  return orderAlpineCategories(visible, alpineId);
 }
 
 function createBoardsGroup(image: string | null = null): ShopGroup {
@@ -446,13 +444,6 @@ function getBoardDisplayCategory(product: Pick<ShopProduct, "title" | "slug" | "
 
 function isPillowOrMattressProduct(product: Pick<ShopProduct, "title" | "slug" | "image">) {
   return /подуш|pillow|матрас|mattress|airbasic|u-neck/.test(productHaystack(product));
-}
-
-function filterShopCategoriesForGroup(groupSlug: string, categories: ShopCategory[]) {
-  const visible = groupSlug === FITNESS_GROUP_SLUG
-    ? categories.filter((category) => category.slug !== BALANCE_BOARD_CATEGORY_SLUG)
-    : categories;
-  return normalizeShopCategories(visible);
 }
 
 function normalizeShopRouteCategorySlug(
@@ -647,21 +638,10 @@ export const listAllShopCategories = createServerFn({ method: "GET" }).handler(a
   if (ge) throw new Error(ge.message);
   if (ce) throw new Error(ce.message);
   const groupsList = withVirtualShopGroups((groups ?? []) as ShopGroup[]);
-  const groupSlugById = new Map(
-    ((groups ?? []) as ShopGroup[]).map((group) => [group.id, group.slug]),
-  );
   return {
     groups: groupsList,
     categories: [
-      ...normalizeShopCategories(
-        ((cats ?? []) as ShopCategory[]).filter(
-          (category) =>
-            !(
-              groupSlugById.get(category.group_id) === FITNESS_GROUP_SLUG &&
-              category.slug === BALANCE_BOARD_CATEGORY_SLUG
-            ),
-        ),
-      ),
+      ...normalizeShopCategories((cats ?? []) as ShopCategory[], groupsList),
       ...createBoardsCategories(),
     ],
   };
@@ -823,10 +803,7 @@ export const getShopGroupWithCategories = createServerFn({ method: "GET" })
 
     return {
       group: normalizeShopGroup(group as ShopGroup),
-      categories: filterShopCategoriesForGroup(
-        (group as ShopGroup).slug,
-        (categories ?? []) as ShopCategory[],
-      ),
+      categories: normalizeShopCategories((categories ?? []) as ShopCategory[], [group as ShopGroup]),
     };
   });
 
@@ -1751,17 +1728,9 @@ export const getCatalogNav = createServerFn({ method: "GET" }).handler(async () 
     ...group,
     image: SHOP_GROUP_IMAGE_OVERRIDES[group.slug] ?? group.image,
   })));
-  const groupSlugById = new Map(
-    ((shopGroups ?? []) as ShopGroup[]).map((group) => [group.id, group.slug]),
-  );
   const normalizedShopCategories = normalizeShopCategories(
-    ((shopCats ?? []) as ShopCategory[]).filter(
-      (category) =>
-        !(
-          groupSlugById.get(category.group_id) === FITNESS_GROUP_SLUG &&
-          category.slug === BALANCE_BOARD_CATEGORY_SLUG
-        ),
-    ),
+    (shopCats ?? []) as ShopCategory[],
+    normalizedShopGroups,
   );
 
   return {
@@ -1819,10 +1788,7 @@ export const getShopGroupView = createServerFn({ method: "GET" })
       .order("sort_order");
     if (ce) throw new Error(ce.message);
 
-    const catList = filterShopCategoriesForGroup(
-      group.slug,
-      (categories ?? []) as ShopCategory[],
-    );
+    const catList = normalizeShopCategories((categories ?? []) as ShopCategory[], [group]);
     const catIds = catList.map((c) => c.id);
 
     const { data: subs } = catIds.length

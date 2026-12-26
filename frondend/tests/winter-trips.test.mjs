@@ -1,15 +1,27 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 import {
   dayMonth,
   dateRange,
   privateTransfers,
-  snowboardLessons,
+  todayInGeorgia,
+  winterLessons,
   transferDates,
+  tripDate,
+  tripFares,
   trips,
   weekday,
   winterSchedule,
 } from "../src/lib/winter-trips.ts";
+import {
+  instructorIds,
+  instructorPhotos,
+  lessonDraft,
+  lessonLanguages,
+  teachingProfiles,
+} from "../src/lib/winter-lessons.ts";
 import { WINTER_TRIP_TEXT } from "../src/lib/winter-trip-text.ts";
 
 test("the Goderdzi calendar covers the season opening through the first Saturday of January", () => {
@@ -48,10 +60,17 @@ test("the Goderdzi calendar covers the season opening through the first Saturday
   }
 });
 
-test("the schedule advances at midnight in Georgia and stops offering past tours", () => {
+test("the overnight tour stays hidden while both group transfers are available", () => {
+  const schedule = winterSchedule(new Date("2026-12-20T12:00:00Z"));
+  assert.equal(schedule.showTour, false);
+  assert.ok(schedule.departures.length > 0);
+  assert.equal(schedule.showGudauri, true);
+});
+
+test("the schedule advances at midnight in Georgia and stops offering past departures", () => {
   const before = winterSchedule(new Date("2026-12-26T19:59:59Z"));
   assert.equal(before.departures[0].date, "2026-12-26");
-  assert.equal(before.showTour, true);
+  assert.equal(before.showTour, false);
   const after = winterSchedule(new Date("2026-12-26T20:00:00Z"));
   assert.equal(after.departures[0].date, "2026-12-27");
   assert.equal(after.showTour, false);
@@ -72,6 +91,23 @@ test("Gudauri keeps the flexible return after the 07:00 departure from Batumi", 
     winterSchedule(new Date("2027-01-02T09:00:00Z")).showGudauri,
     true,
   );
+});
+
+test("the schedule and route guide offer only the remaining Gudauri fare after departure", () => {
+  const outbound = winterSchedule(new Date("2026-12-29T02:59:59Z"));
+  const inbound = winterSchedule(new Date("2026-12-29T03:00:00Z"));
+  assert.deepEqual(tripFares("gudauri", !outbound.showOutbound), [
+    ["oneWay", 150],
+    ["roundTrip", 280],
+  ]);
+  assert.deepEqual(tripFares("gudauri", !inbound.showOutbound), [
+    ["oneWay", 150],
+  ]);
+  assert.deepEqual(tripFares("goderdzi"), [
+    ["oneWay", 80],
+    ["dayReturn", 120],
+    ["laterReturn", 160],
+  ]);
 });
 
 test("Goderdzi group bookings go to Denis and the Gudauri group transfer to Stas", () => {
@@ -113,26 +149,123 @@ test("Delica has separate vehicle fares, capacity and two-day terms, with bookin
   assert.match(WINTER_TRIP_TEXT.RU.delica.overnight, /на 2 дня/);
 });
 
-test("individual snowboard lessons in Goderdzi are booked with Stas independently of transfers", () => {
-  assert.equal(snowboardLessons.contact, "shpaksn");
-  assert.equal(snowboardLessons.hourlyRate, 120);
-  const schedule = winterSchedule(new Date("2026-12-17T12:00:00Z"));
-  assert.deepEqual(schedule.lessons, [
-    { date: "2026-12-20", available: null },
-    { date: "2026-12-26", available: { start: "11:00", end: "16:00" } },
-    { date: "2026-12-27", available: { start: "11:00", end: "16:00" } },
+test("Daniil comes first and Nika third in the shared profile and booking order", () => {
+  assert.deepEqual(instructorIds, [
+    "daniil",
+    "lasha",
+    "nika",
+    "jimi",
+    "redi",
+    "sozar",
   ]);
-  assert.ok(schedule.departures.some(({ date }) => date === "2026-12-20"));
 });
 
-test("lesson days expire at the end of the advertised hours in Georgia", () => {
-  const datesAt = (iso) =>
-    winterSchedule(new Date(iso)).lessons.map(({ date }) => date);
-  assert.equal(datesAt("2026-12-20T19:59:59Z")[0], "2026-12-20");
-  assert.equal(datesAt("2026-12-20T20:00:00Z")[0], "2026-12-26");
-  assert.equal(datesAt("2026-12-26T11:59:59Z")[0], "2026-12-26");
-  assert.deepEqual(datesAt("2026-12-26T12:00:00Z"), ["2026-12-27"]);
-  assert.deepEqual(datesAt("2026-12-27T12:00:00Z"), []);
+test("instructor profiles use consistent labels for the reported language levels", () => {
+  for (const [lang, { instructor: t }] of Object.entries(WINTER_TRIP_TEXT)) {
+    const { native, good, intermediate, basic } = t.levels;
+    const levels = {
+      lasha: [native, intermediate, intermediate, basic],
+      jimi: [native, good],
+      redi: [native, good, intermediate],
+      nika: [native, intermediate, good, good],
+      sozar: [native, good, intermediate, intermediate],
+      daniil: [native, basic],
+    };
+    for (const id of instructorIds) {
+      const languages = lessonLanguages(id, lang);
+      assert.deepEqual(
+        languages.map(({ level }) => level),
+        levels[id],
+      );
+      assert.deepEqual(
+        languages.map(({ name }) => name),
+        (id === "daniil" ? ["ru", "en"] : ["ka", "ru", "en", "tr"])
+          .slice(0, levels[id].length)
+          .map((code) => t.languageNames[code]),
+      );
+    }
+    for (const [id, years] of Object.entries({
+      lasha: [15, 4],
+      jimi: [16, 13],
+      redi: [7, 3],
+      sozar: [15, 5],
+    })) {
+      assert.deepEqual(
+        t[id].experience.map(({ value }) => parseInt(value, 10)),
+        years,
+      );
+    }
+    assert.match(t.redi.lessons, /\b10\b/);
+    assert.equal(
+      t.nika.experience[0].value,
+      { RU: "С детства", EN: "Since childhood", GE: "ბავშვობიდან" }[lang],
+    );
+    assert.equal(parseInt(t.nika.experience[1].value, 10), 5);
+  }
+  assert.equal(teachingProfiles.redi.languages.ru, "B2");
+  assert.equal(teachingProfiles.lasha.languages.tr, "A2");
+  assert.deepEqual(teachingProfiles.daniil.languages, {
+    ru: "native",
+    en: "A2",
+  });
+  assert.deepEqual(teachingProfiles.jimi.languages, {
+    ka: "native",
+    ru: "good",
+  });
+});
+
+test("instructor photos share a portrait size and have localized captions", async () => {
+  for (const name of Object.values(instructorPhotos).flat()) {
+    const photo = new URL(
+      `../public/winter-trips/${name}.jpg`,
+      import.meta.url,
+    );
+    const { width, height } = await sharp(fileURLToPath(photo)).metadata();
+    assert.deepEqual([width, height], [600, 750], name);
+    for (const { captions } of Object.values(WINTER_TRIP_TEXT)) {
+      assert.ok(captions[name]);
+    }
+  }
+});
+
+test("lessons are requested from Stas every day independently of transfer dates", () => {
+  assert.equal(winterLessons.contact, "shpaksn");
+  assert.equal(winterLessons.hourlyRate, 120);
+  assert.equal(todayInGeorgia(new Date("2026-12-26T19:59:59Z")), "2026-12-26");
+  assert.equal(todayInGeorgia(new Date("2026-12-26T20:00:00Z")), "2026-12-27");
+  assert.equal(
+    winterSchedule(new Date("2027-01-04T12:00:00Z")).departures.length,
+    0,
+  );
+  assert.deepEqual(teachingProfiles.redi.sports, ["ski", "freeride"]);
+  assert.deepEqual(teachingProfiles.daniil.sports, ["snowboard"]);
+  for (const [lang, { instructor: t }] of Object.entries(WINTER_TRIP_TEXT)) {
+    assert.match(t.daily, /7/);
+    for (const id of instructorIds) {
+      const sport = teachingProfiles[id].sports[0];
+      const [language] = lessonLanguages(id, lang);
+      for (let day = 4; day <= 10; day++) {
+        const date = "2027-01-" + String(day).padStart(2, "0");
+        const url = new URL(
+          lessonDraft(lang, id, sport, language.code, date, 2),
+        );
+        assert.equal(url.origin + url.pathname, "https://t.me/shpaksn");
+        const text = url.searchParams.get("text");
+        for (const value of [
+          t[id].name,
+          t.sports[sport],
+          language.name,
+          tripDate(date, lang) + " 2027",
+          "240 ₾",
+        ])
+          assert.ok(text.includes(value), value);
+      }
+    }
+    const draft = new URL(
+      lessonDraft(lang, "lasha", "", "", "", 1),
+    ).searchParams.get("text");
+    assert.ok(draft.includes("120 ₾") && draft.includes(t.discuss));
+  }
 });
 
 test("the card groups consecutive dates, keeping gaps and on-request departures separate", () => {

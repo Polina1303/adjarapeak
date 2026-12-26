@@ -95,7 +95,7 @@ export const guideText = {
     seeMap: "Показать на карте",
     ask: "Уточнить даты",
     compare: "Сравнить стоимость",
-    schedule: "Выезды по расписанию",
+    schedule: "Расписание трансферов",
     adults: "Взрослых",
     duration: "Срок поездки",
     total: "Итого за дорогу туда и обратно",
@@ -108,7 +108,7 @@ export const guideText = {
     privateMessage:
       "Здравствуйте! Хочу уточнить даты индивидуального трансфера из Батуми.",
     otherDates: "Уточните у организатора даты следующих выездов.",
-    lesson: "Уроки сноуборда в Годердзи",
+    lesson: "Уроки горных лыж и сноуборда в Годердзи",
   },
   EN: {
     plan: "Plan your trip",
@@ -119,7 +119,7 @@ export const guideText = {
     seeMap: "View on map",
     ask: "Check dates",
     compare: "Compare fares",
-    schedule: "Scheduled trips",
+    schedule: "Transfer schedule",
     adults: "Adults",
     duration: "Trip length",
     total: "Total return fare for your party",
@@ -132,7 +132,7 @@ export const guideText = {
     privateMessage:
       "Hello! I’d like to check dates for a private transfer from Batumi.",
     otherDates: "Ask the organiser about upcoming departures.",
-    lesson: "Snowboard lessons in Goderdzi",
+    lesson: "Ski and snowboard lessons in Goderdzi",
   },
   GE: {
     plan: "დაგეგმეთ მოგზაურობა",
@@ -143,7 +143,7 @@ export const guideText = {
     seeMap: "რუკაზე ნახვა",
     ask: "თარიღების დაზუსტება",
     compare: "ფასების შედარება",
-    schedule: "დაგეგმილი გასვლები",
+    schedule: "ტრანსფერების განრიგი",
     adults: "ზრდასრულები",
     duration: "ხანგრძლივობა",
     total: "მგზავრობის ჯამური ფასი ორივე მიმართულებით",
@@ -156,6 +156,6 @@ export const guideText = {
     privateMessage:
       "გამარჯობა! მაინტერესებს ბათუმიდან ინდივიდუალური ტრანსფერის თარიღები.",
     otherDates: "შემდეგი გასვლების თარიღები ორგანიზატორთან დააზუსტეთ.",
-    lesson: "სნოუბორდის გაკვეთილები გოდერძიზე",
+    lesson: "თხილამურებისა და სნოუბორდის გაკვეთილები გოდერძიზე",
   },
 };

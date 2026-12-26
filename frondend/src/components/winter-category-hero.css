@@ -1,0 +1,176 @@
+.winter-category {
+  --ice: #b6d8ef;
+  --navy: #071d32;
+  container-type: inline-size;
+  background: var(--navy);
+}
+
+.winter-category[data-category="skigoggles"] {
+  --ice: #f2ccdd;
+}
+.winter-category[data-category="closes_ski"] {
+  --ice: #cec8f3;
+}
+.winter-category[data-category="helmet_sky"] {
+  --ice: #bccbdc;
+}
+
+.winter-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 75% 46%, white, var(--ice) 70%);
+}
+
+/* Use the mountains at the left of the panoramic photo behind the products. */
+.winter-ridge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 180%;
+  max-width: none;
+  height: 95%;
+  object-fit: cover;
+  object-position: left 30%;
+  opacity: 0.27;
+  mask-image: linear-gradient(transparent 8%, black 95%);
+}
+
+.winter-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      var(--navy) 0%,
+      #071d32ed 25%,
+      #071d32be 44%,
+      #071d329e 53%,
+      transparent 68%
+    ),
+    linear-gradient(0deg, #071d32ca 0%, transparent 24%);
+}
+
+.winter-product {
+  position: absolute;
+  inset: 0 0 0 49%;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  mix-blend-mode: multiply;
+}
+
+.winter-feature {
+  position: absolute;
+  bottom: 0;
+  height: min(102cqh, 118cqw);
+  max-width: none;
+  width: auto;
+}
+
+[data-category="skigoggles"] .winter-product {
+  mix-blend-mode: normal;
+}
+[data-category="skigoggles"] .winter-feature {
+  width: 83%;
+  height: auto;
+  bottom: auto;
+  rotate: -10deg;
+  filter: drop-shadow(0 22px 18px #1323383b);
+}
+
+[data-category="closes_ski"] .winter-feature {
+  height: clamp(106cqh, 131cqw, 127cqh);
+  top: -2%;
+}
+
+/* Catalogue photos show both faces. Frame the printed base of each board. */
+.winter-boards {
+  position: relative;
+  width: min(90cqw, 94cqh);
+  aspect-ratio: 1;
+  rotate: 17deg;
+}
+
+.winter-boards > div {
+  position: absolute;
+  overflow: hidden;
+  width: 18%;
+  height: 100%;
+  left: 41%;
+}
+
+.winter-boards > div:first-child {
+  left: 20%;
+  top: 8%;
+}
+.winter-boards > div:last-child {
+  left: 62%;
+  top: -8%;
+}
+.winter-boards img {
+  position: absolute;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  left: 50%;
+  transform: translateX(-59%);
+}
+
+.winter-pitch {
+  position: relative;
+  margin: auto 0;
+  padding: 0 0 20px 6%;
+  width: 54%;
+}
+
+.winter-pitch h2 {
+  font-size: min(5.5cqw, 78px);
+  line-height: 1;
+}
+.winter-pitch p {
+  font-size: clamp(16px, 1.7cqw, 22px);
+  line-height: 1.45;
+  max-width: 22em;
+  margin: 1em 0 1.55em;
+}
+
+@container (width < 720px) {
+  .winter-stage {
+    height: 60%;
+  }
+  .winter-product {
+    inset: 0;
+  }
+  .winter-stage::after {
+    background: linear-gradient(0deg, var(--navy), transparent 32%);
+  }
+  .winter-boards {
+    width: min(94cqw, 87cqh);
+    margin-bottom: 8cqh;
+  }
+  [data-category="skigoggles"] .winter-feature {
+    width: min(76%, 115cqh);
+  }
+  .winter-pitch {
+    width: 100%;
+    text-align: center;
+    padding: 16px 5% 52px;
+    margin: auto 0 0;
+    background: linear-gradient(transparent, var(--navy) 25%);
+  }
+  .winter-pitch h2 {
+    font-size: min(9.4cqw, 40px);
+  }
+  .winter-pitch p {
+    font-size: clamp(14px, 4.2cqw, 17px);
+    line-height: 1.35;
+    margin: 10px auto 16px;
+    max-width: 28em;
+  }
+  .winter-pitch span {
+    min-width: min(100%, 266px);
+  }
+}
