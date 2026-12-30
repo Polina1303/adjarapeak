@@ -48,7 +48,7 @@ export const ADJARA_PEAK_LOCAL_BUSINESS_SCHEMA = {
             "Sunday",
           ],
           opens: "11:00",
-          closes: "20:00",
+          closes: "21:00",
         },
       ],
       areaServed: [
