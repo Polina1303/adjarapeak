@@ -1,6 +1,6 @@
 import { SALES_TEXT } from "@/lib/sales-text";
 import { Link } from "@tanstack/react-router";
-import { MapPin, Phone, Instagram, Send } from "lucide-react";
+import { Clock, MapPin, Phone, Instagram, Send } from "lucide-react";
 import { useLanguage, type Lang } from "@/lib/i18n";
 import { getSiteText } from "@/lib/site-translations";
 import { blogPath } from "@/lib/blog";
@@ -34,7 +34,7 @@ const socials = [
 
 export function Footer() {
   const { lang: currentLang, setLang } = useLanguage();
-  const text = getSiteText(currentLang).footer;
+  const { footer: text, contact } = getSiteText(currentLang);
   const sales=SALES_TEXT[currentLang];
   return (
     <footer className="bg-foreground text-primary-foreground">
@@ -114,6 +114,10 @@ export function Footer() {
                   <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                   <span>{text.address}</span>
                 </a>
+                <p className="flex items-start gap-2" data-no-translate>
+                  <Clock className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{contact.hours}</span>
+                </p>
               </div>
 
               <div className="mt-6" data-no-translate>
