@@ -3,12 +3,13 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { StoreSection } from "@/components/StoreSection";
 import { canonicalLink } from "@/lib/seo";
+import { STORE_HOURS_TEXT } from "@/lib/store-hours";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Спортивный магазин Adjara Peak в Батуми — адрес и контакты" },
-      { name: "description", content: "Адрес спортивного магазина Adjara Peak: Батуми, ул. Генерала Аслана Абашидзе, 19. Ежедневно 11:00–21:00, телефон +995 571 208 555." },
+      { name: "description", content: `Магазин Adjara Peak в Батуми, ул. Генерала Аслана Абашидзе, 19. ${STORE_HOURS_TEXT.RU}. Телефон +995 571 208 555.` },
       { property: "og:title", content: "Спортивный магазин Adjara Peak в Батуми" },
       { property: "og:description", content: "Адрес, телефон, часы работы и карта магазина спортивных товаров Adjara Peak в Батуми." },
     ],

@@ -1,3 +1,5 @@
+import { STORE_HOURS } from "./store-hours.ts";
+
 export const SITE_ORIGIN = "https://www.adjarapeak.ge";
 
 export const absoluteSiteUrl = (path = "/") =>
@@ -44,11 +46,16 @@ export const ADJARA_PEAK_LOCAL_BUSINESS_SCHEMA = {
             "Wednesday",
             "Thursday",
             "Friday",
-            "Saturday",
             "Sunday",
           ],
-          opens: "11:00",
-          closes: "21:00",
+          opens: STORE_HOURS.opens,
+          closes: STORE_HOURS.closes,
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Saturday"],
+          opens: STORE_HOURS.opens,
+          closes: STORE_HOURS.saturdayCloses,
         },
       ],
       areaServed: [

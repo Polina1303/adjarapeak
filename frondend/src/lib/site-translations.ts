@@ -1,5 +1,6 @@
 import { formatPrice } from "@/lib/price";
 import type { Lang } from "@/lib/i18n";
+import { STORE_HOURS_TEXT } from "@/lib/store-hours";
 
 export const SITE_TEXT = {
   RU: {
@@ -97,7 +98,7 @@ export const SITE_TEXT = {
         mechanicName: "Никита",
         mechanicRole: "Веломеханик Adjara Peak",
         guarantee: "Гарантия на выполненные работы",
-        hours: "Ежедневно · 11:00–21:00",
+        hours: STORE_HOURS_TEXT.RU,
         location: "Батуми · ул. Генерала Аслана Абашидзе, 19",
         cta: "Услуги, цены и запись",
         call: "Позвонить",
@@ -164,7 +165,7 @@ export const SITE_TEXT = {
       addressTitle: "Наш адрес",
       address: "Батуми, ул. Генерала Аслана Абашидзе, 19",
       hoursTitle: "Время работы",
-      hours: "Ежедневно с 11:00 до 21:00",
+      hours: STORE_HOURS_TEXT.RU,
       phonesTitle: "Телефоны",
       reviewsTitle: "Отзывы",
       googleReview: "Оставь отзыв в Google",
@@ -469,7 +470,7 @@ export const SITE_TEXT = {
       addressLabel: "Адрес",
       address: "Батуми, ул. Генерала Аслана Абашидзе, 19",
       hoursLabel: "Часы работы",
-      hours: "Каждый день с 11:00 до 21:00",
+      hours: STORE_HOURS_TEXT.RU,
       phoneLabel: "Телефон",
       services: [
         {
@@ -725,7 +726,7 @@ export const SITE_TEXT = {
         mechanicName: "Nikita",
         mechanicRole: "Bike mechanic at Adjara Peak",
         guarantee: "Service guarantee included",
-        hours: "Daily · 11:00–21:00",
+        hours: STORE_HOURS_TEXT.EN,
         location: "Batumi · 19 General Aslan Abashidze St",
         cta: "Services, prices and booking",
         call: "Call us",
@@ -792,7 +793,7 @@ export const SITE_TEXT = {
       addressTitle: "Our address",
       address: "19 General Aslan Abashidze St, Batumi",
       hoursTitle: "Opening hours",
-      hours: "Daily from 11:00 to 21:00",
+      hours: STORE_HOURS_TEXT.EN,
       phonesTitle: "Phones",
       reviewsTitle: "Reviews",
       googleReview: "Leave a Google review",
@@ -1096,7 +1097,7 @@ export const SITE_TEXT = {
       addressLabel: "Address",
       address: "19 General Aslan Abashidze St, Batumi",
       hoursLabel: "Opening hours",
-      hours: "Open daily from 11:00 to 21:00",
+      hours: STORE_HOURS_TEXT.EN,
       phoneLabel: "Phone",
       services: [
         {
@@ -1352,7 +1353,7 @@ export const SITE_TEXT = {
         mechanicName: "ნიკიტა",
         mechanicRole: "Adjara Peak-ის ველომექანიკოსი",
         guarantee: "შესრულებულ სამუშაოზე გარანტია",
-        hours: "ყოველდღე · 11:00–21:00",
+        hours: STORE_HOURS_TEXT.GE,
         location: "ბათუმი · გენერალ ასლან აბაშიძის ქ. 19",
         cta: "სერვისები, ფასები და ჩაწერა",
         call: "დარეკვა",
@@ -1419,7 +1420,7 @@ export const SITE_TEXT = {
       addressTitle: "ჩვენი მისამართი",
       address: "ბათუმი, გენერალ ასლან აბაშიძის ქ. 19",
       hoursTitle: "სამუშაო საათები",
-      hours: "ყოველდღე 11:00-დან 21:00-მდე",
+      hours: STORE_HOURS_TEXT.GE,
       phonesTitle: "ტელეფონები",
       reviewsTitle: "შეფასებები",
       googleReview: "დატოვეთ შეფასება Google-ში",
@@ -1724,7 +1725,7 @@ export const SITE_TEXT = {
       addressLabel: "მისამართი",
       address: "ბათუმი, გენერალ ასლან აბაშიძის ქ. 19",
       hoursLabel: "სამუშაო საათები",
-      hours: "ყოველდღე 11:00‑დან 21:00‑მდე",
+      hours: STORE_HOURS_TEXT.GE,
       phoneLabel: "ტელეფონი",
       services: [
         {

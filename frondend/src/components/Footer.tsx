@@ -116,7 +116,7 @@ export function Footer() {
                 </a>
                 <p className="flex items-start gap-2" data-no-translate>
                   <Clock className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{contact.hours}</span>
+                  <span className="text-balance">{contact.hours}</span>
                 </p>
               </div>
 
