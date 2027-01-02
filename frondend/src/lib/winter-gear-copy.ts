@@ -1,3 +1,5 @@
+import { STORE_HOURS } from "./store-hours.ts";
+
 export const gearCopy = {
   RU: {
     "goderdzi-ski-rental": {
@@ -14,7 +16,7 @@ export const gearCopy = {
         },
         {
           heading: "Как взять комплект на выходные",
-          body: "Заберите снаряжение в пятницу с 17:00 и верните в воскресенье до 21:00 или в понедельник с 11:00 до 13:00. В обоих случаях вы платите за двое суток. В понедельник ботинки нужно вернуть сухими.",
+          body: `Заберите снаряжение в пятницу с 17:00 и верните в воскресенье до ${STORE_HOURS.closes} или в понедельник с 11:00 до 13:00. В обоих случаях вы платите за двое суток. В понедельник ботинки нужно вернуть сухими.`,
         },
       ],
       faq: [
@@ -76,7 +78,7 @@ export const gearCopy = {
         },
         {
           heading: "How weekend rentals work",
-          body: "Collect your gear from 17:00 on Friday and return it by 21:00 on Sunday or between 11:00 and 13:00 on Monday. You pay for two days either way. Boots must be dry if you return them on Monday.",
+          body: `Collect your gear from 17:00 on Friday and return it by ${STORE_HOURS.closes} on Sunday or between 11:00 and 13:00 on Monday. You pay for two days either way. Boots must be dry if you return them on Monday.`,
         },
       ],
       faq: [
@@ -138,7 +140,7 @@ export const gearCopy = {
         },
         {
           heading: "ქირაობა შაბათ-კვირისთვის",
-          body: "აღჭურვილობა გაიტანეთ პარასკევს 17:00-დან და დააბრუნეთ კვირას 21:00-მდე ან ორშაბათს 11:00-დან 13:00-მდე. ორივე შემთხვევაში მხოლოდ ორი დღის საფასურს გადაიხდით. ორშაბათს დაბრუნებისას ფეხსაცმელი მშრალი უნდა იყოს.",
+          body: `აღჭურვილობა გაიტანეთ პარასკევს 17:00-დან და დააბრუნეთ კვირას ${STORE_HOURS.closes}-მდე ან ორშაბათს 11:00-დან 13:00-მდე. ორივე შემთხვევაში მხოლოდ ორი დღის საფასურს გადაიხდით. ორშაბათს დაბრუნებისას ფეხსაცმელი მშრალი უნდა იყოს.`,
         },
       ],
       faq: [

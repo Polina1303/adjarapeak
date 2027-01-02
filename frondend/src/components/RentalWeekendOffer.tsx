@@ -1,5 +1,6 @@
 import { CalendarDays, SlidersHorizontal } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
+import { STORE_HOURS } from "@/lib/store-hours";
 
 const OFFER_TEXT = {
   RU: {
@@ -10,7 +11,7 @@ const OFFER_TEXT = {
     from: "с 17:00",
     returns: "Вернуть",
     sunday: "В воскресенье",
-    until: "до 21:00",
+    until: `до ${STORE_HOURS.closes}`,
     monday: "или в понедельник",
     boots: "При возврате в понедельник ботинки должны быть сухими.",
     daily: "Сутки проката — 24 часа с момента выдачи.",
@@ -25,7 +26,7 @@ const OFFER_TEXT = {
     from: "from 17:00",
     returns: "Return",
     sunday: "Sunday",
-    until: "by 21:00",
+    until: `by ${STORE_HOURS.closes}`,
     monday: "or Monday",
     boots: "Boots must be dry for Monday returns.",
     daily: "A one-day rental lasts 24 hours from pickup.",
@@ -40,7 +41,7 @@ const OFFER_TEXT = {
     from: "17:00-დან",
     returns: "დაბრუნება",
     sunday: "კვირას",
-    until: "21:00-მდე",
+    until: `${STORE_HOURS.closes}-მდე`,
     monday: "ან ორშაბათს",
     boots: "ორშაბათს დაბრუნებისას ფეხსაცმელი მშრალი უნდა იყოს.",
     daily: "ქირაობის ერთი დღე აღჭურვილობის გაცემიდან 24 საათს მოიცავს.",

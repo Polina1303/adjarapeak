@@ -1,3 +1,5 @@
+import { STORE_HOURS } from "./store-hours.ts";
+
 export const travelCopy = {
   RU: {
     "goderdzi-transfer": {
@@ -176,7 +178,7 @@ export const travelCopy = {
         {
           question: "Как взять комплект на субботу и воскресенье?",
           answer:
-            "По условиям горнолыжного проката комплект можно получить в пятницу с 17:00 и вернуть до 21:00 воскресенья. С сухими ботинками можно вернуть его в понедельник с 11:00 до 13:00. Оплата за двое суток.",
+            `По условиям горнолыжного проката комплект можно получить в пятницу с 17:00 и вернуть до ${STORE_HOURS.closes} воскресенья. С сухими ботинками можно вернуть его в понедельник с 11:00 до 13:00. Оплата за двое суток.`,
         },
       ],
     },
@@ -358,7 +360,7 @@ export const travelCopy = {
         {
           question: "How does a Saturday and Sunday rental work?",
           answer:
-            "Pick up your ski or snowboard gear from 17:00 on Friday and return it by 21:00 on Sunday. If the boots are dry, you can also return it on Monday between 11:00 and 13:00. You pay for two days.",
+            `Pick up your ski or snowboard gear from 17:00 on Friday and return it by ${STORE_HOURS.closes} on Sunday. If the boots are dry, you can also return it on Monday between 11:00 and 13:00. You pay for two days.`,
         },
       ],
     },
@@ -542,7 +544,7 @@ export const travelCopy = {
         {
           question: "როგორ ვიქირავო კომპლექტი შაბათისა და კვირისთვის?",
           answer:
-            "სათხილამურო აღჭურვილობა შეგიძლიათ პარასკევს 17:00-დან აიღოთ და კვირას 21:00-მდე დააბრუნოთ. თუ ჩექმები მშრალია, დაბრუნება ორშაბათსაც შეგიძლიათ 11:00-დან 13:00-მდე. გადაიხდით ორი დღის საფასურს.",
+            `სათხილამურო აღჭურვილობა შეგიძლიათ პარასკევს 17:00-დან აიღოთ და კვირას ${STORE_HOURS.closes}-მდე დააბრუნოთ. თუ ჩექმები მშრალია, დაბრუნება ორშაბათსაც შეგიძლიათ 11:00-დან 13:00-მდე. გადაიხდით ორი დღის საფასურს.`,
         },
       ],
     },
